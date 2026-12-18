@@ -1,106 +1,175 @@
 # Winter Safe
 
-**Go, wait or move: one decision engine for fog, ice and snow.**
+**A travel plan for your own road in fog, ice and snow.** Every hour of the trip is scored with its reason. The plan shows the best windows, the stretches to watch and the latest time to start back. It drafts a message that a person approves before it is sent, re-checks at 5:30 am and has an SOS mode.
 
-Every winter in North India, someone has to make a call before a deadline, based on weather at one particular place:
+The lever is **time, not route**. Winter Safe does no routing, traffic or turn-by-turn navigation: your map app finds the road, and Winter Safe tells you when to be on it.
+
+> Live app: *not deployed yet (see [Deploy](#deploy)).* Try the local demo with `?demo=1`.
+
+## The problem
+
+* **34,262 road crashes in fog or mist in India in 2022, and 14,583 deaths** (Ministry of Road Transport and Highways, *Road Accidents in India 2022*).
+* Etah, Uttar Pradesh, January 2017: a school bus crashed in dense fog and children died.
+* Every winter night, someone decides whether other people travel tomorrow:
 
 | Who decides | Decision | Hazard | Deadline |
 |---|---|---|---|
-| School transport in-charge | Send the buses or hold them | Fog on the route | 6 am |
-| Mountain driver or hotel | When to leave | Ice on shaded bends | Before departure |
-| Block Medical Officer | Move an expectant mother now or later | Snow closing her road | Before the closure |
+| School transport head, Lucknow | Run the 07:45 buses, delay them, or hold them | Fog on the route | 8 pm, re-checked at 5:30 am |
+| A family driving Dhalli to Theog (Shimla) | When to leave, and when to start back | Ice on shaded bends | Before departure |
+| ASHA worker, Gurez valley | Move a pregnant woman to hospital now or later | Snow closing Razdan Pass | Before the closure |
 
-They usually decide by looking out of the window, by a fixed rule (Punjab moved three districts to a 10 am school start from 17 Dec 2026 to 15 Jan 2027), or not at all until it is too late. On 17 December 2026 two school buses crashed in fog in Punjab and Haryana. On 24 January 2026, after 29 cm of snow near Shimla, the road surface stayed frozen in the shade for hours.
+People usually decide by looking out of the window, by a fixed rule, or not at all until it is too late.
 
-Winter Safe turns each of these into a **decision card**: a proposal (go, wait, hold or move), the facts behind it, how sure it is, and what it cannot see. **A person always approves**; only then is the message sent to parents, drivers or health workers, in their language.
+## What the app does
 
-## How it works
+| Screen | What you get |
+|---|---|
+| **Plan** (hero) | The road on a map, coloured per 200 m stretch, and a 24-hour strip below it. Drag the strip (or use the arrow keys) and the road recolours for that departure hour. Letting go near a good window snaps to its best hour. |
+| Side panel / bottom sheet | Best windows (fit to your deadline first), the trip brief (stretches to watch, plan B, start back by, move by), confidence and limits, then **Approve and send** in Hindi or English, followed by SMS / WhatsApp hand-off and SNS. |
+| 5:30 am re-check | "What changed since 8 pm" banner, for example the 57% fog outlook replaced by 48 m measured at the airport, so the proposal changes from warn to hold. |
+| Live hazard reports | Anyone on the route can report fog, a skid or a closure. A second report within 1 km and 1 h, or a confirmation, puts a hold card on every trip within 300 m. Reports expire after 2 hours. |
+| **SOS** (every screen) | 112 and 108 first (108 first for labour), what to do now, a ready message with your location for SMS or WhatsApp, and nearby hospitals with whether the road to them is cut. |
+| Start / arrived | Starting a trip schedules an overdue check. If you have not arrived by then, your contacts get an alert. |
+| **Proof** | The fog back-test, how often fog lifts, the honesty rules, the AWS architecture and the data sources. |
+
+Every screen is in Hindi and English. Every number has a tooltip saying where it came from. The app is installable and keeps the last plan, the SOS screen and the phone numbers available offline.
+
+## How a plan is made
 
 ```
- measure          forecast                      decide                 act
- ───────          ────────                      ──────                 ───
- 6 am board  ──►  fog: ML model on airport ──►  decision card     ──►  person approves
- photo            observations (evening)        (go/wait/hold/move,    ──► AI words the message
-                  ice: terrain shade x          facts, confidence,         (checked: no invented
-                  surface energy balance        limits)                    numbers, no "safe")
-                  snow: closure day from                               ──► SNS sends it
-                  forecast snowfall                                    ──► decision log
+ trip (road, deadline, people)
+        │
+        ▼
+ for each departure hour ──► fog: evening outlook × historical lift by hour (airport model)
+                         ──► ice: arrival time at each 200 m stretch → sun or shade → road surface temperature
+                         ──► snow: forecast snow at the pass by arrival vs the closure line (3 scenarios)
+                         ──► darkness: sunrise / sunset at the route
+        │
+        ▼
+ hours with level + reasons ──► windows (fit the deadline first, then lowest risk) ──► brief + decision card
+        │
+        ▼
+ person approves ──► Bedrock words the message (validated) or the template does ──► SMS / WhatsApp links, SNS
 ```
 
-### Fog (school buses)
-* **8 pm outlook.** A model trained on 14 winters of airport observations (Delhi VIDP, Lucknow VILK) estimates the chance that visibility falls below the school's limit between 5 and 10 am. Physics-based inputs: dew-point depression at 8 pm and its afternoon trend, evening cooling, calm wind, moistening, pressure trend, and this morning's fog.
-* **6 am measurement.** One phone photo of marker boards at known distances (e.g. 10, 20, 35, 50, 75 m). Fog reduces each board's contrast exponentially with distance (Koschmieder's law); fitting that curve gives visibility **with a range**. Set up once with a clear-day photo.
-* **How long to hold.** From history: when fog is this thick at 7 am, how often has it lifted within 30, 60, 90 minutes? (Answer for under 100 m at Delhi: only 14% within an hour, so a "short hold" rarely works.)
+* **Fog.** A model trained on 14 winters of airport observations (Delhi VIDP, Lucknow VILK) gives the evening chance that visibility falls below the limit between 5 and 10 am. It blends logistic regression (70%) with gradient boosting (30%) and alerts at 30%. Hours after 7 am are lowered by how often fog has historically lifted by then. At 5:30 am the latest airport observation replaces the forecast.
+* **Ice.** Road geometry comes from OpenStreetMap and terrain from Copernicus GLO-30. For each departure, the car's arrival time at each 200 m stretch gives sun or shade. A simplified surface energy balance then estimates road temperature from forecast weather and snow in the last 48 h. The best departure is refined to 30 minutes, and reverse journeys give the latest time to start back.
+* **Snow.** Forecast snowfall at the pass by arrival, plus the last 48 h, is compared with a closure line in early, expected and late scenarios (×1.4 / ×1 / ×0.6). The 30 cm line is a placeholder until confirmed with district officials.
 
-### Ice (mountain roads)
-* Road geometry from OpenStreetMap; terrain from the Copernicus 30 m elevation model. For every 50 m of road we precompute the horizon in 36 directions, so at request time "is this point in sun?" is one lookup.
-* For each departure time, the car's arrival time at each point gives sun or shade; with forecast temperature, dew point, cloud, wind, and rain or snow in the last 48 h, a simplified surface energy balance estimates the **road surface temperature** (±2 °C) and flags high caution or caution.
-* Replay any past date with real archived weather.
+## Numbers (with sources)
 
-### Snow (expectant mothers in snowbound villages)
-* For each access road, the first day the forecast snowfall at its pass reaches the closure threshold (early, expected and late estimates).
-* Cases are ranked by whether their due window overlaps a possible closure, risk and travel time. **A case stays open until arrival is confirmed.**
-* All records in this project are synthetic; closure thresholds are placeholders until confirmed with district officials.
+All from this repository's scripts; details in [docs/ACCURACY.md](docs/ACCURACY.md).
 
-## Accuracy (honest numbers)
+* **Fog back-test** (each of the last 5 winters predicted by a model trained only on earlier winters; alert at 30%, fixed before testing). Fog mornings caught and false alarms, baseline → Winter Safe:
+  * Lucknow, below 100 m: caught 73 → 73, false alarms 91 → 76
+  * Lucknow, below 200 m: 88 → 91 caught, 92 → 83 false alarms
+  * Delhi, below 200 m: 70 → 66 caught, 104 → 90 false alarms
+  * Delhi, below 600 m: 223 → 220 caught, 205 → 162 false alarms
 
-See [docs/ACCURACY.md](docs/ACCURACY.md). In short:
-* **Fog outlook:** each of the last 5 winters is predicted by a model trained only on earlier winters. Across 8 airport-and-limit combinations, AUC improves over a simpler baseline by 0.005 to 0.02 in every case, and false alarms fall in 6 of them (for example, Delhi under 600 m: 205 to 162, catching 220 of 232 fog mornings). Gradient boosting alone did worse; there are only about 1,500 training mornings per airport.
-* **Board photo:** in simulations with realistic variation, the estimate stays within about 10% of the true visibility. A 50 m limit was never missed below 50 m. Real-photo testing is still to be done.
-* **Ice:** not yet validated against pavement sensors (none are public for these roads). It is checked against satellite surface temperatures (shaded road points about 6 °C colder near Shimla), so it shows ranges and never says a road is clear.
+  Weak spots: Delhi catches slightly fewer fog mornings than the baseline at every limit, in exchange for fewer false alarms; at Lucknow below 400 m and 600 m false alarms rise.
+* **Fog lift:** below 100 m at 7 am, fog lifted within 60 minutes on only 14% (Delhi) and 15% (Lucknow) of mornings. A short hold rarely helps.
+* **Shade on Dhalli–Theog, 17 Dec:** 19% of the road at 9 am, 6% at noon, 30% at 3 pm, 46% at 4 pm.
+* **Replay of 24 Jan 2026:** leaving at 7:00 crosses 109 high-caution stretches; departures between 12:00 and 13:00 cross none; the best start is 12:30.
+
+## The demo (`?demo=1`)
+
+Open `http://localhost:5173/?demo=1`. A story bar walks through eight steps, always in the same order and on replayed real days:
+
+1. The problem, and three people.
+2. Lucknow school bus, 8 pm on 16 Dec 2025: fog outlook 57%, warn, nearest workable start.
+3. 5:30 am re-check: 48 m measured at the airport → hold, with what changed.
+4. Report fog on the route → the next departure is put on hold.
+5. Dhalli–Theog, 24 Jan 2026: drag the strip from 7:00 (109 stretches) to 12:30.
+6. Gurez valley: move synthetic case G-009 before snow closes Razdan Pass.
+7. SOS.
+8. Proof.
+
+In demo mode the overdue check fires after 1 minute.
 
 ## Where AI is used, and where it is not
+
 | Part | AI? | Why |
 |---|---|---|
-| Fog probability | Machine learning (logistic + gradient-boosted trees) | Learns local fog patterns from 14 winters of data; back-tested |
-| Visibility | No: physics fit | A measured number with an error bar beats a guess from a picture |
-| Ice | No: physics model | No labelled ice data exists to train on |
-| Messages | Amazon Bedrock (LLM) | Turns the card into a short message in Hindi, Telugu, Urdu, Punjabi or English. Code rejects any output with numbers not in the card, or words like "safe"; falls back to a template |
+| Fog probability | Machine learning (logistic + gradient boosting) | Learns local fog patterns from 14 winters; back-tested |
+| Ice, snow, windows, decisions | No: physics and rules | No labelled ice data exists; decisions must be explainable |
+| Board-photo visibility | No: physics fit (Koschmieder) | A measured number with a range beats a guess from a picture |
+| Messages | Amazon Bedrock (Nova Lite) | Words the approved card in Hindi, English and other languages. Code rejects any output with a number not in the card or words like "safe", and falls back to a template, which always works |
+
+AI never decides and never invents numbers. A person approves every message, and what is sent is exactly the draft they read.
 
 ## AWS architecture
-* **API Gateway (HTTP API) → Lambda** (container image: scikit-learn needs more than the 250 MB zip limit)
-* **EventBridge Scheduler** runs the 8:15 pm fog outlook for every site
-* **DynamoDB** stores sites, board calibrations, readings, cases and the decision log
-* **Amazon Bedrock** words messages; **SNS** delivers approved messages
-* **S3 + CloudFront** serve the web app
-* Template: [`infra/template.yaml`](infra/template.yaml) (AWS SAM)
+
+```
+ phone / browser ──► CloudFront ──► S3 (web app, PWA)
+        │
+        └──────────► API Gateway (HTTP API) ──► Lambda (container: Python, scikit-learn)
+                                                  │    ├─► DynamoDB (trips, cards, reports with TTL, journeys)
+                                                  │    ├─► Amazon Bedrock (message wording, validated)
+                                                  │    └─► SNS (approved messages, overdue alerts)
+ EventBridge Scheduler ── 20:15 IST fog outlook + trip plans ──► Lambda
+                      ── 05:30 IST re-check ──────────────────► Lambda
+                      ── one-shot "overdue" check per trip ───► Lambda (deleted after it runs)
+```
+
+* Container image Lambda, because scikit-learn and pandas exceed the 250 MB zip limit.
+* DynamoDB TTL (`expires_at`) removes hazard reports after 2 hours.
+* API responses are gzipped by the function (HTTP APIs do not compress); a trip plan goes from about 18 KB to about 3 KB.
+* No SMS is sent by the server: the phone opens `sms:`, `https://wa.me/` and `tel:` links with the message ready.
+* Template: [`infra/template.yaml`](infra/template.yaml) (AWS SAM).
 
 ## Run it locally (no AWS needed)
+
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-python -m pytest -q                     # 15 tests
+python -m pytest -q                     # 30 tests
 AI_DISABLED=1 python local_server.py    # API on http://localhost:8000
 
 cd ../frontend
 npm install
-npm run dev                             # app on http://localhost:5173
+npm run dev                             # app on http://localhost:5173  (demo: /?demo=1)
 ```
 
 ## Deploy
+
 ```bash
+aws configure                           # your own account; never commit keys or .env files
 cd infra
 sam build && sam deploy --guided        # needs Docker; asks for AlertEmail
-# then build the web app against the API and upload it:
 cd ../frontend && VITE_API_URL=<ApiUrl output> npm run build
 aws s3 sync dist s3://<SiteBucketName output>
 ```
+
 Enable access to the Bedrock model in the console (default `apac.amazon.nova-lite-v1:0`, change with the `BedrockModelId` parameter).
 
 ## Rebuild the data
+
 ```bash
 python scripts/train_fog.py VIDP VILK                 # downloads history, back-tests, trains
 python scripts/build_road.py dhalli-theog "Dhalli to Theog (Shimla)" 31.1090 77.2060 31.1200 77.3500
+python scripts/build_facilities.py                    # hospitals near each trip, from OpenStreetMap
 ```
 
-## What it cannot do
-* It does not detect ice or fog along a whole route; it estimates from terrain, forecasts and one measurement point.
-* The fog forecast exists only near airports with a trained model. Elsewhere, the board photo still works.
-* Snow closure thresholds must come from local officials.
+## Limits (what it cannot do)
+
+* **The fog replay is not an out-of-sample test.** The 16 Dec 2025 evening is inside the model's training data, which runs through winter 2025–26. The back-test numbers above are the out-of-sample evidence.
+* **Routes are illustrative.** The Lucknow bus line and the Gurez route (Dawar → Razdan → Bandipora) are approximate. Only Dhalli–Theog follows the real road at 200 m resolution.
+* **Synthetic data:** pregnancy case G-009 and the contacts are synthetic. The 30 cm snow closure line is a placeholder.
+* **Ice is not validated** against pavement sensors (none are public for these roads). It is checked against terrain shade and satellite surface temperatures, carries ±2 °C, and never reports a road as clear.
+* **Fog** is forecast only near the two trained airports, and it varies along a route. Hours are scored, not certified.
+* **Hospitals** come from OpenStreetMap and distances are straight-line. "Reachable" only means no closure or ice signal between you and the hospital on the trip road.
+* **Performance:** accessibility, best practices and SEO score 100 in Lighthouse (mobile; best practices is 96 on the plan page, because of a map-tile sizing note). Performance on this development laptop varies between runs (about 70–99 for the same page). It still needs measuring on the deployed site.
+* **Base map** tiles come from the OpenStreetMap tile server, which has a fair-use policy. A production deployment would need its own tile provider.
 * It never says conditions are safe. A person decides.
 
 ## Data and credits
-OpenStreetMap contributors (ODbL) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · Leaflet.
+
+OpenStreetMap contributors (ODbL) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2022* · Leaflet · Fraunces and Inter fonts (SIL OFL).
 
 ## AI tools used to build this
-Claude (Anthropic) helped with research, code and documentation. All numbers in this README come from scripts in this repository.
+
+* **Claude** (Anthropic): research and design review.
+* **Claude Code**: code, tests and documentation, reviewed and committed by the team.
+* **Amazon Bedrock**: in the product, to word approved messages (validated, with a template fallback).
+
+All numbers in this README come from scripts and tests in this repository.
