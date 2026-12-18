@@ -83,3 +83,15 @@ def test_approve_sends_the_reviewed_draft():
     store.put(f"card#{cid}", "draft#family#hi", draft | {"message": "reviewed text"})
     code, done = call("POST /cards/{id}/approve", {"id": cid}, None, {"audience": "family", "lang": "hi", "approved_by": "t"})
     assert code == 200 and done["sent_message"]["message"] == "reviewed text"
+
+
+def test_large_responses_are_gzipped_when_accepted():
+    import base64, gzip, json as _json
+    from winter_safe.api import handler
+    ev = {"routeKey": "GET /trips", "pathParameters": {}, "queryStringParameters": {}}
+    plain = handler(ev)
+    assert "isBase64Encoded" not in plain  # no header, no compression
+    z = handler(ev | {"headers": {"Accept-Encoding": "gzip, br"}})
+    assert len(plain["body"]) >= 1024  # the trip list is large enough to be compressed
+    assert z["isBase64Encoded"] and z["headers"]["content-encoding"] == "gzip"
+    assert _json.loads(gzip.decompress(base64.b64decode(z["body"]))) == _json.loads(plain["body"])

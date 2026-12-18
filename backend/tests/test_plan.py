@@ -86,3 +86,15 @@ def test_windows_rank_fit_first():
     win = plan.windows(hours, 1, fits=lambda x: x["t"] >= hours[2]["t"])
     assert [w["start"] for w in win] == [hours[2]["t"], hours[0]["t"]]
     assert win[0]["fits"] and not win[1]["fits"] and win[0]["end"] == hours[4]["t"]
+
+
+def test_what_changed_survives_reloads():
+    # Reloading either plan in any order must not lose the 5:30 am "what changed" banner.
+    for _ in range(2):
+        get("lko-bus-3", demo="1", phase="recheck")
+        get("lko-bus-3", demo="1")
+    code, dawn = get("lko-bus-3", demo="1", phase="recheck")
+    assert code == 200 and dawn["changed"]
+    assert dawn["changed"]["before"]["action"] == "warn" and dawn["changed"]["now"]["action"] == "hold"
+    code, eve = get("lko-bus-3", demo="1")
+    assert eve["changed"] is None  # nothing earlier than the 8 pm plan
