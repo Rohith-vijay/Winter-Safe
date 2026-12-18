@@ -1,0 +1,63 @@
+# Accuracy
+
+All numbers come from `backend/scripts/train_fog.py` and the tests. Re-run them to check.
+
+## Fog outlook (evening forecast for 5-10 am tomorrow)
+
+Method: each of the last 5 winters is predicted by a model trained only on earlier winters (November to February mornings). An alert is issued when the probability is 30% or more; that threshold was fixed before testing. The baseline is a logistic regression on simple evening averages.
+
+| Airport | Visibility below | Test mornings | Fog mornings | Baseline caught / false alarms / AUC | Winter Safe caught / false alarms / AUC |
+|---|---|---|---|---|---|
+| Delhi | 100 m | 587 | 75 | 44 / 87 / 0.845 | 41 / 80 / 0.85 |
+| Delhi | 200 m | 587 | 95 | 70 / 104 / 0.851 | 66 / 90 / 0.862 |
+| Delhi | 400 m | 587 | 127 | 111 / 130 / 0.864 | 105 / 112 / 0.875 |
+| Delhi | 600 m | 587 | 232 | 223 / 205 / 0.858 | 220 / 162 / 0.868 |
+| Lucknow | 100 m | 592 | 102 | 73 / 91 / 0.85 | 73 / 76 / 0.868 |
+| Lucknow | 200 m | 592 | 121 | 88 / 92 / 0.851 | 91 / 83 / 0.871 |
+| Lucknow | 400 m | 592 | 147 | 117 / 105 / 0.855 | 119 / 109 / 0.862 |
+| Lucknow | 600 m | 592 | 250 | 221 / 113 / 0.855 | 227 / 132 / 0.867 |
+
+What helped: dew-point depression at 8 pm and its change since the afternoon, evening cooling, calm wind and moistening. What did not: a deeper gradient-boosted model on its own scored lower (AUC about 0.80-0.83), because there are only about 1,500 training mornings per airport. The final model blends logistic regression (70%) with a shallow boosted model (30%).
+
+An early version accidentally used observations from after 8 pm. That was found and removed before these numbers were produced.
+
+Limits: the model has not been tested away from Delhi and Lucknow airports. An earlier test at Vijayawada airport caught only 3 of 71 fog mornings, so there is no forecast there.
+
+## How long fog lasts (used to propose hold times)
+
+Share of past mornings where visibility below the limit at 7:00 rose above it by each time:
+
+| Airport | Limit | Mornings | +30 min | +60 min | +90 min | +120 min | +150 min | +180 min |
+|---|---|---|---|---|---|---|---|---|
+| Delhi | 100 m | 152 | 5% | 14% | 25% | 36% | 55% | 70% |
+| Delhi | 200 m | 213 | 6% | 16% | 25% | 38% | 50% | 64% |
+| Lucknow | 100 m | 202 | 3% | 15% | 24% | 33% | 48% | 66% |
+| Lucknow | 200 m | 243 | 5% | 18% | 24% | 35% | 43% | 58% |
+
+So a 30-minute hold rarely helps when fog is below 100 m at 7 am; the app proposes a realistic delay or a late start instead.
+
+## Board photo visibility
+
+Simulation of 200 photos per case with realistic variation: uneven light, camera noise, and up to 15% day-to-day change in each board's clear-day contrast. Boards at 10, 20, 35, 50 and 75 m.
+
+| True visibility | Median estimate | 80% of estimates | Range contains truth | Range reaches below 50 m |
+|---|---|---|---|---|
+| 25 m | 25 | 23-27 | 83% | 100% |
+| 40 m | 40 | 38-40 | 97% | 100% |
+| 50 m | 50 | 46-54 | 98% | 95% |
+| 60 m | 58 | 56-63 | 58% | 7% |
+| 100 m | 101 | 93-108 | 94% | 0% |
+| 150 m | 152 | 137-165 | 88% | 0% |
+| 300 m | 307 | 262-358 | 86% | 0% |
+
+The decision uses the lower end of the range, so errors lean towards holding. Real-photo testing at dawn is the next step.
+
+## Ice
+
+No public pavement temperature data exists for these roads, so the ice model is not yet validated. Checks so far:
+
+* Terrain shade matches an independent ray-traced calculation (about 6% of Dhalli-Theog in shade at noon and about 46% at 4 pm on 17 December).
+* Landsat land-surface temperatures near Shimla: shaded road points were about 6 C colder than sunlit ones in the afternoon (correlation with modelled sun about 0.75).
+* Replay of 24 January 2026 (29 cm of snow in the previous 48 h): leaving at 7:00 gives 109 high-caution stretches of 200 m, against 0 between 12:00 and 13:00.
+
+Every estimate carries plus or minus 2 C, and the app never reports a road as clear.
