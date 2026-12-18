@@ -1,0 +1,11 @@
+{
+  "_note": "SYNTHETIC records for demonstration only. No real patient data is used in this project.",
+  "cases": [
+    {"id": "G-001", "village": "Dawar (demo)", "road_id": "bandipora-gurez", "due_days": [12, 26], "high_risk": true, "travel_hours": 5, "status": "listed"},
+    {"id": "G-002", "village": "Tulail (demo)", "road_id": "bandipora-gurez", "due_days": [30, 44], "high_risk": false, "travel_hours": 7, "status": "contacted"},
+    {"id": "G-003", "village": "Dawar (demo)", "road_id": "bandipora-gurez", "due_days": [5, 19], "high_risk": false, "travel_hours": 5, "status": "transport_booked"},
+    {"id": "G-004", "village": "Bagtore (demo)", "road_id": "bandipora-gurez", "due_days": [60, 74], "high_risk": false, "travel_hours": 6, "status": "listed"},
+    {"id": "T-001", "village": "Tangdhar (demo)", "road_id": "kupwara-tangdhar", "due_days": [9, 23], "high_risk": true, "travel_hours": 4, "status": "listed"},
+    {"id": "T-002", "village": "Teetwal (demo)", "road_id": "kupwara-tangdhar", "due_days": [20, 34], "high_risk": false, "travel_hours": 5, "status": "arrived"}
+  ]
+}
