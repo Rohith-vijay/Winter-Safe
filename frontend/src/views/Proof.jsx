@@ -88,7 +88,7 @@ export default function Proof() {
             <tbody>
               {BACKTEST.map(([air, lim, fog, c, f]) => (
                 <tr key={air + lim}>
-                  <td>{air}</td><td className="num">{lim} m</td><td className="r num">{fog}</td>
+                  <td>{t('air_' + air)}</td><td className="num">{lim} m</td><td className="r num">{fog}</td>
                   <td><Arrow a={c[0]} b={c[1]} /></td><td><Arrow a={f[0]} b={f[1]} lowerIsBetter /></td>
                 </tr>
               ))}
@@ -106,8 +106,8 @@ export default function Proof() {
             <thead><tr><th>{t('bt_air')}</th><th>{t('bt_lim')}</th><th className="r">n</th>{['+30', '+60', '+90', '+120', '+150', '+180'].map((x) => <th key={x} className="r">{x} min</th>)}</tr></thead>
             <tbody>
               {LIFT.map(([air, lim, n, v]) => (
-                <tr key={air + lim}><td>{air}</td><td className="num">{lim} m</td><td className="r num">{n}</td>
-                  {v.map((x, i) => <td key={i} className="r num"><span className="bar" style={{ '--v': `${x}%` }} />{x}%</td>)}</tr>
+                <tr key={air + lim}><td>{t('air_' + air)}</td><td className="num">{lim} m</td><td className="r num">{n}</td>
+                  {v.map((x, i) => <td key={i} className="r num"><span className="lift-bar" style={{ '--v': `${x}%` }} />{x}%</td>)}</tr>
               ))}
             </tbody>
           </table>
@@ -137,11 +137,7 @@ export default function Proof() {
       <section className="panel">
         <h2 className="panel-h">{t('data_title')}</h2>
         <ul className="sources">
-          <li><b>Road crashes in fog:</b> Ministry of Road Transport and Highways, Road Accidents in India 2022.</li>
-          <li><b>Airport observations:</b> Iowa Environmental Mesonet METAR archive; aviationweather.gov (live).</li>
-          <li><b>Weather:</b> Open-Meteo forecast; ERA5 reanalysis via the Open-Meteo archive for replays.</li>
-          <li><b>Terrain:</b> Copernicus GLO-30 elevation model (ESA). <b>Roads and hospitals:</b> OpenStreetMap contributors (ODbL).</li>
-          <li><b>Synthetic:</b> pregnancy case G-009 and the Gurez case list; bus route line and contacts are demo data.</li>
+          {t('src_list').map(([k, v]) => <li key={k}><b>{k}:</b> {v}</li>)}
         </ul>
       </section>
     </div>

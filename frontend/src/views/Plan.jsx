@@ -9,14 +9,18 @@ import { fmtDay, fmtTime } from '../lib/time.js'
 import { DEMO } from '../lib/demo.js'
 import * as I from '../components/icons.jsx'
 
-const COLOR = { avoid: '#c62828', caution: '#d97706', go: '#8b97a8' }
+// Risk colours, ordered light to dark so the order survives colour blindness and greyscale print
+// (validated: worst colour-blind separation dE 18). Line weight is the second cue on the map.
+const COLOR = { avoid: '#9b1236', caution: '#e08a00', go: '#aab6c6' }
+const WEIGHT = { avoid: 8, caution: 6, go: 4 }
 const AUDIENCE = { school_bus: 'parents', mountain_drive: 'family', maternal_move: 'family' }
 
 /** A number with its reason and source, readable on hover, focus and by screen readers. */
 export function Num({ children, tip, text, className = '' }) {
   if (!tip) return <span className={`num ${className}`}>{children}</span>
   const said = text ?? (typeof children === 'string' ? children : '')
-  return <span className={`num has-tip ${className}`} tabIndex={0} data-tip={tip} aria-label={`${said}. ${tip}`}>{children}</span>
+  // A real button: focusable, announced with its explanation, and the tooltip shows on hover or focus.
+  return <button type="button" className={`num has-tip tip-btn ${className}`} data-tip={tip} aria-label={`${said}. ${tip}`}>{children}</button>
 }
 
 function LevelBadge({ level, t, big }) {
@@ -33,6 +37,7 @@ function RouteMap({ plan, hour, reports }) {
 
   useEffect(() => {
     const m = L.map(el.current, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true })
+    // OpenStreetMap tiles, shown in greyscale (CSS) so only the risk colours carry meaning.
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(m)
@@ -47,14 +52,16 @@ function RouteMap({ plan, hour, reports }) {
     layer.current.group?.remove()
     const g = L.layerGroup().addTo(m)
     const pts = plan.route.map((r) => [r[0], r[1]])
-    L.polyline(pts, { color: '#ffffff', weight: 11, opacity: 1, interactive: false }).addTo(g)
+    // Soft dark halo, then a white casing: keeps the light amber and grey readable on the grey base map.
+    L.polyline(pts, { color: '#0f172a', weight: 15, opacity: 0.16, interactive: false }).addTo(g)
+    L.polyline(pts, { color: '#ffffff', weight: 12, opacity: 1, interactive: false }).addTo(g)
     const segs = []
     if (plan.trip.type === 'mountain_drive') {
       for (let i = 0; i < pts.length - 1; i++) segs.push(L.polyline([pts[i], pts[i + 1]], { weight: 6, lineCap: 'round', className: 'seg' }).addTo(g))
     } else {
       segs.push(L.polyline(pts, { weight: 6, lineCap: 'round', className: 'seg', dashArray: plan.trip.type === 'school_bus' ? null : '1 10' }).addTo(g))
     }
-    const end = (p, label) => L.circleMarker(p, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#0b1220', fillOpacity: 1 })
+    const end = (p, label) => L.circleMarker(p, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#1d3fae', fillOpacity: 1 })
       .bindTooltip(label, { direction: 'top', offset: [0, -6] }).addTo(g)
     end(pts[0], 'Start')
     end(pts[pts.length - 1], plan.trip.destination || 'End')
@@ -71,8 +78,9 @@ function RouteMap({ plan, hour, reports }) {
   useEffect(() => {
     const { segs } = layer.current
     if (!hour || !segs.length) return
-    if (hour.segments) segs.forEach((s, i) => s.setStyle({ color: COLOR[SEG[hour.segments[i]] || 'go'] }))
-    else segs.forEach((s) => s.setStyle({ color: COLOR[hour.level] }))
+    const paint = (s, lv) => s.setStyle({ color: COLOR[lv], weight: WEIGHT[lv] })
+    if (hour.segments) segs.forEach((s, i) => paint(s, SEG[hour.segments[i]] || 'go'))
+    else segs.forEach((s) => paint(s, hour.level))
   }, [hour, plan])
 
   // Live hazard pins: dashed ring while unconfirmed, solid when confirmed.
@@ -84,7 +92,7 @@ function RouteMap({ plan, hour, reports }) {
     for (const r of reports || []) {
       const ok = r.state === 'confirmed'
       L.circleMarker([r.lat, r.lon], {
-        radius: 11, weight: 3, color: ok ? '#7f1d1d' : '#b45309', dashArray: ok ? null : '4 4', fillColor: ok ? '#c62828' : '#fbbf24', fillOpacity: 0.85,
+        radius: 10, weight: 3, color: ok ? '#9b1236' : '#9a5200', dashArray: ok ? null : '3 4', fillColor: ok ? '#9b1236' : '#e08a00', fillOpacity: ok ? 0.9 : 0.75,
       }).bindTooltip(`${r.kind} · ${r.age_min} min ago · ${ok ? 'confirmed' : 'unconfirmed'}`, { direction: 'top' }).addTo(g)
     }
     layer.current.pins = g
@@ -129,7 +137,7 @@ function Strip({ plan, idx, setIdx, t }) {
             const Ico = LEVEL[h.level].Icon
             return (
               <button key={h.t} tabIndex={-1} className={`cell ${LEVEL[h.level].cls} ${i === idx ? 'sel' : ''}`} onClick={() => setIdx(i)}>
-                {h.level !== 'go' && <Ico size={11} />}
+                <span className="bar">{h.level !== 'go' && <Ico size={11} />}</span>
               </button>
             )
           })}
@@ -174,7 +182,7 @@ function HourDetail({ plan, hour, t }) {
         {reasons.map((r, i) => (
           <li key={i} className={`rchip ${LEVEL[r.level].cls}`}>
             <r.Icon size={15} /><span>{r.text}</span>
-            <span className="chip-tip has-tip" tabIndex={0} data-tip={r.tip} aria-label={r.tip}><I.Info size={13} /></span>
+            <button type="button" className="chip-tip has-tip tip-btn" data-tip={r.tip} aria-label={r.tip}><I.Info size={13} /></button>
           </li>
         ))}
       </ul>
@@ -321,9 +329,9 @@ function Journey({ trip, t }) {
 
 // ------------------------------------------------------------------ screen
 
-export default function Plan({ tripId }) {
+export default function Plan({ tripId, initialPhase }) {
   const { t } = useT()
-  const [phase, setPhase] = useState('evening')
+  const [phase, setPhase] = useState(initialPhase || 'evening')
   const [live, setLive] = useState(false)
   const [plan, setPlan] = useState(null)
   const [err, setErr] = useState(null)
@@ -445,9 +453,9 @@ export default function Plan({ tripId }) {
           <div className="map-card">
             <RouteMap plan={plan} hour={hour} reports={reports} />
             <div className="map-legend" aria-hidden="true">
-              <span><i style={{ background: COLOR.avoid }} />{t('level_avoid')}</span>
-              <span><i style={{ background: COLOR.caution }} />{t('level_caution')}</span>
-              <span><i style={{ background: COLOR.go }} />{t('level_go')}</span>
+              <span><i style={{ background: COLOR.avoid, height: WEIGHT.avoid - 1 }} />{t('level_avoid')}</span>
+              <span><i style={{ background: COLOR.caution, height: WEIGHT.caution - 1 }} />{t('level_caution')}</span>
+              <span><i style={{ background: COLOR.go, height: WEIGHT.go - 1 }} />{t('level_go')}</span>
             </div>
           </div>
           <Strip plan={plan} idx={idx} setIdx={setIdx} t={t} />

@@ -40,7 +40,7 @@ function Gauge({ p, alertAt = 0.3, limit }) {
     <div className="gauge">
       <svg width="116" height="116" viewBox="0 0 116 116" role="img" aria-label={`Chance of fog below ${limit} m: ${Math.round(p * 100)}%`}>
         <circle cx="58" cy="58" r={R} fill="none" stroke="var(--subtle-2)" strokeWidth="11" />
-        <circle cx="58" cy="58" r={R} fill="none" stroke={warn ? '#d97706' : 'var(--brand)'} strokeWidth="11" strokeLinecap="round"
+        <circle cx="58" cy="58" r={R} fill="none" stroke={warn ? '#e08a00' : 'var(--brand)'} strokeWidth="11" strokeLinecap="round"
           strokeDasharray={`${C * p} ${C}`} transform="rotate(-90 58 58)" style={{ transition: 'stroke-dasharray .8s' }} />
         <line x1={58 + 37 * Math.cos(a)} y1={58 + 37 * Math.sin(a)} x2={58 + 55 * Math.cos(a)} y2={58 + 55 * Math.sin(a)} stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
         <text x="58" y="62" textAnchor="middle" fontSize="24" fontWeight="750" fill="var(--ink)" fontFamily="inherit">{Math.round(p * 100)}%</text>

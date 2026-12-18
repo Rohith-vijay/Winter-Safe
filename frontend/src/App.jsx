@@ -1,9 +1,8 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import Landing from './views/Landing.jsx'
-import Proof from './views/Proof.jsx'
-import Decisions from './views/Decisions.jsx'
-import School from './views/School.jsx'
 import Sos from './views/Sos.jsx'
+import DemoBar from './components/DemoBar.jsx'
+import { DEMO } from './lib/demo.js'
 import { ToastProvider, SkeletonCard } from './components/ui.jsx'
 import { api } from './api.js'
 import { LangCtx, useT } from './i18n.js'
@@ -11,12 +10,17 @@ import * as I from './components/icons.jsx'
 
 // The map and plan code (Leaflet) loads only when a plan opens, so the first screen stays light on phones.
 const Plan = lazy(() => import('./views/Plan.jsx'))
+// Screens a first visit does not need load on demand, so the landing page parses less JavaScript.
+const Proof = lazy(() => import('./views/Proof.jsx'))
+const Decisions = lazy(() => import('./views/Decisions.jsx'))
+const School = lazy(() => import('./views/School.jsx'))
 
 // Screen in the URL hash: #/ (trips), #plan/<trip>, #proof, #log, #photo. A refresh or shared link opens the same place.
 function parseHash() {
-  const h = window.location.hash.replace(/^#\/?/, '')
+  const [h, qs] = window.location.hash.replace(/^#\/?/, '').split('?')
   const [screen, id] = h.split('/')
-  if (screen === 'plan' && id) return { screen, id }
+  const phase = new URLSearchParams(qs || '').get('phase') === 'recheck' ? 'recheck' : 'evening'
+  if (screen === 'plan' && id) return { screen, id, phase }
   if (['proof', 'log', 'photo'].includes(screen)) return { screen }
   return { screen: 'trips' }
 }
@@ -71,21 +75,24 @@ function Shell() {
         </button>
       </header>
 
+      {DEMO && <DemoBar />}
       <main id="main" className="page">
         {route.screen === 'trips' && <Landing />}
         {route.screen === 'plan' && (
           <Suspense fallback={<div className="wrap"><SkeletonCard lines={6} /></div>}>
-            <Plan key={route.id} tripId={route.id} />
+            <Plan key={`${route.id}-${route.phase}`} tripId={route.id} initialPhase={route.phase} />
           </Suspense>
         )}
-        {route.screen === 'proof' && <Proof />}
-        {route.screen === 'log' && <div className="wrap legacy"><Decisions cards={cards} /></div>}
-        {route.screen === 'photo' && <div className="wrap legacy"><School /></div>}
+        <Suspense fallback={<div className="wrap"><SkeletonCard lines={6} /></div>}>
+          {route.screen === 'proof' && <Proof />}
+          {route.screen === 'log' && <div className="wrap legacy"><Decisions cards={cards} /></div>}
+          {route.screen === 'photo' && <div className="wrap legacy"><School /></div>}
+        </Suspense>
       </main>
 
       <footer className="foot">
-        <p><b>Estimates, not guarantees.</b> Winter Safe shows what the data supports, how sure it is and what it cannot see. A person decides.</p>
-        <p>Data: OpenStreetMap contributors (ODbL) · Copernicus GLO-30 · Open-Meteo, ERA5 · Iowa Environmental Mesonet · aviationweather.gov · MoRTH. Built on AWS.</p>
+        <p><b>{t('foot_1')}</b> {t('foot_2')}</p>
+        <p>{t('foot_3')}</p>
       </footer>
 
       <nav className="tabbar" aria-label="Main">
