@@ -31,3 +31,19 @@ export const Route = (p) => <Svg {...p}><circle cx="6" cy="18" r="2.5" /><circle
 export const Message = (p) => <Svg {...p}><path d="M4 5h16v11H9l-5 4z" /></Svg>
 export const Cpu = (p) => <Svg {...p}><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" /></Svg>
 export const Shield = (p) => <Svg {...p}><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" /></Svg>
+export const Bus = (p) => <Svg {...p}><rect x="4" y="3" width="16" height="14" rx="3" /><path d="M4 10h16M8 17v3M16 17v3M8 13.5h.01M16 13.5h.01" /></Svg>
+export const Mountain = (p) => <Svg {...p}><path d="m2 20 7-12 4 6 3-4 6 10z" /><path d="m7.5 10.5 1.5 1.5 1.5-1.5" /></Svg>
+export const Mother = (p) => <Svg {...p}><circle cx="12" cy="5" r="2.5" /><path d="M9 21v-5l-1.5-1a3 3 0 0 1 1-5.2L10 9h4l1.2.6a5 5 0 0 1 .3 8.4L15 18v3" /></Svg>
+export const Phone = (p) => <Svg {...p}><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 12l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 5a2 2 0 0 1 2-2" /></Svg>
+export const Siren = (p) => <Svg {...p}><path d="M7 18v-6a5 5 0 0 1 10 0v6" /><path d="M5 21h14M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4" /></Svg>
+export const Close = (p) => <Svg {...p}><path d="M6 6l12 12M18 6 6 18" /></Svg>
+export const Locate = (p) => <Svg {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7" /></Svg>
+export const Hospital = (p) => <Svg {...p}><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" /></Svg>
+export const Flag = (p) => <Svg {...p}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></Svg>
+export const Moon = (p) => <Svg {...p}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5" /></Svg>
+export const Globe = (p) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Svg>
+export const Chat = (p) => <Svg {...p}><path d="M4 5h16v11H9l-5 4z" /></Svg>
+export const Mail = (p) => <Svg {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Svg>
+export const Ban = (p) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="m6 6 12 12" /></Svg>
+export const Dot = (p) => <Svg {...p}><circle cx="12" cy="12" r="4" /></Svg>
+export const Beaker = (p) => <Svg {...p}><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3" /><path d="M7 15h10" /></Svg>

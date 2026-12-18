@@ -42,7 +42,7 @@ const savedName = () => localStorage.getItem('ws.approver') || ''
  * The decision card: the proposal, the facts behind it, how sure it is and what it cannot see,
  * then the approval flow: review → draft the message → approve and send.
  */
-export default function DecisionCard({ card, audience = 'parents', children }) {
+export default function DecisionCard({ card, audience = 'parents', children, onApproved }) {
   const toast = useToast()
   const [lang, setLang] = useState('en')
   const [draft, setDraft] = useState(null)       // the message the approver has read
@@ -58,7 +58,7 @@ export default function DecisionCard({ card, audience = 'parents', children }) {
     try {
       const r = await api(`/cards/${card.id}/${kind}`, { method: 'POST', body: { audience, lang, approved_by: name.trim() } })
       if (kind === 'approve') {
-        setDone(r); cardsChanged()
+        setDone(r); cardsChanged(); onApproved?.(r)
         toast({ title: 'Approved and recorded', body: r.sent ? `Sent to ${audience}.` : 'Logged. Delivery is not set up on this server.' })
       } else setDraft(r)
     } catch (e) { setErr(e.message) }
