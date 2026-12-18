@@ -58,7 +58,7 @@ export default function BoardPicker({ image, onDone, onCancel, busy }) {
   return (
     <div>
       <div className="picker-guide">
-        <span className="dot">{allDone ? <I.Check size={14} /> : pending ? 2 : 1}</span>
+        <span className="n">{allDone ? <I.Check size={14} /> : pending ? 2 : 1}</span>
         <span>{allDone ? <>All 5 boards marked. Save them, or drag again to redo the <b>{dist} m</b> board.</> : pending
           ? <>Now drag over <b>plain background right beside</b> the {dist} m board.</>
           : <>Drag a box tightly over the <b>{dist} m board</b>.</>}</span>
@@ -89,7 +89,7 @@ export default function BoardPicker({ image, onDone, onCancel, busy }) {
           {busy ? <span className="spin" /> : <I.Check />} Save {boxes.length} board{boxes.length === 1 ? '' : 's'}
         </button>
       </div>
-      <p className="hint" style={{ marginTop: 8 }}>At least 2 boards; all 5 give the best range. Keep the phone on the same mark every morning.</p>
+      <p className="hint">At least 2 boards; all 5 give the best range. Keep the phone on the same mark every morning.</p>
     </div>
   )
 }
