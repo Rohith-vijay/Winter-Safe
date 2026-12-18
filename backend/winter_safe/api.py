@@ -313,16 +313,20 @@ def trip_plan(p, q, _b):
     out = dict(hit[1])
     card = _save_once(f"trip#{t['id']}", out.pop("_card"))
     out["card"] = card
-    # What changed since the last plan for this trip (e.g. the 8 pm plan vs the 5:30 am re-check).
-    prev = store.get(f"trip#{t['id']}", "last")
+    # What changed since the previous plan for this trip (e.g. the 8 pm plan vs the 5:30 am re-check).
+    # Every plan time keeps its own summary, so the comparison is always "the latest earlier plan
+    # within 24 h", however often either one is reloaded: the demo is repeatable.
+    pk = f"trip#{t['id']}"
     best = out["windows"][0]["best"] if out["windows"] else None
     now_sum = {"at": at.isoformat(), "action": card["action"], "headline": card["headline"], "best": best}
+    store.put(pk, f"sum#{now_sum['at']}", now_sum)
+    earlier = [r for r in store.query(pk, "sum#")
+               if r["at"] < now_sum["at"] and datetime.fromisoformat(r["at"]) >= at - timedelta(hours=24)]
+    prev = max(earlier, key=lambda r: r["at"]) if earlier else None
     out["changed"] = None
-    if prev and prev["at"] < now_sum["at"] and (prev["action"] != card["action"] or prev["best"] != best):
+    if prev and (prev["action"] != card["action"] or prev["best"] != best):
         out["changed"] = {"since": prev["at"], "before": {k: v for k, v in prev.items() if k not in ("pk", "sk")},
                           "now": now_sum}
-    if not prev or prev["at"] <= now_sum["at"]:
-        store.put(f"trip#{t['id']}", "last", now_sum)
     out |= {"at": at.isoformat(), "mode": mode, "constraint": c}
     return out
 
@@ -704,7 +708,22 @@ def _resp(code: int, body) -> dict:
             "body": json.dumps(body, default=str)}
 
 
+def _gzip(event: dict, r: dict) -> dict:
+    """API Gateway HTTP APIs do not compress, so the function does: a trip plan is ~18 KB of JSON and
+    ~3 KB gzipped, which matters on a weak mountain signal. Only when the client accepts gzip."""
+    heads = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    if "gzip" not in heads.get("accept-encoding", "") or len(r["body"]) < 1024:
+        return r
+    import gzip
+    return r | {"body": base64.b64encode(gzip.compress(r["body"].encode(), 6)).decode(), "isBase64Encoded": True,
+                "headers": r["headers"] | {"content-encoding": "gzip", "vary": "accept-encoding"}}
+
+
 def handler(event, _ctx=None):
+    return _gzip(event, _handle(event))
+
+
+def _handle(event):
     fn = ROUTES.get(event.get("routeKey", ""))
     if fn is None:
         return _resp(404, {"error": "no such route"})

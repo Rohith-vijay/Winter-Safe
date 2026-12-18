@@ -4,6 +4,7 @@ Turns plain HTTP requests into the same event shape API Gateway sends, so the
 code path is identical to production. Storage is in memory; set AI_DISABLED=1
 if you have no AWS credentials for Bedrock.
 """
+import base64
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -37,15 +38,19 @@ class H(BaseHTTPRequestHandler):
             m = rx.match(u.path)
             if method == self.command and m:
                 r = handler({"routeKey": key, "pathParameters": m.groupdict(),
-                             "queryStringParameters": dict(parse_qsl(u.query)), "body": body})
+                             "queryStringParameters": dict(parse_qsl(u.query)), "body": body,
+                             "headers": {"accept-encoding": self.headers.get("accept-encoding", "")}})
                 break
         else:
             r = {"statusCode": 404, "body": json.dumps({"error": "no such route"})}
         self.send_response(r["statusCode"])
         self.send_header("content-type", "application/json")
+        for k, v in r.get("headers", {}).items():
+            if k in ("content-encoding", "vary"):
+                self.send_header(k, v)
         self._cors()
         self.end_headers()
-        self.wfile.write(r["body"].encode())
+        self.wfile.write(base64.b64decode(r["body"]) if r.get("isBase64Encoded") else r["body"].encode())
 
     do_GET = do_POST = do_PATCH = _go
 
