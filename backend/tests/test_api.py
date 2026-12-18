@@ -54,6 +54,10 @@ def test_school_flow_calibrate_read_approve():
     assert code == 200 and card["action"] in ("hold", "hold_long")
     code, done = call("POST /cards/{id}/approve", {"id": card["id"]}, None, {"approved_by": "transport in-charge"})
     assert code == 200 and done["status"] == "approved"
+    # the decision log must show the approval, not the original proposal
+    code, log = call("GET /cards")
+    logged = next(c for c in log if c["id"] == card["id"])
+    assert logged["status"] == "approved" and logged["approved_by"] == "transport in-charge"
 
 
 def test_snow_plan_and_case_close():
