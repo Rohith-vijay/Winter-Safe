@@ -71,3 +71,15 @@ def test_snow_plan_and_case_close():
 
 def test_unknown_route():
     assert call("GET /nope")[0] == 404
+
+
+def test_approve_sends_the_reviewed_draft():
+    from winter_safe import store
+    code, plan = call("GET /roads/{id}/plan", {"id": "dhalli-theog"}, {"date": "2026-12-18"})
+    cid = plan["card"]["id"]
+    code, draft = call("POST /cards/{id}/explain", {"id": cid}, None, {"audience": "family", "lang": "hi"})
+    assert code == 200
+    # Pretend the reviewed draft differs from what a fresh wording would give: approval must send the reviewed one.
+    store.put(f"card#{cid}", "draft#family#hi", draft | {"message": "reviewed text"})
+    code, done = call("POST /cards/{id}/approve", {"id": cid}, None, {"audience": "family", "lang": "hi", "approved_by": "t"})
+    assert code == 200 and done["sent_message"]["message"] == "reviewed text"
