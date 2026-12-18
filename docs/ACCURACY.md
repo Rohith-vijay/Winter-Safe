@@ -21,6 +21,8 @@ What helped: dew-point depression at 8 pm and its change since the afternoon, ev
 
 An early version accidentally used observations from after 8 pm. That was found and removed before these numbers were produced.
 
+The demo replay (Lucknow, evening of 16 December 2025, outlook 57%; 48 m measured at 5:30 am on 17 December) falls inside the training data, which runs through winter 2025-26. It shows how the app behaves on a real night; it is **not** evidence of accuracy. The table above is.
+
 Limits: the model has not been tested away from Delhi and Lucknow airports. An earlier test at Vijayawada airport caught only 3 of 71 fog mornings, so there is no forecast there.
 
 ## How long fog lasts (used to propose hold times)
@@ -56,8 +58,18 @@ The decision uses the lower end of the range, so errors lean towards holding. Re
 
 No public pavement temperature data exists for these roads, so the ice model is not yet validated. Checks so far:
 
-* Terrain shade matches an independent ray-traced calculation (about 6% of Dhalli-Theog in shade at noon and about 46% at 4 pm on 17 December).
+* Terrain shade matches an independent ray-traced calculation. Share of Dhalli-Theog in shade on 17 December: 19% at 9 am, 6% at noon, 30% at 3 pm, 46% at 4 pm.
 * Landsat land-surface temperatures near Shimla: shaded road points were about 6 C colder than sunlit ones in the afternoon (correlation with modelled sun about 0.75).
 * Replay of 24 January 2026 (29 cm of snow in the previous 48 h): leaving at 7:00 gives 109 high-caution stretches of 200 m, against 0 between 12:00 and 13:00.
 
 Every estimate carries plus or minus 2 C, and the app never reports a road as clear.
+
+## Trip plans (how hours, windows and the re-check are scored)
+
+The plan adds no new model. It re-uses the engines above for every departure hour and says which one drove each hour.
+
+* **Fog hours.** The evening outlook is a single probability for 5-10 am. For each hour it is multiplied by (1 - share of mornings on which fog had lifted by then), using the lift table above, so later hours can only be lower, never higher. At the 5:30 am re-check, a measured visibility below the limit replaces the forecast. Night hours outside the forecast are shown as caution with the reason "outside the hours the outlook covers", never as 0%.
+* **Ice hours.** Each hour is a full journey: high caution if any 200 m stretch is likely icy, caution if any is near freezing. The best departure is then refined to 30 minutes.
+* **Snow steps** (3 hours). These compare snow at the pass by arrival, including the last 48 hours, with the closure line in early, expected and late scenarios. Snow has no ensemble, so the app shows "share of the closure line" and "scenarios that close the pass" rather than a probability.
+* **Windows** are ranked by whether they fit the deadline first, then by risk. A low-risk window that misses the 07:45 arrival is not useful to a school, so it is shown with "misses your deadline".
+* **What changed.** The re-check is compared with the latest earlier plan for the same trip within 24 hours. A test reloads both plans in any order and checks the banner survives.
