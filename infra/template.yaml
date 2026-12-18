@@ -1,0 +1,154 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Winter Safe - one decision engine for fog, ice and snow
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Email that receives approved messages (SNS email; SMS in India needs DLT registration)
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-lite-v1:0
+    Description: Bedrock model or inference profile used only to word messages
+
+Globals:
+  Function:
+    Timeout: 29
+    MemorySize: 1024
+    Architectures: [x86_64]
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+        TOPIC_ARN: !Ref AlertTopic
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        MODEL_DIR: /var/task/models
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - {Endpoint: !Ref AlertEmail, Protocol: email}
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST, PATCH, OPTIONS]
+        AllowHeaders: [content-type]
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Table}
+        - SNSPublishMessagePolicy: {TopicName: !GetAtt AlertTopic.TopicName}
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:Converse]
+              Resource: "*"
+      Events:
+        Roads: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /roads}}
+        Journey: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/roads/{id}/journey"}}
+        Plan: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/roads/{id}/plan"}}
+        Sites: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /sites}}
+        Outlook: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/sites/{id}/outlook"}}
+        Calibrate: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/sites/{id}/calibrate"}}
+        Reading: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/sites/{id}/reading"}}
+        SnowPlan: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /snow/plan}}
+        CaseUpdate: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: PATCH, Path: "/snow/cases/{id}"}}
+        Cards: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /cards}}
+        Explain: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/cards/{id}/explain"}}
+        Approve: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/cards/{id}/approve"}}
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerTag: v1
+
+  EveningFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: ["winter_safe.api.evening_job"]
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Table}
+      Events:
+        Evening:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: "cron(15 20 * * ? *)"
+            ScheduleExpressionTimezone: Asia/Kolkata
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerTag: v1
+
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  SiteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SiteCdn:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !Ref SiteOAC
+            S3OriginConfig: {OriginAccessIdentity: ""}
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6  # CachingOptimized
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub "${SiteBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteCdn}"
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  SiteUrl:
+    Value: !Sub "https://${SiteCdn.DomainName}"
+  SiteBucketName:
+    Value: !Ref SiteBucket
