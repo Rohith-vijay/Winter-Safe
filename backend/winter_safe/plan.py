@@ -36,6 +36,7 @@ FOG_AVOID = 0.30     # the back-tested alert line (docs/ACCURACY.md)
 FOG_CAUTION = 0.15   # half the alert line: a product choice, not back-tested
 DARK_SCORE = 0.1     # darkness alone is a caution, never an avoid
 SNOW_CAUTION = 1.4   # the "early" snowfall scenario in snow.closure_outlook (+40%)
+SNOW_LOOKBACK_H = 48  # snow that fell in the last 2 days still blocks the pass
 
 
 def _worst(levels):
@@ -142,7 +143,7 @@ def snow_reason(cum_cm: float, closure_cm: float) -> dict:
     level = "avoid" if share >= 1 else "caution" if share * SNOW_CAUTION >= 1 else "go"
     return {"code": "closure", "level": level, "score": round(min(1.0, share), 2), "snow_cm": round(cum_cm, 1),
             "closure_cm": closure_cm, "scenarios_closed": closed,
-            "text": f"{cum_cm:.0f} cm of the {closure_cm:.0f} cm closure line forecast by arrival; "
+            "text": f"{cum_cm:.0f} cm of the {closure_cm:.0f} cm closure line by arrival (last 48 h and forecast); "
                     f"{closed} of 3 snowfall scenarios close the pass"}
 
 
@@ -336,9 +337,11 @@ def snow_plan(trip: dict, road: snow.AccessRoad, wx, at: datetime, deadline: dat
     lat, lon = trip["route"][0]
     case = trip["case"]
     travel = timedelta(hours=case["travel_hours"])
-    now_utc = at.astimezone(timezone.utc)
-    times = [t for t in wx.time if t >= now_utc - timedelta(hours=1)]
-    vals = np.nan_to_num(np.array([v for t, v in zip(wx.time, wx.data["snowfall"]) if t >= now_utc - timedelta(hours=1)]))
+    # Snow already on the pass counts too: accumulate from 48 h before the plan (the archive and the forecast
+    # both include the past 2 days), not only what is still to fall.
+    since = at.astimezone(timezone.utc) - timedelta(hours=SNOW_LOOKBACK_H)
+    times = [t for t in wx.time if t >= since]
+    vals = np.nan_to_num(np.array([v for t, v in zip(wx.time, wx.data["snowfall"]) if t >= since]))
     start = at.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1 if at.minute else 0)
     hours = []
     for k in range(24):

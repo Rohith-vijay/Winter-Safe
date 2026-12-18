@@ -1,0 +1,2211 @@
+{
+ "_note": "Public facilities from OpenStreetMap contributors (ODbL), via the Overpass API. Names and positions only; check locally before relying on them.",
+ "retrieved": "2026-12-18",
+ "facilities": [
+  {
+   "id": "osm-n1944291982",
+   "area": "lucknow",
+   "name": "Devishiv Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87469,
+   "lon": 80.96035
+  },
+  {
+   "id": "osm-n3097212437",
+   "area": "lucknow",
+   "name": "Avadh Hospital And Heart Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80245,
+   "lon": 80.89575
+  },
+  {
+   "id": "osm-n4418798768",
+   "area": "lucknow",
+   "name": "Saraswathi Hospital and Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89295,
+   "lon": 81.06763
+  },
+  {
+   "id": "osm-n4506115297",
+   "area": "lucknow",
+   "name": "Metro Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.9045,
+   "lon": 80.97458
+  },
+  {
+   "id": "osm-n4506418889",
+   "area": "lucknow",
+   "name": "Jagrani Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8978,
+   "lon": 80.96875
+  },
+  {
+   "id": "osm-n4606014490",
+   "area": "lucknow",
+   "name": "Command Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8176,
+   "lon": 80.94033
+  },
+  {
+   "id": "osm-n6232216094",
+   "area": "lucknow",
+   "name": "Ajanta Hospital & IVF Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81464,
+   "lon": 80.90448
+  },
+  {
+   "id": "osm-n6621697164",
+   "area": "lucknow",
+   "name": "Mansarovar Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84189,
+   "lon": 80.93992
+  },
+  {
+   "id": "osm-n7018011404",
+   "area": "lucknow",
+   "name": "Vaishali Maternity and Infertility Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79027,
+   "lon": 80.91327
+  },
+  {
+   "id": "osm-n7018026502",
+   "area": "lucknow",
+   "name": "Ganga Childrens Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79054,
+   "lon": 80.89803
+  },
+  {
+   "id": "osm-n7018108331",
+   "area": "lucknow",
+   "name": "Raj Chandra Hospital And Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.7993,
+   "lon": 80.90568
+  },
+  {
+   "id": "osm-n7018283874",
+   "area": "lucknow",
+   "name": "Metro Hospital and Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85953,
+   "lon": 80.98989
+  },
+  {
+   "id": "osm-n7018342450",
+   "area": "lucknow",
+   "name": "Rida Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88969,
+   "lon": 80.9623
+  },
+  {
+   "id": "osm-n7018342631",
+   "area": "lucknow",
+   "name": "Shri Hari Kamal Netra Neelaym and Laser Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89664,
+   "lon": 80.95475
+  },
+  {
+   "id": "osm-n7018343388",
+   "area": "lucknow",
+   "name": "Rishi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86638,
+   "lon": 81.02207
+  },
+  {
+   "id": "osm-n7018550817",
+   "area": "lucknow",
+   "name": "Ranjana Nursing and Maternity Home",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8488,
+   "lon": 80.90391
+  },
+  {
+   "id": "osm-n7018564216",
+   "area": "lucknow",
+   "name": "Dr.Shyama Prasad Mukherjee (Civil) Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84467,
+   "lon": 80.94898
+  },
+  {
+   "id": "osm-n7018564257",
+   "area": "lucknow",
+   "name": "Nishat Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8504,
+   "lon": 80.93625
+  },
+  {
+   "id": "osm-n7018620971",
+   "area": "lucknow",
+   "name": "Get-Well Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89641,
+   "lon": 80.95475
+  },
+  {
+   "id": "osm-n7018689732",
+   "area": "lucknow",
+   "name": "Jan Kalyan Eye Hospiyal",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87838,
+   "lon": 80.97896
+  },
+  {
+   "id": "osm-n7018809789",
+   "area": "lucknow",
+   "name": "Surya Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79513,
+   "lon": 80.91655
+  },
+  {
+   "id": "osm-n7018918784",
+   "area": "lucknow",
+   "name": "Urmil Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.90243,
+   "lon": 80.93826
+  },
+  {
+   "id": "osm-n7018994347",
+   "area": "lucknow",
+   "name": "Chandra Mother And Eye Care Pvt Ltd",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86616,
+   "lon": 81.0056
+  },
+  {
+   "id": "osm-n7019003468",
+   "area": "lucknow",
+   "name": "Saral Krishna Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89193,
+   "lon": 80.94507
+  },
+  {
+   "id": "osm-n7019031518",
+   "area": "lucknow",
+   "name": "Ajanta Hospital and Ivf Centre Pvt. Limited",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81572,
+   "lon": 80.90514
+  },
+  {
+   "id": "osm-n7019214847",
+   "area": "lucknow",
+   "name": "Dewa Hospital, Jankipuram",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91454,
+   "lon": 80.96072
+  },
+  {
+   "id": "osm-n7019217134",
+   "area": "lucknow",
+   "name": "Biraj Maternity and Child Care",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78134,
+   "lon": 80.89876
+  },
+  {
+   "id": "osm-n7019282384",
+   "area": "lucknow",
+   "name": "Tc Eye Care",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85866,
+   "lon": 81.00742
+  },
+  {
+   "id": "osm-n7019667621",
+   "area": "lucknow",
+   "name": "Prabhkar Medical Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.90347,
+   "lon": 80.93997
+  },
+  {
+   "id": "osm-n7020160120",
+   "area": "lucknow",
+   "name": "Chiranjeev Hospital and Heart Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85777,
+   "lon": 80.99436
+  },
+  {
+   "id": "osm-n7020390453",
+   "area": "lucknow",
+   "name": "Shalimar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87617,
+   "lon": 80.97766
+  },
+  {
+   "id": "osm-n7020762883",
+   "area": "lucknow",
+   "name": "Govind Hospital and Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78592,
+   "lon": 80.93039
+  },
+  {
+   "id": "osm-n7020925962",
+   "area": "lucknow",
+   "name": "Rml Mehrotra Pathology",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87835,
+   "lon": 80.93267
+  },
+  {
+   "id": "osm-n7020926004",
+   "area": "lucknow",
+   "name": "Jeevan Hospital And Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89712,
+   "lon": 80.93689
+  },
+  {
+   "id": "osm-n7020926057",
+   "area": "lucknow",
+   "name": "Sun Eye Hospital And Laser Centre Pvt Ltd",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80685,
+   "lon": 80.89611
+  },
+  {
+   "id": "osm-n7021010374",
+   "area": "lucknow",
+   "name": "Precision Eye Care",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88586,
+   "lon": 80.93816
+  },
+  {
+   "id": "osm-n7021132740",
+   "area": "lucknow",
+   "name": "Surgical and Maternity Centre Ahuja Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85403,
+   "lon": 81.00025
+  },
+  {
+   "id": "osm-n7021142016",
+   "area": "lucknow",
+   "name": "Mayo Medical Centre Pvt.Ltd",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85121,
+   "lon": 80.99658
+  },
+  {
+   "id": "osm-n7024843731",
+   "area": "lucknow",
+   "name": "Shiva Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89938,
+   "lon": 80.9619
+  },
+  {
+   "id": "osm-n7025113016",
+   "area": "lucknow",
+   "name": "Harsha Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89678,
+   "lon": 80.93378
+  },
+  {
+   "id": "osm-n7025114554",
+   "area": "lucknow",
+   "name": "Lucknow Gastroenterology and Gynaecology Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87488,
+   "lon": 80.94027
+  },
+  {
+   "id": "osm-n7025215055",
+   "area": "lucknow",
+   "name": "Raj Scanning Ltd and Lucknow Cancer Institute",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84683,
+   "lon": 80.96128
+  },
+  {
+   "id": "osm-n7025223724",
+   "area": "lucknow",
+   "name": "Rajendra Nagar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84076,
+   "lon": 80.91797
+  },
+  {
+   "id": "osm-n7025223729",
+   "area": "lucknow",
+   "name": "Aliganj Orthopadic and Orthoscopy Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89434,
+   "lon": 80.94222
+  },
+  {
+   "id": "osm-n7025407268",
+   "area": "lucknow",
+   "name": "Brijraj Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8713,
+   "lon": 80.90065
+  },
+  {
+   "id": "osm-n7025501312",
+   "area": "lucknow",
+   "name": "Kilkari Shishu and Bal Chikitsa",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86546,
+   "lon": 80.91074
+  },
+  {
+   "id": "osm-n7025610761",
+   "area": "lucknow",
+   "name": "M V Hospital and Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86873,
+   "lon": 80.907
+  },
+  {
+   "id": "osm-n7025739665",
+   "area": "lucknow",
+   "name": "Dr Subodh Agrawal Memorial (SAM) Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8578,
+   "lon": 80.94242
+  },
+  {
+   "id": "osm-n7025773808",
+   "area": "lucknow",
+   "name": "Sheela Health Care",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8124,
+   "lon": 80.90852
+  },
+  {
+   "id": "osm-n7026121800",
+   "area": "lucknow",
+   "name": "Vishal Hospital and Heart Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91046,
+   "lon": 80.95182
+  },
+  {
+   "id": "osm-n7026584761",
+   "area": "lucknow",
+   "name": "Chandra Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87897,
+   "lon": 81.03612
+  },
+  {
+   "id": "osm-n7027336988",
+   "area": "lucknow",
+   "name": "Daliganj Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87155,
+   "lon": 80.92849
+  },
+  {
+   "id": "osm-n7027362232",
+   "area": "lucknow",
+   "name": "New Metro Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86297,
+   "lon": 80.91015
+  },
+  {
+   "id": "osm-n7027605946",
+   "area": "lucknow",
+   "name": "S. C. Trivedi Memorial Mother and Child Trust Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89158,
+   "lon": 80.94648
+  },
+  {
+   "id": "osm-n7027632369",
+   "area": "lucknow",
+   "name": "Sushrut Hospital Maternity and Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89623,
+   "lon": 80.9361
+  },
+  {
+   "id": "osm-n7027676285",
+   "area": "lucknow",
+   "name": "Rukhsana Medical and Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85595,
+   "lon": 80.90338
+  },
+  {
+   "id": "osm-n7027726611",
+   "area": "lucknow",
+   "name": "Shriram Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87773,
+   "lon": 80.97879
+  },
+  {
+   "id": "osm-n7027743618",
+   "area": "lucknow",
+   "name": "Arushi Medical Center",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89693,
+   "lon": 80.94196
+  },
+  {
+   "id": "osm-n7027743623",
+   "area": "lucknow",
+   "name": "Jwala Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88304,
+   "lon": 80.99627
+  },
+  {
+   "id": "osm-n7027903606",
+   "area": "lucknow",
+   "name": "Neera Hospital - Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88513,
+   "lon": 80.95152
+  },
+  {
+   "id": "osm-n7027932224",
+   "area": "lucknow",
+   "name": "Miranda Clinic",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83499,
+   "lon": 80.90987
+  },
+  {
+   "id": "osm-n7028096718",
+   "area": "lucknow",
+   "name": "Kamla Devi Memorial Hospital And Fertility Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84115,
+   "lon": 80.92603
+  },
+  {
+   "id": "osm-n7028172591",
+   "area": "lucknow",
+   "name": "Indira Gandhi Eye Hospital And Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85085,
+   "lon": 80.93252
+  },
+  {
+   "id": "osm-n7028569926",
+   "area": "lucknow",
+   "name": "Hanumant Endosurgery Center",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84857,
+   "lon": 80.98812
+  },
+  {
+   "id": "osm-n7028758422",
+   "area": "lucknow",
+   "name": "F.I. Hosptial",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84209,
+   "lon": 80.93699
+  },
+  {
+   "id": "osm-n7028836792",
+   "area": "lucknow",
+   "name": "Medical Care Centre and Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8103,
+   "lon": 80.90031
+  },
+  {
+   "id": "osm-n7028878593",
+   "area": "lucknow",
+   "name": "Centre For Neurosciences and Trauma",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88598,
+   "lon": 80.98114
+  },
+  {
+   "id": "osm-n7029017920",
+   "area": "lucknow",
+   "name": "B. N. K. Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87947,
+   "lon": 80.93267
+  },
+  {
+   "id": "osm-n7029117900",
+   "area": "lucknow",
+   "name": "Suri Medical Foundation Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87246,
+   "lon": 80.97851
+  },
+  {
+   "id": "osm-n7029765214",
+   "area": "lucknow",
+   "name": "Kilkari Child and Mother Care Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89386,
+   "lon": 80.93644
+  },
+  {
+   "id": "osm-n7030358678",
+   "area": "lucknow",
+   "name": "Gayatri Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86971,
+   "lon": 80.97827
+  },
+  {
+   "id": "osm-n7030517275",
+   "area": "lucknow",
+   "name": "Globe Medicare",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87475,
+   "lon": 80.94151
+  },
+  {
+   "id": "osm-n7030815934",
+   "area": "lucknow",
+   "name": "Zainiss Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8585,
+   "lon": 80.9968
+  },
+  {
+   "id": "osm-n7030901228",
+   "area": "lucknow",
+   "name": "Susanjeevani Hospital Maternity and Eye Care Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88077,
+   "lon": 80.94779
+  },
+  {
+   "id": "osm-n7030903305",
+   "area": "lucknow",
+   "name": "Gupta Hospital - Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79227,
+   "lon": 80.88997
+  },
+  {
+   "id": "osm-n7030903315",
+   "area": "lucknow",
+   "name": "Green Cross Medical center",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87969,
+   "lon": 80.9317
+  },
+  {
+   "id": "osm-n7030935024",
+   "area": "lucknow",
+   "name": "Udyaan Healthcare",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79089,
+   "lon": 80.92686
+  },
+  {
+   "id": "osm-n7031157737",
+   "area": "lucknow",
+   "name": "Krishna Life Line Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78212,
+   "lon": 80.94218
+  },
+  {
+   "id": "osm-n7031207670",
+   "area": "lucknow",
+   "name": "Handa Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83988,
+   "lon": 80.94269
+  },
+  {
+   "id": "osm-n7031558328",
+   "area": "lucknow",
+   "name": "Kamakhaya Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87043,
+   "lon": 80.9033
+  },
+  {
+   "id": "osm-n7031558915",
+   "area": "lucknow",
+   "name": "Divya Deep Maternity and Heart Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8819,
+   "lon": 80.99624
+  },
+  {
+   "id": "osm-n7031572221",
+   "area": "lucknow",
+   "name": "Manjula Hospital And Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87138,
+   "lon": 80.97603
+  },
+  {
+   "id": "osm-n7031578200",
+   "area": "lucknow",
+   "name": "Mother And Child Care Centre, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8732,
+   "lon": 80.88948
+  },
+  {
+   "id": "osm-n7031720589",
+   "area": "lucknow",
+   "name": "K.K Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86448,
+   "lon": 80.9233
+  },
+  {
+   "id": "osm-n7031760176",
+   "area": "lucknow",
+   "name": "Lucknow Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79545,
+   "lon": 80.89066
+  },
+  {
+   "id": "osm-n7034722300",
+   "area": "lucknow",
+   "name": "Rajdhani Hospital and Maternity Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8744,
+   "lon": 80.91692
+  },
+  {
+   "id": "osm-n7034986685",
+   "area": "lucknow",
+   "name": "Lal Hospital and Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79656,
+   "lon": 80.89258
+  },
+  {
+   "id": "osm-n7035159291",
+   "area": "lucknow",
+   "name": "Deepak Life Sciences Hospital and Trauma Center",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.92476,
+   "lon": 80.93603
+  },
+  {
+   "id": "osm-n7035159322",
+   "area": "lucknow",
+   "name": "National Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84994,
+   "lon": 80.88641
+  },
+  {
+   "id": "osm-n7035254921",
+   "area": "lucknow",
+   "name": "Sanjivini Lung Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86747,
+   "lon": 81.02536
+  },
+  {
+   "id": "osm-n7035534786",
+   "area": "lucknow",
+   "name": "Autar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84277,
+   "lon": 80.89459
+  },
+  {
+   "id": "osm-n7035803370",
+   "area": "lucknow",
+   "name": "Lucknow Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83794,
+   "lon": 80.92778
+  },
+  {
+   "id": "osm-n7035846137",
+   "area": "lucknow",
+   "name": "Sunflower Medical and Gynae Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87943,
+   "lon": 80.94227
+  },
+  {
+   "id": "osm-n7037430414",
+   "area": "lucknow",
+   "name": "Forrd Hospital / Nova Hospital Ltd.",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85309,
+   "lon": 80.99801
+  },
+  {
+   "id": "osm-n7037707473",
+   "area": "lucknow",
+   "name": "Aparajita Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91139,
+   "lon": 80.95044
+  },
+  {
+   "id": "osm-n7037707484",
+   "area": "lucknow",
+   "name": "Savitri Devi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88902,
+   "lon": 81.0562
+  },
+  {
+   "id": "osm-n7037734272",
+   "area": "lucknow",
+   "name": "Sahar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86104,
+   "lon": 80.92144
+  },
+  {
+   "id": "osm-n7038745686",
+   "area": "lucknow",
+   "name": "Balaji Hospital, Namakkal",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84588,
+   "lon": 80.98715
+  },
+  {
+   "id": "osm-n7038760203",
+   "area": "lucknow",
+   "name": "Goel Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86978,
+   "lon": 80.97233
+  },
+  {
+   "id": "osm-n7167157778",
+   "area": "lucknow",
+   "name": "T.B. HOSPITAL THAKURGANJ",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87103,
+   "lon": 80.89637
+  },
+  {
+   "id": "osm-n7172783852",
+   "area": "lucknow",
+   "name": "Goverment Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81366,
+   "lon": 80.90366
+  },
+  {
+   "id": "osm-n7177530143",
+   "area": "lucknow",
+   "name": "Lokbandhu Sri Rajnarain Combined Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.7935,
+   "lon": 80.90112
+  },
+  {
+   "id": "osm-n7181171105",
+   "area": "lucknow",
+   "name": "RANI LAXMI BAI COMBINED HOSPITAL",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83134,
+   "lon": 80.89174
+  },
+  {
+   "id": "osm-n7182068661",
+   "area": "lucknow",
+   "name": "Bhau Rao Devras Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87533,
+   "lon": 80.95361
+  },
+  {
+   "id": "osm-n7205453350",
+   "area": "lucknow",
+   "name": "JHALKARI BAI MAHILA HOSPITALS",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84601,
+   "lon": 80.94529
+  },
+  {
+   "id": "osm-n7279192861",
+   "area": "lucknow",
+   "name": "32INTACT",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91067,
+   "lon": 80.94492
+  },
+  {
+   "id": "osm-n7510640707",
+   "area": "lucknow",
+   "name": "Base Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80842,
+   "lon": 80.9365
+  },
+  {
+   "id": "osm-n7510640709",
+   "area": "lucknow",
+   "name": "Janki Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78114,
+   "lon": 80.93221
+  },
+  {
+   "id": "osm-n7510640710",
+   "area": "lucknow",
+   "name": "Mehdi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85463,
+   "lon": 80.89051
+  },
+  {
+   "id": "osm-n7510640711",
+   "area": "lucknow",
+   "name": "Nadsi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81638,
+   "lon": 80.89966
+  },
+  {
+   "id": "osm-n7510640712",
+   "area": "lucknow",
+   "name": "Kiran Hospital and Maternity Home",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79031,
+   "lon": 80.91005
+  },
+  {
+   "id": "osm-n7510640713",
+   "area": "lucknow",
+   "name": "B Hope Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8532,
+   "lon": 80.8889
+  },
+  {
+   "id": "osm-n7510640714",
+   "area": "lucknow",
+   "name": "Shirdi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91408,
+   "lon": 80.95885
+  },
+  {
+   "id": "osm-n7510640717",
+   "area": "lucknow",
+   "name": "Saha Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79068,
+   "lon": 80.90013
+  },
+  {
+   "id": "osm-n7510640718",
+   "area": "lucknow",
+   "name": "Autar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84558,
+   "lon": 80.89732
+  },
+  {
+   "id": "osm-n7510640719",
+   "area": "lucknow",
+   "name": "Globe City Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84801,
+   "lon": 80.89
+  },
+  {
+   "id": "osm-n7510640720",
+   "area": "lucknow",
+   "name": "Nayab Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84014,
+   "lon": 80.92851
+  },
+  {
+   "id": "osm-n7510640721",
+   "area": "lucknow",
+   "name": "Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83987,
+   "lon": 80.88854
+  },
+  {
+   "id": "osm-n7510640722",
+   "area": "lucknow",
+   "name": "Sethi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84664,
+   "lon": 80.88523
+  },
+  {
+   "id": "osm-n7510640723",
+   "area": "lucknow",
+   "name": "Brhmashree Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78085,
+   "lon": 80.90282
+  },
+  {
+   "id": "osm-n7510640724",
+   "area": "lucknow",
+   "name": "Tulip Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79801,
+   "lon": 80.89895
+  },
+  {
+   "id": "osm-n7510640725",
+   "area": "lucknow",
+   "name": "Greens Medical Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79672,
+   "lon": 80.89768
+  },
+  {
+   "id": "osm-n7510640726",
+   "area": "lucknow",
+   "name": "Northern Railway Divisional Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8214,
+   "lon": 80.92419
+  },
+  {
+   "id": "osm-n7510640732",
+   "area": "lucknow",
+   "name": "Cantonment Board Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.82571,
+   "lon": 80.94447
+  },
+  {
+   "id": "osm-n7510640733",
+   "area": "lucknow",
+   "name": "Holy Family Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85654,
+   "lon": 80.90113
+  },
+  {
+   "id": "osm-n7510640734",
+   "area": "lucknow",
+   "name": "Medwell Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84184,
+   "lon": 80.93697
+  },
+  {
+   "id": "osm-n7510640735",
+   "area": "lucknow",
+   "name": "St. Mary's Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84733,
+   "lon": 80.89816
+  },
+  {
+   "id": "osm-n7510640736",
+   "area": "lucknow",
+   "name": "Ram Prakash Gupta Mother And Child State Referral Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80837,
+   "lon": 81.00889
+  },
+  {
+   "id": "osm-n7510640737",
+   "area": "lucknow",
+   "name": "Ram Swaroop Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8445,
+   "lon": 80.91851
+  },
+  {
+   "id": "osm-n7510640738",
+   "area": "lucknow",
+   "name": "Welcome Hospital & Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88456,
+   "lon": 80.93086
+  },
+  {
+   "id": "osm-n7510640739",
+   "area": "lucknow",
+   "name": "Career Institute Of Medical Sciences and Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91819,
+   "lon": 80.88598
+  },
+  {
+   "id": "osm-n7510640740",
+   "area": "lucknow",
+   "name": "Ali Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81668,
+   "lon": 80.90615
+  },
+  {
+   "id": "osm-n7510640742",
+   "area": "lucknow",
+   "name": "Dr. Sahani Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.82175,
+   "lon": 80.91206
+  },
+  {
+   "id": "osm-n7510640743",
+   "area": "lucknow",
+   "name": "Zenith Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8669,
+   "lon": 80.92888
+  },
+  {
+   "id": "osm-n7510640744",
+   "area": "lucknow",
+   "name": "ESIC Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78584,
+   "lon": 80.88555
+  },
+  {
+   "id": "osm-n7510640745",
+   "area": "lucknow",
+   "name": "Rajpoot Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80303,
+   "lon": 80.9128
+  },
+  {
+   "id": "osm-n7510640746",
+   "area": "lucknow",
+   "name": "CGHS Wellness Centre-3",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79077,
+   "lon": 80.90445
+  },
+  {
+   "id": "osm-n7510640747",
+   "area": "lucknow",
+   "name": "Fehmina Hospital and Blood Bank",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85487,
+   "lon": 80.90474
+  },
+  {
+   "id": "osm-n7510640749",
+   "area": "lucknow",
+   "name": "Silverline Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79777,
+   "lon": 80.88692
+  },
+  {
+   "id": "osm-n7510640751",
+   "area": "lucknow",
+   "name": "Shatabdi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86672,
+   "lon": 80.91806
+  },
+  {
+   "id": "osm-n7510640752",
+   "area": "lucknow",
+   "name": "Chandra Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80951,
+   "lon": 80.89936
+  },
+  {
+   "id": "osm-n7510640753",
+   "area": "lucknow",
+   "name": "Noor Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85572,
+   "lon": 80.9214
+  },
+  {
+   "id": "osm-n7510640754",
+   "area": "lucknow",
+   "name": "Health City",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85666,
+   "lon": 80.99346
+  },
+  {
+   "id": "osm-n7510640756",
+   "area": "lucknow",
+   "name": "A M S Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86237,
+   "lon": 80.90976
+  },
+  {
+   "id": "osm-n7510640758",
+   "area": "lucknow",
+   "name": "Field Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80199,
+   "lon": 80.94395
+  },
+  {
+   "id": "osm-n7510640759",
+   "area": "lucknow",
+   "name": "Suraj Multispeciality Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81834,
+   "lon": 80.94786
+  },
+  {
+   "id": "osm-n7510640764",
+   "area": "lucknow",
+   "name": "Unique Hospital and Trauma Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87146,
+   "lon": 80.88143
+  },
+  {
+   "id": "osm-n7510640765",
+   "area": "lucknow",
+   "name": "Saina Charitable Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79133,
+   "lon": 80.88971
+  },
+  {
+   "id": "osm-n7510640766",
+   "area": "lucknow",
+   "name": "Eye Q Super Speciality Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79354,
+   "lon": 80.8884
+  },
+  {
+   "id": "osm-n7510640770",
+   "area": "lucknow",
+   "name": "City Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.81675,
+   "lon": 80.90493
+  },
+  {
+   "id": "osm-n7510640772",
+   "area": "lucknow",
+   "name": "Radha Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83769,
+   "lon": 80.8821
+  },
+  {
+   "id": "osm-n7510640774",
+   "area": "lucknow",
+   "name": "Plus Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86198,
+   "lon": 80.90733
+  },
+  {
+   "id": "osm-n7510640775",
+   "area": "lucknow",
+   "name": "Mariyam Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84728,
+   "lon": 80.94601
+  },
+  {
+   "id": "osm-n7510640776",
+   "area": "lucknow",
+   "name": "Crop Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78347,
+   "lon": 80.89329
+  },
+  {
+   "id": "osm-n7510640777",
+   "area": "lucknow",
+   "name": "Motherhood Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79049,
+   "lon": 80.95447
+  },
+  {
+   "id": "osm-n7510640779",
+   "area": "lucknow",
+   "name": "Balaji Hospital & Eye Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79542,
+   "lon": 80.89333
+  },
+  {
+   "id": "osm-n7510640780",
+   "area": "lucknow",
+   "name": "Rahat Hospital & Trauma Care",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86415,
+   "lon": 80.91147
+  },
+  {
+   "id": "osm-n7510640781",
+   "area": "lucknow",
+   "name": "Anand Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91063,
+   "lon": 80.93657
+  },
+  {
+   "id": "osm-n7510640783",
+   "area": "lucknow",
+   "name": "Neelkanth Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78539,
+   "lon": 80.89021
+  },
+  {
+   "id": "osm-n7510640785",
+   "area": "lucknow",
+   "name": "CMC Medical Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79281,
+   "lon": 80.8891
+  },
+  {
+   "id": "osm-n7510640786",
+   "area": "lucknow",
+   "name": "Rajaram Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80036,
+   "lon": 80.89722
+  },
+  {
+   "id": "osm-n7510640787",
+   "area": "lucknow",
+   "name": "Balaganj Hospital & Maternity Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86929,
+   "lon": 80.8803
+  },
+  {
+   "id": "osm-n7510640788",
+   "area": "lucknow",
+   "name": "Hope Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.83401,
+   "lon": 80.9297
+  },
+  {
+   "id": "osm-n7510640790",
+   "area": "lucknow",
+   "name": "Galaxy Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79795,
+   "lon": 81.01092
+  },
+  {
+   "id": "osm-n7510640791",
+   "area": "lucknow",
+   "name": "Vardaan Children Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80958,
+   "lon": 80.8994
+  },
+  {
+   "id": "osm-n7510640794",
+   "area": "lucknow",
+   "name": "Jaccha Baccha Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84693,
+   "lon": 80.90465
+  },
+  {
+   "id": "osm-n7510640796",
+   "area": "lucknow",
+   "name": "Shine Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84518,
+   "lon": 80.8971
+  },
+  {
+   "id": "osm-n7510640797",
+   "area": "lucknow",
+   "name": "Singh Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79449,
+   "lon": 80.92381
+  },
+  {
+   "id": "osm-n7510640798",
+   "area": "lucknow",
+   "name": "Asra Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.90827,
+   "lon": 80.95874
+  },
+  {
+   "id": "osm-n7510640799",
+   "area": "lucknow",
+   "name": "Dr.Manju Pankaj Tripathi Diagnostics and Multi Speciality Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79802,
+   "lon": 80.88589
+  },
+  {
+   "id": "osm-n7510640801",
+   "area": "lucknow",
+   "name": "Shaurya Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78917,
+   "lon": 80.91001
+  },
+  {
+   "id": "osm-n7510640802",
+   "area": "lucknow",
+   "name": "Medshine Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8054,
+   "lon": 80.91085
+  },
+  {
+   "id": "osm-n7510640804",
+   "area": "lucknow",
+   "name": "Deo's Medical and Surgical",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80419,
+   "lon": 80.8923
+  },
+  {
+   "id": "osm-n7510640805",
+   "area": "lucknow",
+   "name": "Relief Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88903,
+   "lon": 80.93397
+  },
+  {
+   "id": "osm-n7510640806",
+   "area": "lucknow",
+   "name": "Roy's Hospital Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78892,
+   "lon": 80.90132
+  },
+  {
+   "id": "osm-n7510640807",
+   "area": "lucknow",
+   "name": "Avadh Hospital, Alambagh",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80903,
+   "lon": 80.89702
+  },
+  {
+   "id": "osm-n7510640808",
+   "area": "lucknow",
+   "name": "SKD Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79785,
+   "lon": 80.90007
+  },
+  {
+   "id": "osm-n7510640809",
+   "area": "lucknow",
+   "name": "United Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87453,
+   "lon": 80.89926
+  },
+  {
+   "id": "osm-n7510640811",
+   "area": "lucknow",
+   "name": "Sana Hospital & Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84989,
+   "lon": 80.8862
+  },
+  {
+   "id": "osm-n7510640814",
+   "area": "lucknow",
+   "name": "Vatsala Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85339,
+   "lon": 80.90253
+  },
+  {
+   "id": "osm-n7510640815",
+   "area": "lucknow",
+   "name": "Surgical Nursing Home",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.78695,
+   "lon": 80.89955
+  },
+  {
+   "id": "osm-n8860945278",
+   "area": "lucknow",
+   "name": "Varsha Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88937,
+   "lon": 80.99214
+  },
+  {
+   "id": "osm-n8860945287",
+   "area": "lucknow",
+   "name": "CGHS Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86293,
+   "lon": 80.99546
+  },
+  {
+   "id": "osm-n8911017295",
+   "area": "lucknow",
+   "name": "Indu Medical Center",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89894,
+   "lon": 80.94482
+  },
+  {
+   "id": "osm-n8911017316",
+   "area": "lucknow",
+   "name": "Indu Hospital Aliganj",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.90101,
+   "lon": 80.94171
+  },
+  {
+   "id": "osm-n9844152417",
+   "area": "lucknow",
+   "name": "Highway Hospital & Trauma Centre",
+   "kind": "hospital",
+   "emergency": "yes",
+   "lat": 26.90507,
+   "lon": 80.93863
+  },
+  {
+   "id": "osm-n10959597112",
+   "area": "lucknow",
+   "name": "rishi hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86653,
+   "lon": 81.02207
+  },
+  {
+   "id": "osm-n12041178534",
+   "area": "lucknow",
+   "name": "Apollo Medics Super Speciality hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.79818,
+   "lon": 80.90155
+  },
+  {
+   "id": "osm-n13131013263",
+   "area": "lucknow",
+   "name": "SM Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.93351,
+   "lon": 80.91283
+  },
+  {
+   "id": "osm-n13203445281",
+   "area": "lucknow",
+   "name": "Dr Kanchan Srivastava Dermatologist",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89109,
+   "lon": 80.947
+  },
+  {
+   "id": "osm-n13203468894",
+   "area": "lucknow",
+   "name": "The Doctors Corner",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89269,
+   "lon": 80.94606
+  },
+  {
+   "id": "osm-n13344392294",
+   "area": "lucknow",
+   "name": "Nirvan Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89881,
+   "lon": 80.96753
+  },
+  {
+   "id": "osm-n13359215289",
+   "area": "lucknow",
+   "name": "Shristi Hospital and Neoborn Care Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8825,
+   "lon": 80.99376
+  },
+  {
+   "id": "osm-n13368772863",
+   "area": "lucknow",
+   "name": "Amar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.89201,
+   "lon": 80.97473
+  },
+  {
+   "id": "osm-n13594670513",
+   "area": "lucknow",
+   "name": "Titan Medics Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.93079,
+   "lon": 80.96211
+  },
+  {
+   "id": "osm-w211366357",
+   "area": "lucknow",
+   "name": "St Joseph's Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85383,
+   "lon": 80.99231
+  },
+  {
+   "id": "osm-w211461013",
+   "area": "lucknow",
+   "name": "Satya Hospital and research institute",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86381,
+   "lon": 80.98358
+  },
+  {
+   "id": "osm-w211490103",
+   "area": "lucknow",
+   "name": "Sahara Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.84976,
+   "lon": 81.02311
+  },
+  {
+   "id": "osm-w211515015",
+   "area": "lucknow",
+   "name": "Ram Manohar Lohia Combined Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86979,
+   "lon": 81.0017
+  },
+  {
+   "id": "osm-w211550498",
+   "area": "lucknow",
+   "name": "Divine Heart Hospital and Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85894,
+   "lon": 81.02345
+  },
+  {
+   "id": "osm-w211742439",
+   "area": "lucknow",
+   "name": "Fatima General Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87149,
+   "lon": 80.95214
+  },
+  {
+   "id": "osm-w212076043",
+   "area": "lucknow",
+   "name": "Icon Hospital, Lucknow",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.91391,
+   "lon": 80.95052
+  },
+  {
+   "id": "osm-w212500773",
+   "area": "lucknow",
+   "name": "King George's Medical University",
+   "kind": "hospital",
+   "emergency": "yes",
+   "lat": 26.86703,
+   "lon": 80.91594
+  },
+  {
+   "id": "osm-w212503396",
+   "area": "lucknow",
+   "name": "Balrampur Hospital,Lucknow ( District Hospital )",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85729,
+   "lon": 80.92594
+  },
+  {
+   "id": "osm-w212503397",
+   "area": "lucknow",
+   "name": "Awanti Bai Mahila Hospitals",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.85683,
+   "lon": 80.92503
+  },
+  {
+   "id": "osm-w212818781",
+   "area": "lucknow",
+   "name": "Krishna Medical Center",
+   "kind": "hospital",
+   "emergency": "yes",
+   "lat": 26.85701,
+   "lon": 80.93857
+  },
+  {
+   "id": "osm-w214259312",
+   "area": "lucknow",
+   "name": "Queen Mary Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86373,
+   "lon": 80.91379
+  },
+  {
+   "id": "osm-w232975260",
+   "area": "lucknow",
+   "name": "Sushma Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87359,
+   "lon": 81.00268
+  },
+  {
+   "id": "osm-w263974835",
+   "area": "lucknow",
+   "name": "Vivekananda Polyclinic and Institute Of Medical Sciences",
+   "kind": "hospital",
+   "emergency": "yes",
+   "lat": 26.87512,
+   "lon": 80.94357
+  },
+  {
+   "id": "osm-w510239078",
+   "area": "lucknow",
+   "name": "Aarogyam Narayana",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.80488,
+   "lon": 81.00988
+  },
+  {
+   "id": "osm-w752830439",
+   "area": "lucknow",
+   "name": "CHC Indira Nagar",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87937,
+   "lon": 80.98654
+  },
+  {
+   "id": "osm-w1140814494",
+   "area": "lucknow",
+   "name": "Health and Family Welfare Training Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87992,
+   "lon": 80.98605
+  },
+  {
+   "id": "osm-w1455075291",
+   "area": "lucknow",
+   "name": "Avicenna Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.88316,
+   "lon": 80.96734
+  },
+  {
+   "id": "osm-w1455128007",
+   "area": "lucknow",
+   "name": "Regency Health Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8985,
+   "lon": 80.96785
+  },
+  {
+   "id": "osm-w1457991543",
+   "area": "lucknow",
+   "name": "Shekhar Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.8765,
+   "lon": 80.98563
+  },
+  {
+   "id": "osm-w1471870906",
+   "area": "lucknow",
+   "name": "Ram Manohar Lohia Combined Hospital - Admin Block",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87065,
+   "lon": 81.00494
+  },
+  {
+   "id": "osm-w1521361645",
+   "area": "lucknow",
+   "name": "H.A.L. Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.86806,
+   "lon": 80.98795
+  },
+  {
+   "id": "osm-w1544593202",
+   "area": "lucknow",
+   "name": "Talwar Skin centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 26.87643,
+   "lon": 80.98806
+  },
+  {
+   "id": "osm-n1012079617",
+   "area": "shimla-theog",
+   "name": "Shimla Sanitarium and Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10309,
+   "lon": 77.15591
+  },
+  {
+   "id": "osm-n1012579832",
+   "area": "shimla-theog",
+   "name": "GovernmentDental Collage",
+   "kind": "hospital",
+   "emergency": "yes",
+   "lat": 31.10587,
+   "lon": 77.18311
+  },
+  {
+   "id": "osm-n1838479423",
+   "area": "shimla-theog",
+   "name": "Ripon Hospital",
+   "kind": "hospital",
+   "emergency": "yes",
+   "lat": 31.10357,
+   "lon": 77.17165
+  },
+  {
+   "id": "osm-n3040803166",
+   "area": "shimla-theog",
+   "name": "Tara Devi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10493,
+   "lon": 77.17582
+  },
+  {
+   "id": "osm-n3040804107",
+   "area": "shimla-theog",
+   "name": "Sri Ram Hospital, Shimla",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.08414,
+   "lon": 77.17063
+  },
+  {
+   "id": "osm-n3041370734",
+   "area": "shimla-theog",
+   "name": "Indus Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.09652,
+   "lon": 77.18651
+  },
+  {
+   "id": "osm-n3042942001",
+   "area": "shimla-theog",
+   "name": "Military Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10795,
+   "lon": 77.18816
+  },
+  {
+   "id": "osm-n3042950233",
+   "area": "shimla-theog",
+   "name": "Tenzin Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.07286,
+   "lon": 77.18157
+  },
+  {
+   "id": "osm-n3043607760",
+   "area": "shimla-theog",
+   "name": "Tibetan Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10494,
+   "lon": 77.20084
+  },
+  {
+   "id": "osm-n3047109141",
+   "area": "shimla-theog",
+   "name": "Tender Care Hopsital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10567,
+   "lon": 77.18674
+  },
+  {
+   "id": "osm-n6988130909",
+   "area": "shimla-theog",
+   "name": "JNS Eye Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10455,
+   "lon": 77.19265
+  },
+  {
+   "id": "osm-n6990555871",
+   "area": "shimla-theog",
+   "name": "Deen Dayal Upadhyaya Zonal Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10349,
+   "lon": 77.17102
+  },
+  {
+   "id": "osm-n6993496872",
+   "area": "shimla-theog",
+   "name": "Dr.Jatinder Eye Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10408,
+   "lon": 77.17528
+  },
+  {
+   "id": "osm-n6993542869",
+   "area": "shimla-theog",
+   "name": "Civil Hospital, Theog",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.12622,
+   "lon": 77.35242
+  },
+  {
+   "id": "osm-n7012808159",
+   "area": "shimla-theog",
+   "name": "Neuro Centre, Shimla",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.09004,
+   "lon": 77.17112
+  },
+  {
+   "id": "osm-n7012919997",
+   "area": "shimla-theog",
+   "name": "Regional Ayurvedic Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.0845,
+   "lon": 77.18137
+  },
+  {
+   "id": "osm-n7012983363",
+   "area": "shimla-theog",
+   "name": "Bhartiya Chikitsa And Homeopethic Department",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.07842,
+   "lon": 77.18171
+  },
+  {
+   "id": "osm-n7013038789",
+   "area": "shimla-theog",
+   "name": "Government Hospital, Mashobra",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.13078,
+   "lon": 77.22676
+  },
+  {
+   "id": "osm-n7642218112",
+   "area": "shimla-theog",
+   "name": "Lady Readings Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.09638,
+   "lon": 77.17498
+  },
+  {
+   "id": "osm-n7642218140",
+   "area": "shimla-theog",
+   "name": "Simla Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10386,
+   "lon": 77.19596
+  },
+  {
+   "id": "osm-n7642218152",
+   "area": "shimla-theog",
+   "name": "Ayurvedic Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.10731,
+   "lon": 77.21002
+  },
+  {
+   "id": "osm-w685690054",
+   "area": "shimla-theog",
+   "name": "Kamla Nehru State Hospital For Mother & Child",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 31.09661,
+   "lon": 77.17557
+  },
+  {
+   "id": "osm-n7668544135",
+   "area": "gurez-bandipora",
+   "name": "District Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 34.41825,
+   "lon": 74.64281
+  },
+  {
+   "id": "osm-n13624912086",
+   "area": "gurez-bandipora",
+   "name": "New District Hospital Bandipora",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 34.41179,
+   "lon": 74.64112
+  },
+  {
+   "id": "osm-n7668544145",
+   "area": "gurez-bandipora",
+   "name": "Unani Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 34.43277,
+   "lon": 74.61176
+  },
+  {
+   "id": "osm-n7668544116",
+   "area": "gurez-bandipora",
+   "name": "Government Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 34.37413,
+   "lon": 74.6811
+  },
+  {
+   "id": "osm-n7140654409",
+   "area": "gurez-bandipora",
+   "name": "Sub District hospital, Dawar",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 34.63368,
+   "lon": 74.83
+  }
+ ]
+}

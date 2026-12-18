@@ -229,3 +229,40 @@ def trip_snow(trip: dict, plan: dict, pri: dict, outlook: dict) -> dict:
     return _card("maternal_move", action, head, facts + [f"Why: {pri['why']}."], "medium",
                  "Snow forecasts beyond 3 days are uncertain; the closure line is a placeholder until set with local officials.",
                  data)
+
+
+# ---------------------------------------------------------------- live reports and overdue checks
+
+KIND_TEXT = {"fog": "dense fog", "skid": "a skid or ice", "closure": "a road closure"}
+PROFILE = {"school_bus": "school_bus", "mountain_drive": "mountain_drive", "maternal_move": "maternal_move"}
+
+
+def report_hold(trip: dict, report: dict, where: dict) -> dict:
+    confirmed = report["state"] == "confirmed"
+    t = datetime.fromisoformat(report["created"])
+    facts = [f"Report of {KIND_TEXT[report['kind']]} at {t:%H:%M}, {int(where['dist_m'])} m from the route "
+             f"near km {where['km']:.1f}.",
+             ("Confirmed by a second report or by the person in charge." if confirmed else
+              "Unconfirmed: one report so far. It is confirmed by a second report within 1 km and 1 h, "
+              "or by the person in charge."),
+             "Reports expire 2 hours after they are made.",
+             "Proposed: hold the next departure and check with someone on the road by phone."]
+    return _card(PROFILE[trip["type"]], "hold",
+                 f"Hold {trip['name']}: {KIND_TEXT[report['kind']]} reported on the route"
+                 + ("" if confirmed else " (unconfirmed)"),
+                 facts, "medium" if confirmed else "low",
+                 "Reports come from people on the road and are not verified by Winter Safe.",
+                 {"trip": trip["id"], "report": report["id"], "where": where})
+
+
+def overdue(trip: dict, journey: dict) -> dict:
+    loc = journey.get("last_location")
+    where = (f"Last known location {loc['lat']:.5f}, {loc['lon']:.5f} at "
+             f"{datetime.fromisoformat(loc['at']):%H:%M}." if loc else "No location was shared after the start.")
+    return _card(PROFILE[trip["type"]], "overdue", f"{trip['name']}: arrival not confirmed",
+                 [f"Started at {datetime.fromisoformat(journey['started_at']):%H:%M}; expected by "
+                  f"{datetime.fromisoformat(journey['expected_at']):%H:%M}; checked at "
+                  f"{datetime.fromisoformat(journey['check_at']):%H:%M}.", where,
+                  "Proposed: call the driver or the family now; if there is no answer, call 112."],
+                 "medium", "The check only knows that arrival was not confirmed in the app.",
+                 {"trip": trip["id"], "journey": journey["id"]})
