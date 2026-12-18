@@ -159,7 +159,7 @@ export default function School() {
                 {site && !site.station
                   ? <Note>No fog forecast for this site. The model was tested only near Delhi and Lucknow airports (at Vijayawada an earlier test caught 3 of 71 fog mornings). The 6 am photo decides here.</Note>
                   : busy === 'outlook'
-                    ? <Working title="Reading airport observations and tomorrow's forecast">Usually 10 to 30 seconds.</Working>
+                    ? <Working title="Reading this evening's airport observations">Usually 10 to 30 seconds.</Working>
                     : o ? <Gauge p={o.probability} limit={o.limit_m} alertAt={o.track_record?.alert_at ?? 0.3} />
                     : <button className="btn primary" disabled={!site || !!busy} onClick={getOutlook}><I.Fog size={16} /> Get tomorrow's outlook</button>}
                 {o && busy !== 'outlook' && <button className="btn sm ghost" style={{ marginTop: 10 }} onClick={getOutlook}><I.Refresh size={14} /> Run again</button>}
