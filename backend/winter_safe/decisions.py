@@ -132,3 +132,100 @@ def maternal(region: str, ranked: list[dict], outlooks: dict) -> dict:
     return _card("maternal_move", action, head, roads + [f"{open_n} cases still open until arrival is confirmed."],
                  "medium", "Snow forecasts beyond 3 days are uncertain; closure thresholds come from local officials.",
                  {"cases": ranked, "outlooks": outlooks})
+
+
+# ---------------------------------------------------------------- trip plans (one card per trip)
+
+def _hm(iso: str | None) -> str:
+    return datetime.fromisoformat(iso).strftime("%H:%M") if iso else "none"
+
+
+def _dm(iso: str | None, fallback: str = "after the forecast period") -> str:
+    """'2026-01-23' or a full timestamp -> '23 Jan'."""
+    return datetime.fromisoformat(iso).strftime("%d %b").lstrip("0") if iso else fallback
+
+
+def trip_bus(trip: dict, site: dict, plan: dict, outlook: dict | None, observed: dict | None) -> dict:
+    win = plan["windows"]
+    arrive_by = trip.get("constraint", {}).get("arrive_by")
+    data = {"trip": trip["id"], "windows": win[:3], "observed": observed}
+    limits = "Evening forecast from airport observations; fog varies along the route. Hours are scored, not certified."
+    if outlook is None:
+        return school_evening(site, None) | {"data": data}
+    p, limit = outlook["probability"], outlook["limit_m"]
+    first_ok = win[0] if win else None
+    fr = first_ok["reasons"][0] if first_ok else {}
+    if first_ok and fr.get("probability") is not None:
+        later = (f"From {_hm(first_ok['best'])} the fog chance falls to {fr['probability']:.0%}: fog this thick "
+                 f"lifted by then on {fr['lift_chance']:.0%} of past mornings.")
+    elif first_ok:
+        later = f"The next hour without a strong fog signal is {_hm(first_ok['best'])}, after the hours the outlook covers."
+    else:
+        later = "No hour in the next 24 h is free of a fog signal."
+    if observed and observed["below_limit"]:
+        return _card("school_bus", "hold", f"Fog measured below {limit} m at {observed['at'][11:16]}; hold {trip['name']}",
+                     [f"Airport visibility at {observed['at'][11:16]}: {observed['vis_m']} m; your limit is {limit} m.",
+                      f"Last evening's outlook gave {p:.0%}.", later,
+                      f"Proposed: hold the {arrive_by} run and start at {_hm(first_ok['best']) if first_ok else 'a time set at the next check'}."],
+                     "medium", limits, data)
+    fit = win[0] if win and win[0]["fits"] and win[0]["level"] == "go" else None
+    if fit:
+        return _card("school_bus", "normal", f"Fog below {limit} m looks unlikely before {arrive_by} ({p:.0%})",
+                     [f"Chance of visibility under {limit} m between 5 and 10 am: {p:.0%}.", later,
+                      "Proposed: run on time; still take the 6 am board photo."], "medium", limits, data)
+    return _card("school_bus", "warn", f"Fog below {limit} m is likely before the {arrive_by} arrival ({p:.0%})",
+                 [f"Chance of visibility under {limit} m between 5 and 10 am: {p:.0%}.", later,
+                  "Proposed: tell parents and drivers tonight that route 3 may start late; recheck at 5:30 am."],
+                 "medium", limits, data)
+
+
+def trip_mountain(trip: dict, plan: dict) -> dict:
+    bj = plan.get("best_journey")
+    data = {"trip": trip["id"], "windows": plan["windows"][:3], "return": plan.get("return")}
+    limits = ("Estimates road surface temperature from terrain shade and forecast weather. It does not detect ice. "
+              "A stretch without a signal is not proven free of ice.")
+    if not bj:
+        return _card("mountain_drive", "drive_with_care", "Every departure in the next 24 h crosses likely ice",
+                     ["No departure hour avoids stretches the model flags as likely icy.",
+                      "Proposed: postpone, or carry chains and drive slowly through the marked bends."],
+                     "low", limits, data)
+    first = plan["hours"][0]["reasons"][0]
+    facts = [f"Leaving at {_hm(bj['depart'])}: {bj['counts']['high']} stretches of 200 m likely icy, "
+             f"{bj['counts']['caution']} near freezing; {bj['shaded_share']:.0%} in shade.",
+             f"Leaving at {_hm(plan['hours'][0]['t'])} instead: {first.get('high', 0)} likely icy stretches."]
+    ret = plan.get("return") or {}
+    if ret.get("leave_by"):
+        tail = (f"; from {_hm(ret['ice_returns']['t'])} the model flags {ret['ice_returns']['high']} likely icy stretches "
+                "on the way down") if ret.get("ice_returns") else ""
+        facts.append(f"Start back from {trip.get('destination', 'the far end')} by {_hm(ret['leave_by'])}{tail}.")
+    w = bj["water"]
+    facts.append(f"Recent wet weather: {w['precip_48h_mm']} mm rain and {w['snowfall_48h_cm']} cm snow in 48 h.")
+    if bj["counts"]["high"]:
+        return _card("mountain_drive", "drive_with_care", f"Every departure crosses likely ice; best is {_hm(bj['depart'])}",
+                     facts + ["Proposed: carry chains, drive slowly through the marked bends, or postpone."],
+                     "low", limits, data)
+    return _card("mountain_drive", "depart_at", f"Leave at {_hm(bj['depart'])} for the fewest cold, shaded stretches",
+                 facts + ["Proposed: leave then, slow down at the marked bends, and start back on time."],
+                 "medium", limits, data)
+
+
+def trip_snow(trip: dict, plan: dict, pri: dict, outlook: dict) -> dict:
+    case = trip["case"]
+    cd = outlook["closure_day"]
+    data = {"trip": trip["id"], "windows": plan["windows"][:3], "priority": pri, "outlook": outlook}
+    facts = [f"{outlook['name']}: {outlook['forecast_snow_cm']} cm of snow forecast; closure possible from "
+             f"{_dm(cd['early'])} (expected {_dm(cd['expected'])})"
+             + ("" if outlook["threshold_confirmed"] else "; closure line not yet confirmed locally") + ".",
+             f"Case {case['id']} (synthetic): due window starts {_dm(pri.get('due_from'))}; travel takes about "
+             f"{case['travel_hours']} h."]
+    win = plan["windows"]
+    if win:
+        facts.append(f"Travel window before the pass may close: {_dm(win[0]['start'])} {_hm(win[0]['start'])} "
+                     f"to {_dm(win[0]['end'])} {_hm(win[0]['end'])}.")
+    action = {"now": "move_now", "this_week": "plan_moves"}.get(pri["urgency"], "watch")
+    head = {"move_now": f"Move case {case['id']} by {_dm(pri['move_by'])}, before the pass may close",
+            "plan_moves": f"Plan the move for case {case['id']} by {_dm(pri['move_by'])}",
+            "watch": f"No closure overlaps case {case['id']}'s due window yet"}[action]
+    return _card("maternal_move", action, head, facts + [f"Why: {pri['why']}."], "medium",
+                 "Snow forecasts beyond 3 days are uncertain; the closure line is a placeholder until set with local officials.",
+                 data)

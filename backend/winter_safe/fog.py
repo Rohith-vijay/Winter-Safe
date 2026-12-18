@@ -93,7 +93,7 @@ def features(obs: pd.DataFrame) -> pd.DataFrame:
     X["fog_hours_today"] = obs[m].assign(f=obs.vis[m] < 1000).groupby(day[m]).f.mean()
     mo = (h >= 5) & (h < 10)
     X["pm"] = np.log(obs[mo].groupby(day[mo]).vis.min().clip(50))
-    X["doy"] = (X.index.dayofyear + 180) % 365
+    X["doy"] = (X.index.day_of_year + 180) % 365
     return X
 
 

@@ -110,3 +110,32 @@ def metar(station: str, hours: int = 30) -> list[dict]:
             "visib": None if vis is None else float(vis) * 1609.34,
         })
     return sorted(rows, key=lambda r: r["time"])
+
+
+def _cached_text(url: str) -> str:
+    """Like _cached, for CSV responses (the METAR archive)."""
+    path = os.path.join(CACHE_DIR, hashlib.sha1(url.encode()).hexdigest()[:16] + ".csv")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    req = urllib.request.Request(url, headers={"User-Agent": "winter-safe/0.1"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        text = r.read().decode()
+    try:
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    except OSError:
+        pass
+    return text
+
+
+def metar_archive(station: str, first: str, last: str) -> str:
+    """Archived METARs (Iowa Environmental Mesonet CSV, UTC) from `first` to `last` (YYYY-MM-DD).
+
+    Used to replay a real past fog evening and dawn; the same source the fog model was trained on."""
+    a, z = datetime.fromisoformat(first), datetime.fromisoformat(last)
+    q = (f"station={station}&data=tmpc&data=dwpc&data=sknt&data=alti&data=vsby"
+         f"&year1={a.year}&month1={a.month}&day1={a.day}&year2={z.year}&month2={z.month}&day2={z.day}"
+         "&tz=Etc/UTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3&report_type=4")
+    return _cached_text(f"https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?{q}")

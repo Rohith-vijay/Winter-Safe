@@ -73,6 +73,8 @@ Resources:
         Cards: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /cards}}
         Explain: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/cards/{id}/explain"}}
         Approve: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/cards/{id}/approve"}}
+        Trips: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /trips}}
+        TripPlan: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/plan"}}
     Metadata:
       Dockerfile: Dockerfile
       DockerContext: ../backend

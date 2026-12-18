@@ -1,0 +1,52 @@
+{
+  "_note": "Three DEMO trips. Route lines for the bus and the Gurez move are illustrative (approximate waypoints, not surveyed roads). The Gurez case is SYNTHETIC. demo_at pins the clock to a real past day whose archived weather ships with the repo.",
+  "trips": [
+    {
+      "id": "lko-bus-3",
+      "type": "school_bus",
+      "name": "Route 3 school bus, Lucknow",
+      "person": "School transport head",
+      "site": "lko-demo-school",
+      "travel_minutes": 40,
+      "constraint": {"arrive_by": "07:45"},
+      "contacts": [
+        {"role": "parents", "label": "Parents of route 3 (demo group)"},
+        {"role": "drivers", "label": "Route 3 driver and attendant (demo)"}
+      ],
+      "route": [[26.884, 81.020], [26.879, 81.008], [26.872, 80.995], [26.866, 80.983], [26.860, 80.971], [26.855, 80.960], [26.850, 80.950]],
+      "route_note": "Illustrative route line from a depot to the demo school.",
+      "demo_at": "2025-12-16T20:00:00+05:30",
+      "demo_recheck_at": "2025-12-17T05:30:00+05:30"
+    },
+    {
+      "id": "shimla-theog-day",
+      "type": "mountain_drive",
+      "name": "Day trip Dhalli to Theog and back",
+      "person": "Family driving up for the day",
+      "road": "dhalli-theog",
+      "destination": "Theog",
+      "speed_kmh": 25,
+      "stay_hours": 2,
+      "constraint": {"back_by": "17:00"},
+      "contacts": [{"role": "family", "label": "Family at home (demo)"}],
+      "demo_at": "2026-01-24T07:00:00+05:30"
+    },
+    {
+      "id": "gurez-move-g9",
+      "type": "maternal_move",
+      "name": "Move case G-009 from Dawar to Bandipora",
+      "person": "ASHA worker, Dawar (demo)",
+      "snow_road": "bandipora-gurez",
+      "case": {"id": "G-009", "village": "Dawar (demo)", "due_days": [6, 20], "high_risk": true, "travel_hours": 5,
+               "status": "listed", "synthetic": true},
+      "constraint": {"deadline_days": 6},
+      "contacts": [
+        {"role": "family", "label": "Family of case G-009 (synthetic)"},
+        {"role": "health", "label": "Block Medical Officer, Gurez (demo)"}
+      ],
+      "route": [[34.656, 74.810], [34.640, 74.750], [34.580, 74.690], [34.520, 74.680], [34.470, 74.670], [34.419, 74.645]],
+      "route_note": "Approximate waypoints Dawar - Razdan Pass - Bandipora.",
+      "demo_at": "2026-01-21T08:00:00+05:30"
+    }
+  ]
+}
