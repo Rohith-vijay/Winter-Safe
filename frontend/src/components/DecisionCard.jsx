@@ -147,7 +147,7 @@ function MessagePreview({ msg, audience, lang }) {
       <div className="bubble-meta">
         {msg.source === 'bedrock'
           ? <><I.Sparkle size={13} /> Worded by AI ({msg.model}); checked for numbers not on this card and for reassuring words.</>
-          : <><I.Message size={13} /> Fixed template wording (AI wording is off).</>}
+          : <><I.Message size={13} /> Fixed English template{msg.ai_rejected ? ' (the AI draft failed the checks)' : ' (AI wording is off)'}{lang && lang !== 'en' ? ', so this message is in English, not the language picked.' : '.'}</>}
       </div>
     </div>
   )
