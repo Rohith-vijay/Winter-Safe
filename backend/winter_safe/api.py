@@ -215,14 +215,20 @@ def card_explain(p, _q, b):
     card = store.get(f"card#{p['id']}", "card")
     if card is None:
         raise KeyError(p["id"])
-    return explain.explain(card, b.get("audience", "parents"), b.get("lang", "en"))
+    aud, lang = b.get("audience", "parents"), b.get("lang", "en")
+    out = explain.explain(card, aud, lang)
+    store.put(f"card#{p['id']}", f"draft#{aud}#{lang}", out)  # approval sends exactly this text
+    return out
 
 
 def card_approve(p, _q, b):
     card = store.get(f"card#{p['id']}", "card")
     if card is None:
         raise KeyError(p["id"])
-    text = explain.explain(card, b.get("audience", "parents"), b.get("lang", "en"))
+    aud, lang = b.get("audience", "parents"), b.get("lang", "en")
+    # Send the draft the person read and approved; only word a new one if they never drafted.
+    draft = store.get(f"card#{p['id']}", f"draft#{aud}#{lang}")
+    text = {k: v for k, v in draft.items() if k not in ("pk", "sk")} if draft else explain.explain(card, aud, lang)
     card |= {"status": "approved", "approved_by": b.get("approved_by", "unknown"),
              "approved_at": datetime.now(IST).isoformat(), "sent_message": text}
     topic = os.environ.get("TOPIC_ARN")
