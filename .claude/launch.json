@@ -4,17 +4,42 @@
     {
       "name": "api",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["local_server.py"],
+      "runtimeArgs": [
+        "local_server.py"
+      ],
       "cwd": "backend",
-      "env": { "AI_DISABLED": "1" },
+      "env": {
+        "AI_DISABLED": "1"
+      },
       "port": 8000
     },
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "cwd": "frontend",
       "port": 5173
+    },
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "cwd": "frontend",
+      "port": 4173
     }
   ]
 }

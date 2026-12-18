@@ -5,35 +5,39 @@
    green would read as "safe", which the product must never imply.
    ========================================================================== */
 :root {
-  /* neutrals (slate) */
-  --ink: #0b1220;
-  --ink-2: #1f2a3d;
+  /* Colour system. 90% neutral, one accent, colour only where it means something.
+     - Neutrals: one cool slate ramp. Every text step is AA on white (ink-4 = 5.3:1).
+     - Accent: deep blue, for actions, links, selection and the best window. Never a risk level.
+     - Risk: grey (no signal) < amber (caution) < crimson (avoid), ordered light to dark so the
+       order survives colour blindness and greyscale. No green anywhere: green would read "safe".
+     - Emergency: a separate scarlet for SOS only, so "avoid" never looks like an alarm button. */
+  --ink: #0f172a;
+  --ink-2: #1e293b;
   --ink-3: #475569;
-  --ink-4: #64748b;
-  --ink-5: #94a3b8;
-  --line: #e6eaf0;
-  --line-2: #eef1f5;
-  --subtle: #f8fafc;
-  --subtle-2: #f1f5f9;
+  --ink-4: #5f6c80;
+  --ink-5: #8592a6;   /* decoration only, never text */
+  --line: #e3e8ef;
+  --line-2: #edf1f6;
+  --subtle: #f6f8fb;
+  --subtle-2: #eef2f7;
   --white: #ffffff;
 
-  /* brand: deep glacier blue */
-  --brand: #1747a6;
-  --brand-hover: #123a8a;
-  --brand-50: #eef4ff;
-  --brand-100: #dbe6ff;
-  --brand-200: #b9cdfb;
+  --brand: #1d3fae;
+  --brand-hover: #17338c;
+  --brand-50: #eef2fc;
+  --brand-100: #dce4f8;
+  --brand-200: #b8c8f0;
 
-  /* decision tones */
-  --go: #15803d;    --go-50: #ecfdf3;   --go-100: #c9f1d8;
-  --wait: #b45309;  --wait-50: #fffaeb; --wait-100: #fde9b8;
-  --stop: #b91c1c;  --stop-50: #fef2f2; --stop-100: #fbd5d5;
-  --info: #475569;  --info-50: #f1f5f9; --info-100: #e2e8f0;
+  /* decision tones (legacy names kept for the log and photo screens) */
+  --go: var(--brand); --go-50: var(--brand-50); --go-100: var(--brand-100);
+  --wait: #9a5200;  --wait-50: #fdf4e3; --wait-100: #f7dfb0;
+  --stop: #9b1236;  --stop-50: #fbeef1; --stop-100: #f3c9d3;
+  --info: #475569;  --info-50: #f3f5f8; --info-100: #e3e8ef;
 
-  /* ice levels */
-  --ice-high: #d32f2f;
-  --ice-caution: #f08c00;
-  --ice-none: #94a3b8;
+  /* ice levels = risk fills */
+  --ice-high: #9b1236;
+  --ice-caution: #e08a00;
+  --ice-none: #aab6c6;
 
   --r-lg: 16px;
   --r: 12px;
@@ -66,8 +70,8 @@ h1, h2, h3 { letter-spacing: -.02em; line-height: 1.2; }
 
 .brand-mark {
   width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(145deg, #2a63d4 0%, var(--brand) 55%, #0e2f72 100%);
-  box-shadow: 0 6px 14px -6px rgba(23, 71, 166, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
+  background: linear-gradient(150deg, #3358cc 0%, var(--brand) 60%, #142c80 100%);
+  box-shadow: 0 4px 10px -5px rgba(29, 63, 174, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 .brand-name { font-weight: 700; font-size: 16px; letter-spacing: -.02em; display: block; }
 .brand-sub { font-size: 12px; color: var(--ink-4); display: block; margin-top: -1px; }
@@ -192,7 +196,7 @@ button, select, input { font: inherit; color: inherit; }
 .toasts { position: fixed; z-index: 2000; right: 24px; bottom: 24px; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); }
 .toast { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r); background: var(--ink); color: #fff;
   box-shadow: var(--sh-3); font-size: 13.5px; animation: toast-in .28s var(--ease); }
-.toast .t-ico { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #fff; flex: 0 0 auto; }
+.toast .t-ico { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; flex: 0 0 auto; }
 .toast.error .t-ico { background: #ef4444; }
 .toast b { display: block; font-size: 14px; }
 .toast span { color: #cbd5e1; }
@@ -267,10 +271,10 @@ button, select, input { font: inherit; color: inherit; }
 .boards { display: grid; gap: 10px; margin-top: 14px; }
 .board-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 70px; gap: 12px; align-items: center; font-size: 13.5px; }
 .board-row .meter { height: 8px; background: var(--subtle-2); border-radius: 999px; overflow: hidden; }
-.board-row .meter div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2a63d4, var(--brand)); transition: width .6s var(--ease); }
+.board-row .meter div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3358cc, var(--brand)); transition: width .6s var(--ease); }
 .board-row.hidden .meter div { background: var(--ice-none); }
 .seen { font-weight: 650; font-size: 12px; text-align: right; }
-.seen.yes { color: var(--go); } .seen.no { color: var(--ink-5); }
+.seen.yes { color: var(--go); } .seen.no { color: var(--ink-4); }
 
 /* ==========================================================================
    Decision card
@@ -279,7 +283,7 @@ button, select, input { font: inherit; color: inherit; }
 .dcard-band { position: relative; padding: 18px 20px 18px; }
 .dcard-band::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; }
 .dcard.go .dcard-band { background: linear-gradient(180deg, var(--go-50), #fff); } .dcard.go .dcard-band::before { background: var(--go); }
-.dcard.wait .dcard-band { background: linear-gradient(180deg, var(--wait-50), #fff); } .dcard.wait .dcard-band::before { background: #d97706; }
+.dcard.wait .dcard-band { background: linear-gradient(180deg, var(--wait-50), #fff); } .dcard.wait .dcard-band::before { background: #e08a00; }
 .dcard.stop .dcard-band { background: linear-gradient(180deg, var(--stop-50), #fff); } .dcard.stop .dcard-band::before { background: var(--stop); }
 .dcard.info .dcard-band { background: linear-gradient(180deg, var(--info-50), #fff); } .dcard.info .dcard-band::before { background: var(--info); }
 .dcard-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -306,7 +310,7 @@ button, select, input { font: inherit; color: inherit; }
 
 .approve { border-top: 1px solid var(--line-2); padding-top: 16px; display: grid; gap: 14px; }
 .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.flow div { display: grid; gap: 6px; font-size: 11.5px; font-weight: 650; color: var(--ink-5); }
+.flow div { display: grid; gap: 6px; font-size: 11.5px; font-weight: 650; color: var(--ink-4); }
 .flow div::before { content: ""; height: 4px; border-radius: 4px; background: var(--line); }
 .flow div.done { color: var(--go); } .flow div.done::before { background: var(--go); }
 .flow div.now { color: var(--brand); } .flow div.now::before { background: var(--brand); }
@@ -327,7 +331,7 @@ button, select, input { font: inherit; color: inherit; }
 .clearing { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: end; margin-top: 10px; }
 .clearing .col { display: grid; gap: 5px; text-align: center; font-size: 11px; color: var(--ink-4); }
 .clearing .bar { height: 64px; background: var(--subtle-2); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
-.clearing .bar div { width: 100%; background: linear-gradient(180deg, #7aa2e8, #2a63d4); border-radius: 6px 6px 0 0; transition: height .6s var(--ease); }
+.clearing .bar div { width: 100%; background: linear-gradient(180deg, #8aa3e6, #3358cc); border-radius: 6px 6px 0 0; transition: height .6s var(--ease); }
 .clearing .pct { font-weight: 700; color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
@@ -358,7 +362,7 @@ tbody tr:hover { background: #fbfcfe; }
 
  
 .pass-bar { position: relative; height: 10px; background: var(--subtle-2); border-radius: 999px; }
-.pass-bar .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7aa2e8, #2a63d4); }
+.pass-bar .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8aa3e6, #3358cc); }
 .pass-bar .fill.over { background: linear-gradient(90deg, #f87171, var(--stop)); }
 .pass-bar .mark { position: absolute; right: 0; top: -4px; bottom: -4px; width: 2px; background: var(--ink-3); border-radius: 2px; }
 
