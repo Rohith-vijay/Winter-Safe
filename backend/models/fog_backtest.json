@@ -1,0 +1,378 @@
+{
+  "VIDP": {
+    "100": {
+      "baseline": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 75,
+        "auc": 0.845,
+        "brier": 0.096,
+        "caught": 44,
+        "false_alarms": 87,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 75,
+        "auc": 0.85,
+        "brier": 0.092,
+        "caught": 41,
+        "false_alarms": 80,
+        "alert_at": 0.3
+      }
+    },
+    "200": {
+      "baseline": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 95,
+        "auc": 0.851,
+        "brier": 0.11,
+        "caught": 70,
+        "false_alarms": 104,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 95,
+        "auc": 0.862,
+        "brier": 0.104,
+        "caught": 66,
+        "false_alarms": 90,
+        "alert_at": 0.3
+      }
+    },
+    "400": {
+      "baseline": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 127,
+        "auc": 0.864,
+        "brier": 0.128,
+        "caught": 111,
+        "false_alarms": 130,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 127,
+        "auc": 0.875,
+        "brier": 0.118,
+        "caught": 105,
+        "false_alarms": 112,
+        "alert_at": 0.3
+      }
+    },
+    "600": {
+      "baseline": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 232,
+        "auc": 0.858,
+        "brier": 0.164,
+        "caught": 223,
+        "false_alarms": 205,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2020-2026",
+        "mornings": 587,
+        "fog_mornings": 232,
+        "auc": 0.868,
+        "brier": 0.151,
+        "caught": 220,
+        "false_alarms": 162,
+        "alert_at": 0.3
+      }
+    },
+    "clearing_7am": {
+      "50": {
+        "mornings": 111,
+        "cleared_by_min": {
+          "30": 0.08,
+          "60": 0.14,
+          "90": 0.28,
+          "120": 0.46,
+          "150": 0.61,
+          "180": 0.77,
+          "210": 0.77
+        }
+      },
+      "100": {
+        "mornings": 152,
+        "cleared_by_min": {
+          "30": 0.05,
+          "60": 0.14,
+          "90": 0.25,
+          "120": 0.36,
+          "150": 0.55,
+          "180": 0.7,
+          "210": 0.7
+        }
+      },
+      "150": {
+        "mornings": 176,
+        "cleared_by_min": {
+          "30": 0.06,
+          "60": 0.16,
+          "90": 0.27,
+          "120": 0.37,
+          "150": 0.49,
+          "180": 0.68,
+          "210": 0.68
+        }
+      },
+      "200": {
+        "mornings": 213,
+        "cleared_by_min": {
+          "30": 0.06,
+          "60": 0.16,
+          "90": 0.25,
+          "120": 0.38,
+          "150": 0.5,
+          "180": 0.64,
+          "210": 0.64
+        }
+      },
+      "300": {
+        "mornings": 225,
+        "cleared_by_min": {
+          "30": 0.06,
+          "60": 0.18,
+          "90": 0.25,
+          "120": 0.38,
+          "150": 0.48,
+          "180": 0.63,
+          "210": 0.63
+        }
+      },
+      "400": {
+        "mornings": 303,
+        "cleared_by_min": {
+          "30": 0.04,
+          "60": 0.14,
+          "90": 0.28,
+          "120": 0.42,
+          "150": 0.51,
+          "180": 0.63,
+          "210": 0.63
+        }
+      },
+      "600": {
+        "mornings": 524,
+        "cleared_by_min": {
+          "30": 0.02,
+          "60": 0.09,
+          "90": 0.18,
+          "120": 0.27,
+          "150": 0.38,
+          "180": 0.5,
+          "210": 0.5
+        }
+      },
+      "1000": {
+        "mornings": 878,
+        "cleared_by_min": {
+          "30": 0.01,
+          "60": 0.03,
+          "90": 0.06,
+          "120": 0.11,
+          "150": 0.18,
+          "180": 0.28,
+          "210": 0.28
+        }
+      }
+    }
+  },
+  "VILK": {
+    "100": {
+      "baseline": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 102,
+        "auc": 0.85,
+        "brier": 0.115,
+        "caught": 73,
+        "false_alarms": 91,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 102,
+        "auc": 0.868,
+        "brier": 0.104,
+        "caught": 73,
+        "false_alarms": 76,
+        "alert_at": 0.3
+      }
+    },
+    "200": {
+      "baseline": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 121,
+        "auc": 0.851,
+        "brier": 0.125,
+        "caught": 88,
+        "false_alarms": 92,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 121,
+        "auc": 0.871,
+        "brier": 0.112,
+        "caught": 91,
+        "false_alarms": 83,
+        "alert_at": 0.3
+      }
+    },
+    "400": {
+      "baseline": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 147,
+        "auc": 0.855,
+        "brier": 0.134,
+        "caught": 117,
+        "false_alarms": 105,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 147,
+        "auc": 0.862,
+        "brier": 0.127,
+        "caught": 119,
+        "false_alarms": 109,
+        "alert_at": 0.3
+      }
+    },
+    "600": {
+      "baseline": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 250,
+        "auc": 0.855,
+        "brier": 0.153,
+        "caught": 221,
+        "false_alarms": 113,
+        "alert_at": 0.3
+      },
+      "winter_safe": {
+        "test_winters": "2019-2026",
+        "mornings": 592,
+        "fog_mornings": 250,
+        "auc": 0.867,
+        "brier": 0.147,
+        "caught": 227,
+        "false_alarms": 132,
+        "alert_at": 0.3
+      }
+    },
+    "clearing_7am": {
+      "50": {
+        "mornings": 155,
+        "cleared_by_min": {
+          "30": 0.05,
+          "60": 0.14,
+          "90": 0.23,
+          "120": 0.37,
+          "150": 0.59,
+          "180": 0.79,
+          "210": 0.79
+        }
+      },
+      "100": {
+        "mornings": 202,
+        "cleared_by_min": {
+          "30": 0.03,
+          "60": 0.15,
+          "90": 0.24,
+          "120": 0.33,
+          "150": 0.48,
+          "180": 0.66,
+          "210": 0.66
+        }
+      },
+      "150": {
+        "mornings": 217,
+        "cleared_by_min": {
+          "30": 0.05,
+          "60": 0.15,
+          "90": 0.23,
+          "120": 0.34,
+          "150": 0.45,
+          "180": 0.61,
+          "210": 0.61
+        }
+      },
+      "200": {
+        "mornings": 243,
+        "cleared_by_min": {
+          "30": 0.05,
+          "60": 0.18,
+          "90": 0.24,
+          "120": 0.35,
+          "150": 0.43,
+          "180": 0.58,
+          "210": 0.58
+        }
+      },
+      "300": {
+        "mornings": 247,
+        "cleared_by_min": {
+          "30": 0.06,
+          "60": 0.18,
+          "90": 0.24,
+          "120": 0.34,
+          "150": 0.43,
+          "180": 0.57,
+          "210": 0.57
+        }
+      },
+      "400": {
+        "mornings": 276,
+        "cleared_by_min": {
+          "30": 0.05,
+          "60": 0.16,
+          "90": 0.24,
+          "120": 0.32,
+          "150": 0.43,
+          "180": 0.54,
+          "210": 0.54
+        }
+      },
+      "600": {
+        "mornings": 448,
+        "cleared_by_min": {
+          "30": 0.03,
+          "60": 0.12,
+          "90": 0.23,
+          "120": 0.36,
+          "150": 0.48,
+          "180": 0.57,
+          "210": 0.57
+        }
+      },
+      "1000": {
+        "mornings": 724,
+        "cleared_by_min": {
+          "30": 0.02,
+          "60": 0.07,
+          "90": 0.13,
+          "120": 0.23,
+          "150": 0.36,
+          "180": 0.48,
+          "210": 0.48
+        }
+      }
+    }
+  }
+}
