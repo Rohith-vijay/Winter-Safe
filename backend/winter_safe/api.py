@@ -13,6 +13,9 @@ Routes
   GET   /cards                                 recent decision cards
   POST  /cards/{id}/explain                    AI message for an audience/language
   POST  /cards/{id}/approve                    person approves -> message sent
+  GET   /trips                                 demo trips (bus, mountain day trip, maternal move)
+  GET   /trips/{id}/plan?at|demo&phase&arrive_by|back_by|deadline
+                                               hours scored with reasons, windows, brief, card
 """
 from __future__ import annotations
 
@@ -24,8 +27,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import decisions, explain, ice, snow, store, visibility
-from .weather import Hourly, metar, open_meteo, open_meteo_archive, parse_open_meteo
+from . import decisions, explain, ice, plan, snow, store, visibility
+from .weather import Hourly, metar, metar_archive, open_meteo, open_meteo_archive, parse_open_meteo
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 MODEL_DIR = os.environ.get("MODEL_DIR", os.path.join(os.path.dirname(__file__), "..", "models"))
@@ -41,7 +44,7 @@ def _json(path):
         return json.load(f)
 
 
-def weather(lat: float, lon: float, day: date | None = None) -> Hourly:
+def weather(lat: float, lon: float, day: date | None = None, days_after: int = 1) -> Hourly:
     """Forecast with a 30-minute cache per location. WX_FIXTURE lets tests run offline.
 
     A `day` more than 2 days in the past replays real archived weather for that day
@@ -51,7 +54,8 @@ def weather(lat: float, lon: float, day: date | None = None) -> Hourly:
         with open(fixture) as f:
             return parse_open_meteo(json.load(f))
     if day is not None and day < datetime.now(IST).date() - timedelta(days=2):
-        return open_meteo_archive(lat, lon, (day - timedelta(days=2)).isoformat(), (day + timedelta(days=1)).isoformat())
+        return open_meteo_archive(lat, lon, (day - timedelta(days=2)).isoformat(),
+                                  (day + timedelta(days=days_after)).isoformat())
     key = (round(lat, 2), round(lon, 2))
     hit = _WX.get(key)
     if hit and time.time() - hit[0] < 1800:
@@ -224,12 +228,165 @@ def card_approve(p, _q, b):
     return _save({k: v for k, v in card.items() if k not in ("pk", "sk")})
 
 
+# ------------------------------------------------------------------ trips
+
+def trip(trip_id: str) -> dict:
+    for t in _json("trips.json")["trips"]:
+        if t["id"] == trip_id:
+            return t
+    raise KeyError(trip_id)
+
+
+def trips(_p, _q, _b):
+    keep = ("id", "type", "name", "person", "constraint", "contacts", "route_note", "demo_at", "demo_recheck_at")
+    return [{k: t[k] for k in keep if k in t} for t in _json("trips.json")["trips"]]
+
+
+def _at(t: dict, q: dict) -> tuple[datetime, str]:
+    """When the plan is made: ?at=ISO, ?demo=1 (the trip's replay day; phase=recheck for the dawn check) or now."""
+    if q.get("at"):
+        at = datetime.fromisoformat(q["at"])
+        return (at if at.tzinfo else at.replace(tzinfo=IST)).astimezone(IST), "pinned"
+    if q.get("demo") == "1":
+        key = "demo_recheck_at" if q.get("phase") == "recheck" and t.get("demo_recheck_at") else "demo_at"
+        return datetime.fromisoformat(t[key]).astimezone(IST), "demo"
+    return datetime.now(IST), "live"
+
+
+def _fog_obs(station: str, at: datetime):
+    """Airport observations up to `at` (local naive times): live METAR, or the archive for a past day."""
+    import pandas as pd
+    from io import StringIO
+    from .fog import normalise_iem, normalise_live
+    if at < datetime.now(IST) - timedelta(days=2):
+        d = at.date()
+        csv = metar_archive(station, (d - timedelta(days=2)).isoformat(), (d + timedelta(days=1)).isoformat())
+        obs = normalise_iem(pd.read_csv(StringIO(csv), na_values=["M", "T"]))
+    else:
+        obs = normalise_live(metar(station, 40))
+    return obs[obs.t <= at.replace(tzinfo=None)]
+
+
+def _save_once(key: str, card: dict) -> dict:
+    """Re-planning the same trip with the same result returns the same card (keeps its approval)."""
+    ref = store.get(key, "card")
+    if ref:
+        old = store.get(f"card#{ref['id']}", "card")
+        if old and old["action"] == card["action"] and old["headline"] == card["headline"] and old["facts"] == card["facts"]:
+            return old
+    _save(card)
+    store.put(key, "card", {"id": card["id"]})
+    return card
+
+
+_PLANS: dict[tuple, tuple[float, dict]] = {}
+
+
+def trip_plan(p, q, _b):
+    t = dict(trip(p["id"]))
+    at, mode = _at(t, q)
+    c = dict(t.get("constraint", {}))
+    for k in ("arrive_by", "back_by"):
+        if q.get(k):
+            c = {k: q[k]}
+    if q.get("deadline"):
+        c = {"deadline": q["deadline"]}
+    t["constraint"] = c
+    key = (t["id"], at.isoformat(timespec="minutes"), json.dumps(c, sort_keys=True))
+    hit = _PLANS.get(key)
+    if not hit or (mode == "live" and time.time() - hit[0] > 600):
+        hit = (time.time(), _build_plan(t, at))
+        _PLANS[key] = hit
+    out = dict(hit[1])
+    card = _save_once(f"trip#{t['id']}", out.pop("_card"))
+    out["card"] = card
+    # What changed since the last plan for this trip (e.g. the 8 pm plan vs the 5:30 am re-check).
+    prev = store.get(f"trip#{t['id']}", "last")
+    best = out["windows"][0]["best"] if out["windows"] else None
+    now_sum = {"at": at.isoformat(), "action": card["action"], "headline": card["headline"], "best": best}
+    out["changed"] = None
+    if prev and prev["at"] < now_sum["at"] and (prev["action"] != card["action"] or prev["best"] != best):
+        out["changed"] = {"since": prev["at"], "before": {k: v for k, v in prev.items() if k not in ("pk", "sk")},
+                          "now": now_sum}
+    if not prev or prev["at"] <= now_sum["at"]:
+        store.put(f"trip#{t['id']}", "last", now_sum)
+    out |= {"at": at.isoformat(), "mode": mode, "constraint": c}
+    return out
+
+
+def _build_plan(t: dict, at: datetime) -> dict:
+    pub = {k: t[k] for k in ("id", "type", "name", "person", "contacts", "route_note", "destination") if k in t}
+    if t["type"] == "school_bus":
+        s = site(t["site"])
+        model = fog_model(s["station"]) if s.get("station") else None
+        evening = at.date() if at.hour >= 20 else at.date() - timedelta(days=1)
+        outlook = clearing = observed = None
+        if model is not None:
+            obs = _fog_obs(s["station"], at)
+            cut = datetime.combine(evening, datetime.min.time()).replace(hour=20)
+            outlook = model.outlook(obs[obs.t <= cut], s["limit_m"])
+            clearing = model.clearing_for(s["limit_m"])
+            if 5 <= at.hour < 12 and len(obs):
+                last = obs.iloc[-1]
+                lt = last.t.to_pydatetime().replace(tzinfo=IST)
+                if at - lt <= timedelta(hours=2):
+                    vis = int(round(float(last.vis)))
+                    observed = {"at": lt.isoformat(), "vis_m": vis, "below_limit": vis < outlook["limit_m"],
+                                "station": s["station"]}
+        pl = plan.fog_plan(t, s, at, outlook, clearing, observed, evening)
+        card = decisions.trip_bus(t, s, pl, outlook, observed)
+        fog_hours = [h for h in pl["hours"] if h["reasons"][0]["level"] != "go"]
+        clears = next((h["t"] for h in pl["hours"] if fog_hours and h["t"] > fog_hours[0]["t"]
+                       and h["reasons"][0]["level"] == "go"), None)
+        brief = {"stretches": [{"from_km": 0, "to_km": plan.route_km(t["route"]), "level": "fog", "whole_route": True,
+                                "clears_for_departures_from": clears}] if fog_hours else [],
+                 "outlook": outlook and {k: outlook[k] for k in ("probability", "limit_m", "station", "evening", "track_record")},
+                 "clearing": clearing, "observed": observed}
+        route = [[a, b, None] for a, b in t["route"]]
+    elif t["type"] == "mountain_drive":
+        road = ice.Road.load(t["road"])
+        wx = weather(float(road.lat.mean()), float(road.lon.mean()), at.date())
+        pl = plan.ice_plan(t, road, wx, at)
+        card = decisions.trip_mountain(t, pl)
+        brief = {"stretches": pl.get("stretches", []), "stretches_for": pl.get("stretches_for"),
+                 "return": pl.get("return"), "best_journey": pl.get("best_journey")}
+        route = pl["route"]
+        pub["length_km"] = round(float(road.dist[-1]) / 1000, 1)
+    elif t["type"] == "maternal_move":
+        road = next(snow.AccessRoad(**r) for r in _json("snow_roads.json")["roads"] if r["id"] == t["snow_road"])
+        wx = weather(road.pass_lat, road.pass_lon, at.date(), days_after=4)
+        c = t["case"]
+        today = at.date()
+        case = snow.Case(c["id"], c["village"], t["snow_road"], today + timedelta(days=c["due_days"][0]),
+                         today + timedelta(days=c["due_days"][1]), c["high_risk"], c["travel_hours"], c["status"])
+        con = t.get("constraint", {})
+        deadline = (date.fromisoformat(con["deadline"]) if con.get("deadline") else
+                    today + timedelta(days=con["deadline_days"]) if con.get("deadline_days") is not None else None)
+        outlook = snow.closure_outlook(road, wx, at.astimezone(timezone.utc))
+        pri = snow.priority(case, outlook, today) | {"due_from": case.due_from.isoformat(), "due_to": case.due_to.isoformat()}
+        pl = plan.snow_plan(t, road, wx, at, deadline)
+        card = decisions.trip_snow(t, pl, pri, outlook)
+        brief = {"stretches": [{"label": road.name, "lat": road.pass_lat, "lon": road.pass_lon, "level": "closure",
+                                "closure_day": outlook["closure_day"], "threshold_confirmed": road.threshold_confirmed}],
+                 "move_by": pri["move_by"], "priority": pri, "outlook": outlook,
+                 "deadline": deadline.isoformat() if deadline else None}
+        route = [[a, b, None] for a, b in t["route"]]
+    else:
+        raise ValueError(f"unknown trip type {t['type']}")
+    win = pl["windows"]
+    brief["best"] = win[0]["best"] if win else None
+    brief["plan_b"] = pl.get("plan_b")
+    return {"trip": pub, "hours": pl["hours"], "step_hours": pl["step_hours"], "windows": win, "brief": brief,
+            "route": route, "_card": card}
+
+
 ROUTES = {
     "GET /roads": roads, "GET /roads/{id}/journey": road_journey, "GET /roads/{id}/plan": road_plan,
     "GET /sites": sites, "GET /sites/{id}/outlook": site_outlook, "POST /sites/{id}/calibrate": site_calibrate,
     "POST /sites/{id}/reading": site_reading, "GET /snow/plan": snow_plan,
     "PATCH /snow/cases/{id}": snow_case_update, "GET /cards": cards,
     "POST /cards/{id}/explain": card_explain, "POST /cards/{id}/approve": card_approve,
+    "GET /trips": trips, "GET /trips/{id}/plan": trip_plan,
 }
 
 
