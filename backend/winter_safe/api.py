@@ -220,8 +220,8 @@ def card_approve(p, _q, b):
         boto3.client("sns").publish(TopicArn=topic, Subject=f"Winter Safe: {card['headline']}"[:99],
                                     Message=text["message"] + "\n\n" + "\n".join(card["facts"]))
         card["sent"] = True
-    store.put(f"card#{card['id']}", "card", {k: v for k, v in card.items() if k not in ("pk", "sk")})
-    return card
+    # _save writes both the card record and its row in the decision log, so the log shows the approval.
+    return _save({k: v for k, v in card.items() if k not in ("pk", "sk")})
 
 
 ROUTES = {
