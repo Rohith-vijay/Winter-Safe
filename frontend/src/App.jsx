@@ -1,129 +1,116 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import Today from './views/Today.jsx'
-import School from './views/School.jsx'
-import Mountain from './views/Mountain.jsx'
-import Snow from './views/Snow.jsx'
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import Landing from './views/Landing.jsx'
+import Proof from './views/Proof.jsx'
 import Decisions from './views/Decisions.jsx'
-import { ToastProvider } from './components/ui.jsx'
-import { api, IS_LOCAL } from './api.js'
-import { fmtDate, fmtTime, schoolDeadlines, until } from './lib/time.js'
+import School from './views/School.jsx'
+import Sos from './views/Sos.jsx'
+import { ToastProvider, SkeletonCard } from './components/ui.jsx'
+import { api } from './api.js'
+import { LangCtx, useT } from './i18n.js'
 import * as I from './components/icons.jsx'
-import { go } from './lib/nav.js'
 
-// One screen per decider. `profile` links a screen to the cards it produces.
-export const SCREENS = [
-  { id: 'today', title: 'Today', short: 'Today', sub: 'Every decision at a glance', Icon: I.Today, view: Today },
-  { id: 'school', title: 'School buses', short: 'Fog', sub: 'Fog · transport in-charge · 6 am', Icon: I.Fog, view: School, profile: 'school_bus' },
-  { id: 'mountain', title: 'Mountain road', short: 'Ice', sub: 'Ice · driver or hotel · departure', Icon: I.Ice, view: Mountain, profile: 'mountain_drive' },
-  { id: 'snow', title: 'Snowbound villages', short: 'Snow', sub: 'Snow · medical officer · closure', Icon: I.Snow, view: Snow, profile: 'maternal_move' },
-  { id: 'decisions', title: 'Decision log', short: 'Log', sub: 'Who approved what, and when', Icon: I.Log, view: Decisions },
-]
+// The map and plan code (Leaflet) loads only when a plan opens, so the first screen stays light on phones.
+const Plan = lazy(() => import('./views/Plan.jsx'))
 
-// The screen lives in the URL hash (#mountain), so a refresh or a shared link opens the same place.
-const fromHash = () => {
-  const h = window.location.hash.slice(1)
-  return SCREENS.some((s) => s.id === h) ? h : 'today'
+// Screen in the URL hash: #/ (trips), #plan/<trip>, #proof, #log, #photo. A refresh or shared link opens the same place.
+function parseHash() {
+  const h = window.location.hash.replace(/^#\/?/, '')
+  const [screen, id] = h.split('/')
+  if (screen === 'plan' && id) return { screen, id }
+  if (['proof', 'log', 'photo'].includes(screen)) return { screen }
+  return { screen: 'trips' }
 }
 
-/** Latest card per decision profile, refreshed whenever a screen creates or approves one. */
-function useCards() {
+function useCards(active) {
   const [cards, setCards] = useState(null)
-  const [online, setOnline] = useState(null)
   useEffect(() => {
-    const load = () => api('/cards?limit=100').then((c) => { setCards(c); setOnline(true) }).catch(() => setOnline(false))
+    if (!active) return undefined
+    const load = () => api('/cards?limit=100').then(setCards).catch(() => setCards([]))
     load()
     window.addEventListener('ws:cards', load)
     return () => window.removeEventListener('ws:cards', load)
-  }, [])
-  const latest = useMemo(() => {
-    const m = {}
-    for (const c of cards || []) if (!m[c.profile]) m[c.profile] = c   // /cards is newest first
-    return m
-  }, [cards])
-  return { cards, latest, online }
+  }, [active])
+  return cards
 }
 
-function useNow(ms = 30000) {
-  const [now, setNow] = useState(new Date())
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), ms); return () => clearInterval(t) }, [ms])
-  return now
-}
-
-export default function App() {
-  const [screen, setScreen] = useState(fromHash)
-  const { cards, latest, online } = useCards()
-  const now = useNow()
+function Shell() {
+  const { t, lang, setLang } = useT()
+  const [route, setRoute] = useState(parseHash)
+  const cards = useCards(route.screen === 'log')
   useEffect(() => {
-    const on = () => setScreen(fromHash())
+    const on = () => { setRoute(parseHash()); window.scrollTo({ top: 0 }) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  if (route.screen === 'plan') localStorage.setItem('ws.trip', route.id)
+  const lastTrip = route.id || localStorage.getItem('ws.trip') || 'lko-bus-3'
 
-  const current = SCREENS.find((s) => s.id === screen)
-  const View = current.view
-  const waiting = (s) => s.profile && latest[s.profile] && latest[s.profile].status !== 'approved'
-  const next = schoolDeadlines(now)[0]
+  const tabs = [
+    { id: 'trips', href: '#/', label: t('nav_trips'), Icon: I.Route },
+    { id: 'plan', href: `#plan/${lastTrip}`, label: t('nav_plan'), Icon: I.Clock },
+    { id: 'proof', href: '#proof', label: t('nav_proof'), Icon: I.Shield },
+    { id: 'log', href: '#log', label: t('nav_log'), Icon: I.Log },
+  ]
 
   return (
-    <ToastProvider>
-      <div className="shell">
-        <aside className="sidebar" aria-label="Main navigation">
-          <a className="brand" href="#today">
-            <span className="brand-mark"><I.Logo size={20} /></span>
-            <span><span className="brand-name">Winter Safe</span><span className="brand-sub">Decisions before the deadline</span></span>
-          </a>
-          {SCREENS.map((s, i) => (
-            <React.Fragment key={s.id}>
-              {i === 1 && <div className="nav-label">Decisions</div>}
-              {i === 4 && <div className="nav-label">Records</div>}
-              <button className={`nav-item ${s.id === screen ? 'on' : ''}`} aria-current={s.id === screen ? 'page' : undefined} onClick={() => go(s.id)}>
-                <span className="nav-ico"><s.Icon size={17} /></span>
-                <span className="nav-text"><span className="nav-title">{s.title}</span><span className="nav-sub">{s.sub}</span></span>
-                {waiting(s) && <span className="nav-count" title="Latest proposal is waiting for approval">1</span>}
-              </button>
-            </React.Fragment>
-          ))}
-          <div className="sidebar-foot">
-            <div className="principle">
-              <b><I.UserCheck size={16} /> A person approves</b>
-              Winter Safe proposes. Nothing reaches parents, drivers or health workers until a named person approves it.
-            </div>
-            <div className="env">
-              <span className={`dot ${online === null ? '' : online ? 'ok' : 'bad'}`} />
-              {online === false ? 'Service unreachable' : IS_LOCAL ? 'Local service' : 'AWS · Mumbai (ap-south-1)'}
-            </div>
-          </div>
-        </aside>
-
-        <div className="main">
-          <div className="topbar">
-            <div className="mobile-brand"><span className="brand-mark"><I.Logo size={17} /></span>Winter Safe</div>
-            <nav className="crumbs" aria-label="Breadcrumb">Winter Safe <I.Chevron size={14} /> <b>{current.title}</b></nav>
-            <div className="clock">
-              <span className="date">{fmtDate(now)}</span>
-              <span className="time num">{fmtTime(now)} <span className="time-label">IST</span></span>
-              <span className="deadline-pill" title={`Next fixed deadline: ${next.label}`}><I.Clock size={14} /> {next.short} in {until(next.at, now)}</span>
-            </div>
-          </div>
-
-          <main className="content">
-            <View cards={cards} latest={latest} now={now} />
-          </main>
-
-          <footer className="foot">
-            <div><b>Estimates, not guarantees.</b> Winter Safe never says a road or a morning is safe. It shows what the data supports, how sure it is, and what it cannot see. A person decides.</div>
-            <div>Data: OpenStreetMap contributors (ODbL) · Copernicus GLO-30 DEM · Open-Meteo and ERA5 · Iowa Environmental Mesonet · aviationweather.gov · Built on AWS.</div>
-          </footer>
-        </div>
-
-        <nav className="tabbar" aria-label="Main navigation">
-          {SCREENS.map((s) => (
-            <button key={s.id} className={s.id === screen ? 'on' : ''} onClick={() => go(s.id)} aria-current={s.id === screen ? 'page' : undefined}>
-              <s.Icon size={21} />{s.short}{waiting(s) && <span className="badge-dot" />}
-            </button>
+    <div className={`app screen-${route.screen}`}>
+      <a className="skip" href="#main">Skip to content</a>
+      <header className="top">
+        <a className="brand" href="#/" aria-label="Winter Safe home">
+          <span className="brand-mark"><I.Logo size={18} /></span>
+          <span className="brand-name">Winter Safe</span>
+        </a>
+        <nav className="top-nav" aria-label="Main">
+          {tabs.map((x) => (
+            <a key={x.id} href={x.href} className={route.screen === x.id ? 'on' : ''} aria-current={route.screen === x.id ? 'page' : undefined}>{x.label}</a>
           ))}
         </nav>
-      </div>
-    </ToastProvider>
+        <button className="lang-btn" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')} lang={lang === 'en' ? 'hi' : 'en'}
+          aria-label={lang === 'en' ? 'हिन्दी में देखें' : 'View in English'}>
+          <I.Globe size={16} /> {t('lang_other')}
+        </button>
+      </header>
+
+      <main id="main" className="page">
+        {route.screen === 'trips' && <Landing />}
+        {route.screen === 'plan' && (
+          <Suspense fallback={<div className="wrap"><SkeletonCard lines={6} /></div>}>
+            <Plan key={route.id} tripId={route.id} />
+          </Suspense>
+        )}
+        {route.screen === 'proof' && <Proof />}
+        {route.screen === 'log' && <div className="wrap legacy"><Decisions cards={cards} /></div>}
+        {route.screen === 'photo' && <div className="wrap legacy"><School /></div>}
+      </main>
+
+      <footer className="foot">
+        <p><b>Estimates, not guarantees.</b> Winter Safe shows what the data supports, how sure it is and what it cannot see. A person decides.</p>
+        <p>Data: OpenStreetMap contributors (ODbL) · Copernicus GLO-30 · Open-Meteo, ERA5 · Iowa Environmental Mesonet · aviationweather.gov · MoRTH. Built on AWS.</p>
+      </footer>
+
+      <nav className="tabbar" aria-label="Main">
+        {tabs.map((x) => (
+          <a key={x.id} href={x.href} className={route.screen === x.id ? 'on' : ''} aria-current={route.screen === x.id ? 'page' : undefined}>
+            <x.Icon size={20} />{x.label}
+          </a>
+        ))}
+      </nav>
+
+      <Sos tripId={route.screen === 'plan' ? route.id : null} />
+    </div>
+  )
+}
+
+export default function App() {
+  const [lang, setLangState] = useState(() => (localStorage.getItem('ws.lang') === 'hi' ? 'hi' : 'en'))
+  const value = useMemo(() => ({
+    lang,
+    setLang: (l) => { setLangState(l); localStorage.setItem('ws.lang', l) },
+  }), [lang])
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  return (
+    <LangCtx.Provider value={value}>
+      <ToastProvider><Shell /></ToastProvider>
+    </LangCtx.Provider>
   )
 }

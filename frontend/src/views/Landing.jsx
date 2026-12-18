@@ -1,0 +1,96 @@
+import React from 'react'
+import { useT } from '../i18n.js'
+import * as I from '../components/icons.jsx'
+
+// First screen: understood in 20 seconds. One claim, three sourced numbers, three people who open their own plan.
+// No photos of real people: simple illustrations drawn in SVG.
+
+function Scene({ kind }) {
+  // Small line illustrations, one per person. Decorative: the text beside them carries the meaning.
+  if (kind === 'bus') return (
+    <svg viewBox="0 0 160 90" aria-hidden="true" className="scene">
+      <g className="fogband"><path d="M0 30h160M0 44h160M0 58h160" /></g>
+      <path className="road" d="M0 78h160" />
+      <rect className="ink" x="38" y="42" width="70" height="30" rx="6" />
+      <path className="ink" d="M38 54h70M50 72v6M96 72v6" />
+      <circle className="lamp" cx="112" cy="64" r="3" />
+    </svg>
+  )
+  if (kind === 'ice') return (
+    <svg viewBox="0 0 160 90" aria-hidden="true" className="scene">
+      <path className="hill" d="M0 80 46 26l26 30 22-22 66 46z" />
+      <path className="shade" d="M72 56 94 34l22 46H58z" />
+      <path className="road ice-road" d="M6 84C40 70 60 76 84 64s44-8 70-4" />
+      <circle className="sun" cx="134" cy="20" r="8" />
+    </svg>
+  )
+  return (
+    <svg viewBox="0 0 160 90" aria-hidden="true" className="scene">
+      <path className="hill" d="M0 82 52 20l30 34 18-16 60 44z" />
+      <path className="snowcap" d="m42 32 10-12 10 12-5-2-5 4-5-4zM94 43l6-5 9 9-5-2-5 2z" />
+      <path className="road" d="M10 86c26-8 40-24 70-26s46 10 76 4" />
+      <g className="flakes"><circle cx="24" cy="14" r="1.6" /><circle cx="118" cy="12" r="1.6" /><circle cx="140" cy="30" r="1.6" /><circle cx="70" cy="10" r="1.6" /></g>
+    </svg>
+  )
+}
+
+const PEOPLE = [
+  { id: 'lko-bus-3', kind: 'bus', Icon: I.Bus, role: 'p_bus_role', q: 'p_bus_q', when: 'p_bus_when', hazard: I.Fog },
+  { id: 'shimla-theog-day', kind: 'ice', Icon: I.Mountain, role: 'p_ice_role', q: 'p_ice_q', when: 'p_ice_when', hazard: I.Ice },
+  { id: 'gurez-move-g9', kind: 'snow', Icon: I.Mother, role: 'p_snow_role', q: 'p_snow_q', when: 'p_snow_when', hazard: I.Snow },
+]
+
+export default function Landing() {
+  const { t } = useT()
+  return (
+    <div className="landing">
+      <section className="hero wrap">
+        <div className="kicker"><I.Fog size={15} /><I.Ice size={15} /><I.Snow size={15} /> {t('hero_kicker')}</div>
+        <h1 className="display">{t('hero_title')}</h1>
+        <p className="hero-lead">{t('hero_lead')}</p>
+        <p className="hero-lever"><I.Clock size={17} /> {t('hero_lever')}</p>
+      </section>
+
+      <section className="wrap stats" aria-label="Numbers">
+        <figure className="stat">
+          <div className="stat-v num">{t('stat1_v')}</div>
+          <figcaption>{t('stat1_l')}</figcaption>
+        </figure>
+        <figure className="stat">
+          <div className="stat-v num">{t('stat2_v')}</div>
+          <figcaption>{t('stat2_l')}</figcaption>
+        </figure>
+        <figure className="stat stat-ours">
+          <div className="stat-v num">{t('stat3_v')}</div>
+          <figcaption>{t('stat3_l')}</figcaption>
+        </figure>
+        <p className="stat-src">{t('stat_src')} {t('stat3_src')}</p>
+      </section>
+
+      <section className="wrap people" aria-labelledby="people-h">
+        <h2 id="people-h" className="section-h">{t('people_title')}</h2>
+        <div className="people-grid">
+          {PEOPLE.map((p, i) => (
+            <a key={p.id} className="person" href={`#plan/${p.id}`} style={{ '--i': i }}>
+              <Scene kind={p.kind} />
+              <div className="person-body">
+                <div className="person-role"><p.Icon size={16} /> {t(p.role)}</div>
+                <h3>{t(p.q)}</h3>
+                <div className="person-when"><p.hazard size={14} /> {t(p.when)}</div>
+                <span className="person-cta">{t('open_plan')} <I.Arrow size={16} /></span>
+              </div>
+            </a>
+          ))}
+        </div>
+        <p className="etah">{t('etah')}</p>
+      </section>
+
+      <section className="wrap how" aria-labelledby="how-h">
+        <h2 id="how-h" className="section-h">{t('how_title')}</h2>
+        <ol className="how-steps">
+          {['how1', 'how2', 'how3', 'how4'].map((k, i) => <li key={k}><span className="how-n num">{i + 1}</span>{t(k)}</li>)}
+        </ol>
+      </section>
+    </div>
+  )
+}
