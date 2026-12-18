@@ -1,0 +1,11 @@
+{
+  "_note": "Demo sites. limit_m is set by each school. station = nearest airport with a trained fog model, or null.",
+  "sites": [
+    {"id": "lko-demo-school", "name": "Demo school, Lucknow", "lat": 26.85, "lon": 80.95, "station": "VILK", "limit_m": 100,
+     "boards": null, "routes": 6},
+    {"id": "del-demo-school", "name": "Demo school, Dwarka, Delhi", "lat": 28.58, "lon": 77.05, "station": "VIDP", "limit_m": 100,
+     "boards": null, "routes": 8},
+    {"id": "klu-vijayawada", "name": "KL University transport gate, Vaddeswaram", "lat": 16.44, "lon": 80.62, "station": null,
+     "limit_m": 100, "boards": null, "routes": 0}
+  ]
+}

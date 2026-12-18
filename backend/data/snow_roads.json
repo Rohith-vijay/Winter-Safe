@@ -1,0 +1,9 @@
+{
+  "_note": "Pass coordinates are approximate. closure_cm values are PLACEHOLDERS until confirmed with district officials (threshold_confirmed=false).",
+  "roads": [
+    {"id": "bandipora-gurez", "name": "Bandipora to Gurez (Razdan Pass)", "pass_lat": 34.58, "pass_lon": 74.69,
+     "pass_elev_m": 3300, "closure_cm": 30, "threshold_confirmed": false, "typical_closure_days": 7},
+    {"id": "kupwara-tangdhar", "name": "Kupwara to Tangdhar (Sadhna Pass)", "pass_lat": 34.42, "pass_lon": 74.07,
+     "pass_elev_m": 3100, "closure_cm": 30, "threshold_confirmed": false, "typical_closure_days": 5}
+  ]
+}
