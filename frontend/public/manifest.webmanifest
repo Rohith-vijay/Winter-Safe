@@ -1,0 +1,17 @@
+{
+  "name": "Winter Safe",
+  "short_name": "Winter Safe",
+  "description": "A travel plan for your own road in fog, ice and snow: every hour scored with its reason, an approved message, and an SOS mode.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1747a6",
+  "lang": "en",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
