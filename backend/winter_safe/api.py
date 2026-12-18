@@ -16,6 +16,12 @@ Routes
   GET   /trips                                 demo trips (bus, mountain day trip, maternal move)
   GET   /trips/{id}/plan?at|demo&phase&arrive_by|back_by|deadline
                                                hours scored with reasons, windows, brief, card
+  GET   /reports?trip_id                       live hazard pins (2 h, unconfirmed/confirmed)
+  POST  /reports                               {lat, lon, kind} -> pin + hold cards for trips within 300 m
+  POST  /reports/{id}/confirm                  person in charge confirms a pin
+  POST  /sos                                   {lat, lon, kind, trip_id?} -> number to call, message, hospitals
+  POST  /trips/{id}/start | arrived | location overdue check (one-shot schedule / local timer)
+  GET   /trips/{id}/journey                    journey status
 """
 from __future__ import annotations
 
@@ -23,11 +29,12 @@ import base64
 import json
 import os
 import time
+import uuid
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import decisions, explain, ice, plan, snow, store, visibility
+from . import decisions, explain, geo, ice, plan, snow, store, visibility
 from .weather import Hourly, metar, metar_archive, open_meteo, open_meteo_archive, parse_open_meteo
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -380,6 +387,299 @@ def _build_plan(t: dict, at: datetime) -> dict:
             "route": route, "_card": card}
 
 
+# ------------------------------------------------------------------ live hazards, SOS, overdue checks
+
+REPORT_KINDS = ("fog", "skid", "closure")
+SOS_KINDS = ("fog", "skid", "labour", "breakdown", "other")
+REPORT_TTL_S = 2 * 3600
+CONFIRM_M, CONFIRM_S, NEAR_ROUTE_M = 1000, 3600, 300
+
+
+def _point(b: dict) -> tuple[float, float]:
+    lat, lon = float(b["lat"]), float(b["lon"])
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError("lat/lon out of range")
+    return lat, lon
+
+
+def _trip_points(t: dict) -> list:
+    if t["type"] == "mountain_drive":
+        road = ice.Road.load(t["road"])
+        return [[float(a), float(b)] for a, b in zip(road.lat, road.lon)]
+    return t["route"]
+
+
+def _now(b: dict) -> datetime:
+    """Server time, or a pinned time for the repeatable demo (body `at`)."""
+    if b.get("at"):
+        at = datetime.fromisoformat(b["at"])
+        return (at if at.tzinfo else at.replace(tzinfo=IST)).astimezone(IST)
+    return datetime.now(IST)
+
+
+def _active_reports(now: datetime) -> list[dict]:
+    """Reports from the last 2 hours of `now` (expiry is also enforced by the store and DynamoDB TTL)."""
+    out = []
+    for r in store.query("reports"):
+        age = (now - datetime.fromisoformat(r["created"])).total_seconds()
+        if 0 <= age < REPORT_TTL_S:
+            out.append({k: v for k, v in r.items() if k not in ("pk", "sk")} | {"age_min": int(age // 60)})
+    return out
+
+
+def _put_report(r: dict) -> None:
+    store.put("reports", f"{r['created']}#{r['id']}", r)
+
+
+def _hold_cards(r: dict) -> list[dict]:
+    """A 'hold' card for every trip whose road passes within 300 m of the report."""
+    out = []
+    for t in _json("trips.json")["trips"]:
+        where = geo.locate(r["lat"], r["lon"], _trip_points(t))
+        if where["dist_m"] <= NEAR_ROUTE_M:
+            card = _save_once(f"hold#{t['id']}#{r['cluster']}", decisions.report_hold(t, r, where))
+            out.append({"trip_id": t["id"], "card_id": card["id"], "km": where["km"], "dist_m": where["dist_m"]})
+    return out
+
+
+def report_create(_p, _q, b):
+    lat, lon = _point(b)
+    if b.get("kind") not in REPORT_KINDS:
+        raise ValueError(f"kind must be one of {REPORT_KINDS}")
+    now = _now(b)
+    r = {"id": uuid.uuid4().hex[:10], "kind": b["kind"], "lat": round(lat, 5), "lon": round(lon, 5),
+         "trip_id": b.get("trip_id"), "created": now.isoformat(), "state": "unconfirmed",
+         "expires_at": int(time.time()) + REPORT_TTL_S}  # real clock: DynamoDB TTL deletes on real time
+    r["cluster"] = r["id"]
+    # A second report of the same kind within 1 km and 1 hour confirms both.
+    for o in _active_reports(now):
+        close = geo.haversine_m(lat, lon, o["lat"], o["lon"]) <= CONFIRM_M
+        recent = (now - datetime.fromisoformat(o["created"])).total_seconds() <= CONFIRM_S
+        if o["kind"] == r["kind"] and close and recent:
+            r["state"], r["cluster"], r["confirmed_by"] = "confirmed", o["cluster"], "second report"
+            if o["state"] != "confirmed":
+                o |= {"state": "confirmed", "confirmed_by": "second report"}
+                _put_report({k: v for k, v in o.items() if k != "age_min"})
+    _put_report(r)
+    return {"report": r, "affected": _hold_cards(r)}
+
+
+def report_list(_p, q, _b):
+    rows = _active_reports(_now(q))
+    if q.get("trip_id"):
+        pts = _trip_points(trip(q["trip_id"]))
+        rows = [x | {"where": geo.locate(x["lat"], x["lon"], pts)} for x in rows]
+        rows = [x for x in rows if x["where"]["dist_m"] <= 5000]
+    return rows
+
+
+def report_confirm(p, _q, b):
+    now = _now(b)
+    hit = next((r for r in _active_reports(now) if r["id"] == p["id"]), None)
+    if hit is None:
+        raise KeyError(p["id"])
+    hit |= {"state": "confirmed", "confirmed_by": b.get("by") or "person in charge"}
+    _put_report({k: v for k, v in hit.items() if k != "age_min"})
+    return {"report": hit, "affected": _hold_cards(hit)}
+
+
+SOS_TEXT = {
+    "fog": ("Stopped in dense fog", "घने कोहरे में रुके हैं"),
+    "skid": ("Vehicle skidded", "गाड़ी फिसल गई है"),
+    "labour": ("Labour has started", "प्रसव पीड़ा शुरू हो गई है"),
+    "breakdown": ("Vehicle broke down", "गाड़ी खराब हो गई है"),
+    "other": ("Emergency", "आपात स्थिति"),
+}
+SPECIALTY = ("eye", "dental", "ayurved", "unani", "homeo", "pathology", "scanning", "ivf", "laser", "lung",
+             "neuro", "cancer", "gastro", "ortho", "netra", "chikitsa")
+
+
+def _road_state(t: dict | None, at: datetime, me: tuple, fac: dict) -> tuple[bool, str]:
+    """Is the way from `me` to the facility cut right now by likely ice or a possible snow closure on the trip road?"""
+    if t is None:
+        return True, "Road state unknown (no trip selected)"
+    pts = _trip_points(t)
+    a, f = geo.locate(*me, pts), geo.locate(fac["lat"], fac["lon"], pts)
+    if f["dist_m"] > 3000:
+        return True, "Off the trip road; road state unknown"
+    lo, hi = sorted((a["km"], f["km"]))
+    pl = _cached_plan(t, at)
+    now = pl["hours"][0]
+    if t["type"] == "mountain_drive":
+        segs = now.get("segments", "")
+        kms = [r[2] for r in pl["route"]]
+        between = [s for s, k in zip(segs, kms) if lo - 0.2 <= k <= hi]
+        n_high = between.count("H")
+        if n_high:
+            return False, f"{n_high} stretches likely icy on the way (km {lo:.1f} to {hi:.1f})"
+        n_c = between.count("C")
+        return True, f"{n_c} stretches near freezing on the way" if n_c else "No ice signal on the way right now"
+    if t["type"] == "maternal_move":
+        closure = next(r for r in now["reasons"] if r["code"] == "closure")
+        road = next(r for r in _json("snow_roads.json")["roads"] if r["id"] == t["snow_road"])
+        pk = geo.locate(road["pass_lat"], road["pass_lon"], pts)["km"]
+        if lo <= pk <= hi and closure["level"] == "avoid":
+            return False, f"Across {road['name'].split('(')[-1].rstrip(')')}, which may be closed now"
+        return True, "Does not cross the pass" if not lo <= pk <= hi else "Across the pass; no closure signal yet"
+    fog = [x for x in _active_reports(at) if x["kind"] == "fog"
+           and geo.locate(x["lat"], x["lon"], pts)["dist_m"] <= NEAR_ROUTE_M]
+    return True, f"{len(fog)} fog reports on the route" if fog else "No closure signal on the route"
+
+
+_PLAN_BY_HOUR: dict[tuple, dict] = {}
+
+
+def _cached_plan(t: dict, at: datetime) -> dict:
+    key = (t["id"], at.replace(minute=0, second=0, microsecond=0).isoformat())
+    if key not in _PLAN_BY_HOUR:
+        _PLAN_BY_HOUR[key] = _build_plan(dict(t), at)
+    return _PLAN_BY_HOUR[key]
+
+
+def sos(_p, _q, b):
+    lat, lon = _point(b)
+    kind = b.get("kind")
+    if kind not in SOS_KINDS:
+        raise ValueError(f"kind must be one of {SOS_KINDS}")
+    now = _now(b)
+    t = trip(b["trip_id"]) if b.get("trip_id") else None
+    dial = "108" if kind == "labour" else "112"
+    link = f"https://maps.google.com/?q={lat:.5f},{lon:.5f}"
+    en, hi = SOS_TEXT[kind]
+    name = f" Trip: {t['name']}." if t else ""
+    message = {
+        "en": f"Winter Safe SOS: {en}. Location {lat:.5f}, {lon:.5f} {link} at {now:%H:%M}.{name} Calling {dial} now.",
+        "hi": f"Winter Safe SOS: {hi}। स्थान {lat:.5f}, {lon:.5f} {link} ({now:%H:%M})।{name} अभी {dial} पर कॉल कर रहे हैं।",
+    }
+    near = []
+    for f in _json("facilities.json")["facilities"]:
+        if any(w in f["name"].lower() for w in SPECIALTY):
+            continue
+        d = geo.haversine_m(lat, lon, f["lat"], f["lon"])
+        if d <= 60_000:
+            near.append((d, f))
+    near.sort(key=lambda x: x[0])
+    hospitals = []
+    for d, f in near[:6]:
+        ok, state = _road_state(t, now, (lat, lon), f)
+        hospitals.append({"name": f["name"], "lat": f["lat"], "lon": f["lon"], "straight_km": round(d / 1000, 1),
+                          "emergency": f.get("emergency") == "yes", "reachable": ok, "road_state": state})
+    hospitals.sort(key=lambda h: (not h["reachable"], h["straight_km"]))
+    incident = {"id": uuid.uuid4().hex[:10], "kind": kind, "lat": lat, "lon": lon, "trip_id": b.get("trip_id"),
+                "created": now.isoformat(), "dial": dial}
+    store.put("sos", f"{incident['created']}#{incident['id']}", incident)
+    return {"incident": incident, "dial": dial, "also": ["112", "108"], "message": message,
+            "reachable_hospitals": hospitals,
+            "source": "Hospital names and positions: OpenStreetMap contributors (ODbL). Distances are straight-line."}
+
+
+# Overdue checks. AWS: a one-shot EventBridge Scheduler schedule invokes overdue_job. Locally: a timer.
+_TIMERS: dict[str, object] = {}
+
+
+def _travel_minutes(t: dict) -> int:
+    if t["type"] == "school_bus":
+        return int(t.get("travel_minutes", 40))
+    if t["type"] == "mountain_drive":
+        road = ice.Road.load(t["road"])
+        return int(round(float(road.dist[-1]) / 1000 / t.get("speed_kmh", 25) * 60))
+    return int(t["case"]["travel_hours"] * 60)
+
+
+def trip_start(p, _q, b):
+    t = trip(p["id"])
+    now = datetime.now(IST)
+    expected = now + timedelta(minutes=_travel_minutes(t))
+    check = expected + timedelta(minutes=30)
+    if b.get("check_in_minutes") is not None:  # demo: fire the check sooner
+        check = now + timedelta(minutes=float(b["check_in_minutes"]))
+    j = {"id": uuid.uuid4().hex[:10], "trip_id": t["id"], "status": "started", "started_at": now.isoformat(),
+         "expected_at": expected.isoformat(), "check_at": check.isoformat(), "last_location": None}
+    if b.get("lat") is not None:
+        lat, lon = _point(b)
+        j["last_location"] = {"lat": lat, "lon": lon, "at": now.isoformat()}
+    old = store.get("journey", t["id"])
+    if old and old.get("status") == "started":
+        _cancel_check(old)
+    role, target = os.environ.get("SCHEDULER_ROLE_ARN"), os.environ.get("OVERDUE_FUNCTION_ARN")
+    if role and target:
+        import boto3
+        name = f"ws-overdue-{t['id']}-{j['id']}"[:64]
+        boto3.client("scheduler").create_schedule(
+            Name=name, ScheduleExpression=f"at({check.astimezone(timezone.utc):%Y-%m-%dT%H:%M:%S})",
+            ScheduleExpressionTimezone="UTC", FlexibleTimeWindow={"Mode": "OFF"}, ActionAfterCompletion="DELETE",
+            Target={"Arn": target, "RoleArn": role, "Input": json.dumps({"trip_id": t["id"], "journey_id": j["id"]})})
+        j["schedule"] = name
+    else:
+        import threading
+        timer = threading.Timer(max(0.0, (check - now).total_seconds()), overdue_job,
+                                args=({"trip_id": t["id"], "journey_id": j["id"]},))
+        timer.daemon = True
+        timer.start()
+        _TIMERS[j["id"]] = timer
+        j["schedule"] = "local-timer"
+    store.put("journey", t["id"], j)
+    return j
+
+
+def _cancel_check(j: dict) -> None:
+    if j.get("schedule", "").startswith("ws-overdue-"):
+        import boto3
+        try:
+            boto3.client("scheduler").delete_schedule(Name=j["schedule"])
+        except Exception:  # already fired and deleted itself
+            pass
+    timer = _TIMERS.pop(j["id"], None)
+    if timer is not None:
+        timer.cancel()
+
+
+def trip_arrived(p, _q, _b):
+    j = store.get("journey", p["id"])
+    if j is None:
+        raise KeyError(p["id"])
+    _cancel_check(j)
+    j |= {"status": "arrived", "arrived_at": datetime.now(IST).isoformat()}
+    store.put("journey", p["id"], {k: v for k, v in j.items() if k not in ("pk", "sk")})
+    return j
+
+
+def trip_location(p, _q, b):
+    j = store.get("journey", p["id"])
+    if j is None:
+        raise KeyError(p["id"])
+    lat, lon = _point(b)
+    j["last_location"] = {"lat": lat, "lon": lon, "at": datetime.now(IST).isoformat()}
+    store.put("journey", p["id"], {k: v for k, v in j.items() if k not in ("pk", "sk")})
+    return j
+
+
+def trip_journey(p, _q, _b):
+    return store.get("journey", p["id"]) or {"trip_id": p["id"], "status": "not_started"}
+
+
+def overdue_job(event, _ctx=None):
+    """Fired by the one-shot schedule (or local timer). Does nothing if arrival was confirmed."""
+    j = store.get("journey", event["trip_id"])
+    if not j or j["id"] != event["journey_id"] or j["status"] != "started":
+        return {"skipped": True}
+    t = trip(event["trip_id"])
+    card = _save(decisions.overdue(t, j))
+    j |= {"status": "overdue", "card_id": card["id"]}
+    topic = os.environ.get("TOPIC_ARN")
+    if topic:
+        import boto3
+        who = ", ".join(c["label"] for c in t.get("contacts", []))
+        loc = j.get("last_location")
+        link = f"\nhttps://maps.google.com/?q={loc['lat']:.5f},{loc['lon']:.5f}" if loc else ""
+        boto3.client("sns").publish(TopicArn=topic, Subject=f"Winter Safe: {card['headline']}"[:99],
+                                    Message="\n".join(card["facts"]) + link + f"\n\nContacts for this trip: {who}")
+        j["notified"] = "sns"
+    store.put("journey", t["id"], {k: v for k, v in j.items() if k not in ("pk", "sk")})
+    _TIMERS.pop(j["id"], None)
+    return {"card": card["id"]}
+
+
 ROUTES = {
     "GET /roads": roads, "GET /roads/{id}/journey": road_journey, "GET /roads/{id}/plan": road_plan,
     "GET /sites": sites, "GET /sites/{id}/outlook": site_outlook, "POST /sites/{id}/calibrate": site_calibrate,
@@ -387,6 +687,9 @@ ROUTES = {
     "PATCH /snow/cases/{id}": snow_case_update, "GET /cards": cards,
     "POST /cards/{id}/explain": card_explain, "POST /cards/{id}/approve": card_approve,
     "GET /trips": trips, "GET /trips/{id}/plan": trip_plan,
+    "GET /reports": report_list, "POST /reports": report_create, "POST /reports/{id}/confirm": report_confirm,
+    "POST /sos": sos, "POST /trips/{id}/start": trip_start, "POST /trips/{id}/arrived": trip_arrived,
+    "POST /trips/{id}/location": trip_location, "GET /trips/{id}/journey": trip_journey,
 }
 
 
@@ -411,12 +714,32 @@ def handler(event, _ctx=None):
         return _resp(400, {"error": str(e)})
     except OSError as e:  # upstream weather/airport service failed or rate-limited us
         return _resp(502, {"error": f"weather data source unavailable, try again shortly ({e})"})
+    except Exception as e:  # never leak a stack trace; log it for CloudWatch
+        import traceback
+        traceback.print_exc()
+        return _resp(500, {"error": f"internal error ({type(e).__name__})"})
 
 
 def evening_job(_event=None, _ctx=None):
-    """EventBridge at 20:15 IST: outlook card for every site with a fog model."""
+    """EventBridge at 20:15 IST: outlook card for every site with a fog model, and a plan for every bus trip."""
     made = []
     for s in _json("sites.json")["sites"]:
         if s.get("station"):
             made.append(site_outlook({"id": s["id"]}, {}, {})["id"])
-    return {"cards": made}
+    return {"cards": made + _plan_trips("school_bus")}
+
+
+def dawn_job(_event=None, _ctx=None):
+    """EventBridge at 05:30 IST: re-plan bus trips with the latest airport observation (the dawn re-check)."""
+    return {"cards": _plan_trips("school_bus")}
+
+
+def _plan_trips(kind: str) -> list[str]:
+    made = []
+    for t in _json("trips.json")["trips"]:
+        if t["type"] == kind:
+            try:
+                made.append(trip_plan({"id": t["id"]}, {}, {})["card"]["id"])
+            except OSError:  # airport feed down: the site outlook above still runs
+                pass
+    return made

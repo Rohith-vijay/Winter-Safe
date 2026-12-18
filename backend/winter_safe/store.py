@@ -1,8 +1,12 @@
-"""Storage: one DynamoDB table (pk, sk), or an in-memory dict when running locally."""
+"""Storage: one DynamoDB table (pk, sk), or an in-memory dict when running locally.
+
+Items may carry `expires_at` (epoch seconds). DynamoDB's TTL deletes them, but only lazily (up to
+days later), so reads here also drop expired items: a 2-hour hazard report stays 2 hours everywhere."""
 from __future__ import annotations
 
 import json
 import os
+import time
 from decimal import Decimal
 
 _MEM: dict[tuple[str, str], dict] = {}
@@ -34,18 +38,31 @@ def put(pk: str, sk: str, item: dict) -> dict:
     return row
 
 
+def _live(row: dict | None) -> dict | None:
+    if row is None:
+        return None
+    exp = row.get("expires_at")
+    return None if exp is not None and float(exp) < time.time() else row
+
+
 def get(pk: str, sk: str) -> dict | None:
     t = _table()
     if t is None:
-        return _MEM.get((pk, sk))
+        return _live(_MEM.get((pk, sk)))
     r = t.get_item(Key={"pk": pk, "sk": sk}).get("Item")
-    return _from_ddb(r) if r else None
+    return _live(_from_ddb(r)) if r else None
 
 
 def query(pk: str, prefix: str = "") -> list[dict]:
     t = _table()
     if t is None:
-        return [v for (p, s), v in sorted(_MEM.items()) if p == pk and s.startswith(prefix)]
+        return [v for (p, s), v in sorted(_MEM.items()) if p == pk and s.startswith(prefix) and _live(v)]
     from boto3.dynamodb.conditions import Key
     cond = Key("pk").eq(pk) & Key("sk").begins_with(prefix) if prefix else Key("pk").eq(pk)
-    return [_from_ddb(i) for i in t.query(KeyConditionExpression=cond)["Items"]]
+    rows, kw = [], {"KeyConditionExpression": cond}
+    while True:  # follow pagination: a long decision log is more than one 1 MB page
+        r = t.query(**kw)
+        rows += [x for x in (_from_ddb(i) for i in r["Items"]) if _live(x)]
+        if "LastEvaluatedKey" not in r:
+            return rows
+        kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]

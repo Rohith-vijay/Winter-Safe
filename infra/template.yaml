@@ -34,6 +34,9 @@ Resources:
       KeySchema:
         - {AttributeName: pk, KeyType: HASH}
         - {AttributeName: sk, KeyType: RANGE}
+      TimeToLiveSpecification:   # hazard reports expire after 2 hours
+        AttributeName: expires_at
+        Enabled: true
 
   AlertTopic:
     Type: AWS::SNS::Topic
@@ -53,6 +56,10 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       PackageType: Image
+      Environment:
+        Variables:
+          SCHEDULER_ROLE_ARN: !GetAtt SchedulerRole.Arn
+          OVERDUE_FUNCTION_ARN: !GetAtt OverdueFunction.Arn
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref Table}
         - SNSPublishMessagePolicy: {TopicName: !GetAtt AlertTopic.TopicName}
@@ -60,6 +67,12 @@ Resources:
             - Effect: Allow
               Action: [bedrock:InvokeModel, bedrock:Converse]
               Resource: "*"
+            - Effect: Allow   # one-shot overdue checks
+              Action: [scheduler:CreateSchedule, scheduler:DeleteSchedule]
+              Resource: !Sub "arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/ws-overdue-*"
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
       Events:
         Roads: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /roads}}
         Journey: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/roads/{id}/journey"}}
@@ -73,6 +86,14 @@ Resources:
         Cards: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /cards}}
         Explain: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/cards/{id}/explain"}}
         Approve: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/cards/{id}/approve"}}
+        Reports: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /reports}}
+        Report: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: /reports}}
+        ReportConfirm: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/reports/{id}/confirm"}}
+        Sos: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: /sos}}
+        TripStart: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/trips/{id}/start"}}
+        TripArrived: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/trips/{id}/arrived"}}
+        TripLocation: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/trips/{id}/location"}}
+        TripJourney: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/journey"}}
         Trips: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /trips}}
         TripPlan: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/plan"}}
     Metadata:
@@ -98,6 +119,57 @@ Resources:
       Dockerfile: Dockerfile
       DockerContext: ../backend
       DockerTag: v1
+
+  DawnFunction:   # 05:30 IST re-check of bus trips with the latest airport observation
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: ["winter_safe.api.dawn_job"]
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Table}
+      Events:
+        Dawn:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: "cron(30 5 * * ? *)"
+            ScheduleExpressionTimezone: Asia/Kolkata
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerTag: v1
+
+  OverdueFunction:   # invoked by one-shot schedules created when a trip starts
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: ["winter_safe.api.overdue_job"]
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Table}
+        - SNSPublishMessagePolicy: {TopicName: !GetAtt AlertTopic.TopicName}
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerTag: v1
+
+  SchedulerRole:   # lets EventBridge Scheduler invoke the overdue function, nothing else
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: invoke-overdue
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt OverdueFunction.Arn
 
   SiteBucket:
     Type: AWS::S3::Bucket
