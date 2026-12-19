@@ -113,6 +113,7 @@ export const STR = {
     // proof
     proof_title: 'Proof',
     proof_lead: 'What the engines were tested on, how they did, and the rules that keep the product honest.',
+    wx_from: 'forecast from {t}',
     air_Delhi: 'Delhi', air_Lucknow: 'Lucknow',
     foot_1: 'Estimates, not guarantees.', foot_2: 'Winter Safe shows what the data supports, how sure it is and what it cannot see. A person decides.',
     foot_3: 'Data: OpenStreetMap contributors (ODbL) · Copernicus GLO-30 · Open-Meteo, ERA5 · Iowa Environmental Mesonet · aviationweather.gov · MoRTH. Built on AWS.',
@@ -257,6 +258,7 @@ export const STR = {
 
     proof_title: 'प्रमाण',
     proof_lead: 'इंजन किस पर परखे गए, कैसा प्रदर्शन रहा, और वे नियम जो इसे ईमानदार रखते हैं।',
+    wx_from: '{t} का पूर्वानुमान',
     air_Delhi: 'दिल्ली', air_Lucknow: 'लखनऊ',
     foot_1: 'अनुमान, गारंटी नहीं।', foot_2: 'Winter Safe बताता है कि डेटा क्या कहता है, वह कितना पक्का है और क्या नहीं देख सकता। फ़ैसला एक व्यक्ति करता है।',
     foot_3: 'डेटा: OpenStreetMap योगदानकर्ता (ODbL) · Copernicus GLO-30 · Open-Meteo, ERA5 · Iowa Environmental Mesonet · aviationweather.gov · MoRTH. AWS पर बना।',

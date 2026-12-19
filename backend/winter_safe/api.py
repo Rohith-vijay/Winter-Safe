@@ -26,6 +26,7 @@ Routes
 from __future__ import annotations
 
 import base64
+import contextvars
 import json
 import os
 import time
@@ -35,7 +36,8 @@ from datetime import date, datetime, timedelta, timezone
 import numpy as np
 
 from . import decisions, explain, geo, ice, plan, snow, store, visibility
-from .weather import Hourly, metar, metar_archive, open_meteo, open_meteo_archive, parse_open_meteo
+from .weather import (ARCHIVE_ONLY, ArchiveMissing, Hourly, metar, metar_archive, metar_doc, open_meteo_archive,
+                      open_meteo_doc, parse_open_meteo)
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 MODEL_DIR = os.environ.get("MODEL_DIR", os.path.join(os.path.dirname(__file__), "..", "models"))
@@ -65,11 +67,46 @@ def weather(lat: float, lon: float, day: date | None = None, days_after: int = 1
                                   (day + timedelta(days=days_after)).isoformat())
     key = (round(lat, 2), round(lon, 2))
     hit = _WX.get(key)
-    if hit and time.time() - hit[0] < 1800:
+    if hit and time.time() - hit[0] < WX_FRESH_S:
+        FETCHED.set(hit[2])
         return hit[1]
-    wx = open_meteo(lat, lon)
-    _WX[key] = (time.time(), wx)
+    doc, fetched = _shared_fetch(f"wx#{key[0]},{key[1]}", lambda: open_meteo_doc(lat, lon), WX_FRESH_S, WX_KEEP_S)
+    wx = parse_open_meteo(doc)
+    _WX[key] = (time.time(), wx, fetched)
     return wx
+
+
+WX_FRESH_S = 3600        # a live forecast is shared by every Lambda instance for 1 hour
+WX_KEEP_S = 6 * 3600     # if Open-Meteo refuses us (rate limit, outage), serve the last copy for up to 6 h
+METAR_FRESH_S = 600      # airport observations change every 30-60 min
+FETCHED: contextvars.ContextVar[int | None] = contextvars.ContextVar("fetched", default=None)
+
+
+def _shared_fetch(pk: str, fetch, fresh_s: int, keep_s: int):
+    """Fetch a live document once per `fresh_s` for all Lambda instances (stored in DynamoDB with a TTL).
+
+    Returns (doc, fetched_at_epoch). On a network or HTTP error (e.g. 429 from Open-Meteo) the last
+    stored copy is used while it is younger than `keep_s`; with no copy, the error is raised."""
+    row = store.get(pk, "latest")
+    now = int(time.time())
+    if row and now - int(row["fetched"]) < fresh_s:
+        FETCHED.set(int(row["fetched"]))
+        return json.loads(row["doc"]), int(row["fetched"])
+    try:
+        doc = fetch()
+    except OSError:
+        if row:
+            FETCHED.set(int(row["fetched"]))
+            return json.loads(row["doc"]), int(row["fetched"])
+        raise
+    store.put(pk, "latest", {"doc": json.dumps(doc), "fetched": now, "expires_at": now + keep_s})
+    FETCHED.set(now)
+    return doc, now
+
+
+def _live_metar(station: str, hours: int) -> list[dict]:
+    doc, _ = _shared_fetch(f"metar#{station}#{hours}", lambda: metar_doc(station, hours), METAR_FRESH_S, 3 * 3600)
+    return metar(station, hours, doc=doc)
 
 
 def fog_model(station: str):
@@ -141,7 +178,7 @@ def site_outlook(p, q, _b):
     outlook = None
     if model is not None:
         from .fog import normalise_live
-        outlook = model.outlook(normalise_live(metar(s["station"], 30)), int(q.get("limit", s["limit_m"])))
+        outlook = model.outlook(normalise_live(_live_metar(s["station"], 30)), int(q.get("limit", s["limit_m"])))
     return _save(decisions.school_evening(s, outlook))
 
 
@@ -276,7 +313,7 @@ def _fog_obs(station: str, at: datetime):
         csv = metar_archive(station, (d - timedelta(days=2)).isoformat(), (d + timedelta(days=1)).isoformat())
         obs = normalise_iem(pd.read_csv(StringIO(csv), na_values=["M", "T"]))
     else:
-        obs = normalise_live(metar(station, 40))
+        obs = normalise_live(_live_metar(station, 40))
     return obs[obs.t <= at.replace(tzinfo=None)]
 
 
@@ -308,7 +345,10 @@ def trip_plan(p, q, _b):
     key = (t["id"], at.isoformat(timespec="minutes"), json.dumps(c, sort_keys=True))
     hit = _PLANS.get(key)
     if not hit or (mode == "live" and time.time() - hit[0] > 600):
-        hit = (time.time(), _build_plan(t, at))
+        FETCHED.set(None)
+        built = _build_plan(t, at)
+        built["wx_fetched_at"] = FETCHED.get() if mode == "live" else None  # shown as "forecast from HH:MM"
+        hit = (time.time(), built)
         _PLANS[key] = hit
     out = dict(hit[1])
     card = _save_once(f"trip#{t['id']}", out.pop("_card"))
@@ -730,9 +770,17 @@ def _handle(event):
     body = event.get("body") or "{}"
     if event.get("isBase64Encoded"):
         body = base64.b64decode(body).decode()
+    q = event.get("queryStringParameters") or {}
     try:
-        return _resp(200, fn(event.get("pathParameters") or {}, event.get("queryStringParameters") or {},
-                             json.loads(body)))
+        b = json.loads(body)
+    except ValueError as e:
+        return _resp(400, {"error": f"bad JSON body ({e})"})
+    demo = q.get("demo") == "1" or (isinstance(b, dict) and b.get("demo") is True)
+    token = ARCHIVE_ONLY.set(demo)
+    try:
+        return _resp(200, fn(event.get("pathParameters") or {}, q, b))
+    except ArchiveMissing as e:
+        return _resp(503, {"error": str(e)})
     except KeyError as e:
         return _resp(404, {"error": f"not found: {e}"})
     except (ValueError, TypeError) as e:
@@ -743,6 +791,8 @@ def _handle(event):
         import traceback
         traceback.print_exc()
         return _resp(500, {"error": f"internal error ({type(e).__name__})"})
+    finally:
+        ARCHIVE_ONLY.reset(token)
 
 
 def evening_job(_event=None, _ctx=None):
