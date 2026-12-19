@@ -289,7 +289,8 @@ def trip(trip_id: str) -> dict:
 
 
 def trips(_p, _q, _b):
-    keep = ("id", "type", "name", "person", "constraint", "contacts", "route_note", "demo_at", "demo_recheck_at")
+    keep = ("id", "type", "name", "person", "constraint", "purpose", "group", "vehicle", "contacts", "route_note",
+            "demo_at", "demo_recheck_at")
     return [{k: t[k] for k in keep if k in t} for t in _json("trips.json")["trips"]]
 
 
@@ -451,8 +452,10 @@ def _build_plan(t: dict, at: datetime) -> dict:
     win = pl["windows"]
     brief["best"] = win[0]["best"] if win else None
     brief["plan_b"] = pl.get("plan_b")
+    brief["must_go"] = pl.get("must_go")
     return {"trip": pub, "hours": pl["hours"], "step_hours": pl["step_hours"], "windows": win, "brief": brief,
-            "route": route, "_card": card}
+            "route": route, "_card": card, "no_low_risk": pl.get("no_low_risk", False),
+            "options": pl.get("options", []), "infeasible": pl.get("infeasible")}
 
 
 # ------------------------------------------------------------------ live hazards, SOS, overdue checks

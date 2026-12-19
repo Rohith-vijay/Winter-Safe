@@ -1,3 +1,4 @@
+import { fmtTime } from './time.js'
 import * as I from '../components/icons.jsx'
 
 // Three risk levels only. "go" means no hazard signal from the engines: grey, never green,
@@ -32,12 +33,18 @@ export function reasonView(r, t) {
     return { Icon: I.Ice, text: `${main} · ${t('r_shade', { s: pct(r.shaded_share) })}`, big: String(many ? r.high : r.caution),
       bigLabel: t(many ? 'm_ice_high' : 'm_ice_caution'), tip, level: r.level }
   }
+  if (r.code === 'ice_return') {
+    const when = fmtTime(r.leave)
+    const main = r.high || r.caution ? t('r_ice_back', { h: r.high, c: r.caution, time: when }) : t('r_ice_back_none', { time: when })
+    return { Icon: I.Ice, text: main, tip: t('tip_ice_return'), level: r.level }
+  }
   if (r.code === 'closure') {
     return { Icon: I.Snow, text: `${t('r_closure', { cm: Math.round(r.snow_cm), lim: Math.round(r.closure_cm) })} · ${t('r_scen', { n: r.scenarios_closed })}`,
       big: `${Math.round(r.snow_cm)} cm`, bigLabel: t('m_snow'), tip, level: r.level }
   }
   const m = r.minutes_after_sunset ?? r.minutes_before_sunrise
-  return { Icon: I.Moon, text: t(r.minutes_after_sunset != null ? 'r_dark_after' : 'r_dark_before', { m }), tip, level: r.level }
+  const dark = t(r.minutes_after_sunset != null ? 'r_dark_after' : 'r_dark_before', { m })
+  return { Icon: I.Moon, text: r.code === 'dark_return' ? `${t('way_back')}: ${dark}` : dark, tip: t('tip_dark'), level: r.level }
 }
 
 export const sameHour = (a, b) => a && b && new Date(a).getTime() === new Date(b).getTime()

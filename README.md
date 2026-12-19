@@ -47,7 +47,10 @@ Every screen's own text is in Hindi and English, including the decision log and 
                          ──► darkness: sunrise / sunset at the route
         │
         ▼
- hours with level + reasons ──► windows (fit the deadline first, then lowest risk) ──► brief + decision card
+ hours with level + reasons ──► only hours inside the trip's window are ranked ──► brief + decision card
+                              (whole journey: fog every 10 min of the drive; ice on the way up AND the way back)
+                              no low-risk hour in the window? say so, list options: change the window, slow down
+                              on named stretches, chains, convoy, other road, do not travel (urgent medical: must go)
         │
         ▼
  person approves ──► Bedrock words the message (validated) or the template does ──► SMS / WhatsApp links, SNS
@@ -126,7 +129,7 @@ AI never decides and never invents numbers. A person approves every message, and
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-python -m pytest -q                     # 39 tests
+python -m pytest -q                     # 49 tests
 AI_DISABLED=1 python local_server.py    # API on http://localhost:8000
 
 cd ../frontend

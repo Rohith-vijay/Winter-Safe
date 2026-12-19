@@ -23,11 +23,14 @@ def check_shape(b, n_max=24):
     assert 0 < len(b["hours"]) <= n_max
     for h in b["hours"]:
         assert h["level"] in ("go", "caution", "avoid") and 0 <= h["score"] <= 1
-        assert h["reasons"] and all(r["code"] in ("fog", "ice", "closure", "dark") for r in h["reasons"])
+        assert h["reasons"] and all(r["code"] in ("fog", "ice", "ice_return", "closure", "dark", "dark_return") for r in h["reasons"])
         # the hour's level is the worst of its reasons
         assert plan.RANK[h["level"]] == max(plan.RANK[r["level"]] for r in h["reasons"])
     for w in b["windows"]:
         assert w["level"] != "avoid" and w["start"] <= w["best"] < w["end"]
+    # nothing outside the person's window is ever recommended
+    inside = {h["t"] for h in b["hours"] if h["in_window"]}
+    assert all(w["best"] in inside or w["best"] not in {h["t"] for h in b["hours"]} for w in b["windows"])
     assert b["card"]["needs_approval"]
     text = " ".join([b["card"]["headline"], *b["card"]["facts"]] + [r["text"] for h in b["hours"] for r in h["reasons"]])
     assert not any(w in text.lower() for w in BANNED)
@@ -41,7 +44,13 @@ def test_bus_evening_then_dawn_recheck():
     assert ev["card"]["action"] == "warn"
     fog = [h for h in ev["hours"] if h["reasons"][0].get("probability") is not None]
     assert fog and all(f["reasons"][0]["probability"] <= 0.57 for f in fog)  # lift can only lower it
-    assert ev["windows"][0]["best"].startswith("2025-12-17T10:00")  # nearest workable hour to the 07:45 arrival
+    # Every departure that arrives by 07:45 is in the fog: nothing is recommended, the plan says so and the first
+    # option is to change the window (10:00 is the first hour without a strong fog signal).
+    assert ev["windows"] == [] and ev["no_low_risk"] is True
+    assert ev["options"][0] == {"code": "shift_window", "t": "2025-12-17T10:00:00+05:30",
+                                "arrive": "2025-12-17T10:40:00+05:30", "level": ev["options"][0]["level"]}
+    assert [o["code"] for o in ev["options"]][-1] == "dont_travel"
+    assert any("No low-risk option in your window" in f for f in ev["card"]["facts"])
     code, dawn = get("lko-bus-3", demo="1", phase="recheck")
     assert code == 200
     assert dawn["brief"]["observed"]["vis_m"] < 100 and dawn["card"]["action"] == "hold"

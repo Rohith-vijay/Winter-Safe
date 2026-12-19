@@ -394,3 +394,13 @@ body.locked { overflow: hidden; }
 .exp-card > svg:first-child { color: var(--brand); flex: none; }
 .exp-card:hover, .exp-card:focus-visible { border-color: var(--brand); background: var(--brand-50); }
 .exp-banner { margin: 16px 0 20px; }
+
+/* Hours outside the person's window: shown, never recommended */
+.cell.out { opacity: .38; background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(15, 23, 42, .08) 4px 5px); }
+.cell.out.sel { opacity: 1; }
+.hd-out { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+.no-low-risk { border-left: 3px solid var(--avoid, #9b1236); padding: 4px 0 4px 14px; }
+.nlr-h { display: flex; gap: 8px; align-items: center; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+.nlr-h svg { color: #9b1236; flex: none; }
+.nlr-must { font-weight: 600; color: var(--ink-2); margin: 0 0 8px; }
+.nlr-opts { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); }

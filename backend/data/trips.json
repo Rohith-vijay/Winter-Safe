@@ -4,6 +4,7 @@
     {
       "id": "lko-bus-3",
       "type": "school_bus",
+      "purpose": "school", "group": "children", "vehicle": "bus",
       "name": "Route 3 school bus, Lucknow",
       "person": "School transport head",
       "site": "lko-demo-school",
@@ -21,6 +22,7 @@
     {
       "id": "shimla-theog-day",
       "type": "mountain_drive",
+      "purpose": "day_trip", "group": "general", "vehicle": "car",
       "name": "Day trip Dhalli to Theog and back",
       "person": "Family driving up for the day",
       "road": "dhalli-theog",
@@ -34,6 +36,7 @@
     {
       "id": "gurez-move-g9",
       "type": "maternal_move",
+      "purpose": "medical_move", "group": "patient", "vehicle": "car",
       "name": "Move case G-009 from Dawar to Bandipora",
       "person": "ASHA worker, Dawar (demo)",
       "snow_road": "bandipora-gurez",

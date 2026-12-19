@@ -145,6 +145,33 @@ def _dm(iso: str | None, fallback: str = "after the forecast period") -> str:
     return datetime.fromisoformat(iso).strftime("%d %b").lstrip("0") if iso else fallback
 
 
+NO_LOW_RISK = "No low-risk option in your window"
+
+
+def option_lines(options: list[dict], trip: dict) -> list[str]:
+    """The risk-lowering choices, in order, as card facts. No option is called good or low-risk."""
+    out = []
+    for o in options:
+        c = o["code"]
+        if c == "shift_window":
+            out.append(f"Change the window: the first departure without a strong signal is {_dm(o['t'])} {_hm(o['t'])}, "
+                       f"arriving {_hm(o['arrive'])}" + (" (school could start later)" if trip.get("purpose") == "school" else "") + ".")
+        elif c == "slow_named":
+            names = ", ".join(f"km {x['from_km']:.1f}-{x['to_km']:.1f}" for x in o["stretches"] if "from_km" in x)
+            out.append(f"Slow down and keep a long gap on the marked stretches{': ' + names if names else ''}.")
+        elif c == "slow_spacing":
+            out.append("Drive slower than usual and keep a long gap to the vehicle ahead on the whole route.")
+        elif c == "chains":
+            out.append("Carry chains and fit them before the shaded bends.")
+        elif c == "convoy":
+            out.append("Travel with a second vehicle (convoy), with phones charged.")
+        elif c == "alt_road":
+            out.append(f"Use the other road: {o['road']}.")
+        elif c == "dont_travel":
+            out.append("Or do not travel in this window.")
+    return out
+
+
 def trip_bus(trip: dict, site: dict, plan: dict, outlook: dict | None, observed: dict | None) -> dict:
     win = plan["windows"]
     arrive_by = trip.get("constraint", {}).get("arrive_by")
@@ -154,6 +181,10 @@ def trip_bus(trip: dict, site: dict, plan: dict, outlook: dict | None, observed:
         return school_evening(site, None) | {"data": data}
     p, limit = outlook["probability"], outlook["limit_m"]
     first_ok = win[0] if win else None
+    shift = next((o for o in plan.get("options", []) if o["code"] == "shift_window"), None)
+    shift_row = next((h for h in plan["hours"] if shift and h["t"] == shift["t"]), None)
+    if first_ok is None and shift_row:
+        first_ok = {"best": shift_row["t"], "reasons": shift_row["reasons"]}
     fr = first_ok["reasons"][0] if first_ok else {}
     if first_ok and fr.get("probability") is not None:
         later = (f"From {_hm(first_ok['best'])} the fog chance falls to {fr['probability']:.0%}: fog this thick "
@@ -166,16 +197,20 @@ def trip_bus(trip: dict, site: dict, plan: dict, outlook: dict | None, observed:
         return _card("school_bus", "hold", f"Fog measured below {limit} m at {observed['at'][11:16]}; hold {trip['name']}",
                      [f"Airport visibility at {observed['at'][11:16]}: {observed['vis_m']} m; your limit is {limit} m.",
                       f"Last evening's outlook gave {p:.0%}.", later,
-                      f"Proposed: hold the {arrive_by} run and start at {_hm(first_ok['best']) if first_ok else 'a time set at the next check'}."],
+                      f"{NO_LOW_RISK} (arrive by {arrive_by}).",
+                      f"Proposed: hold the {arrive_by} run"
+                      + (f"; if the school can start later, leave at {_hm(shift['t'])}" if shift else "; set a new time at the next check") + "."]
+                     + option_lines([o for o in plan.get("options", []) if o["code"] not in ("shift_window", "dont_travel")], trip),
                      "medium", limits, data)
     fit = win[0] if win and win[0]["fits"] and win[0]["level"] == "go" else None
     if fit:
         return _card("school_bus", "normal", f"Fog below {limit} m looks unlikely before {arrive_by} ({p:.0%})",
                      [f"Chance of visibility under {limit} m between 5 and 10 am: {p:.0%}.", later,
-                      "Proposed: run on time; still take the 6 am board photo."], "medium", limits, data)
+                      "Proposed: run on time; recheck at 5:30 am."], "medium", limits, data)
     return _card("school_bus", "warn", f"Fog below {limit} m is likely before the {arrive_by} arrival ({p:.0%})",
                  [f"Chance of visibility under {limit} m between 5 and 10 am: {p:.0%}.", later,
-                  "Proposed: tell parents and drivers tonight that route 3 may start late; recheck at 5:30 am."],
+                  "Proposed: tell parents and drivers tonight that route 3 may start late; recheck at 5:30 am."]
+                 + ([f"{NO_LOW_RISK} (arrive by {arrive_by})."] if plan.get("no_low_risk") else []),
                  "medium", limits, data)
 
 
@@ -185,9 +220,12 @@ def trip_mountain(trip: dict, plan: dict) -> dict:
     limits = ("Estimates road surface temperature from terrain shade and forecast weather. It does not detect ice. "
               "A stretch without a signal is not proven free of ice.")
     if not bj:
-        return _card("mountain_drive", "drive_with_care", "Every departure in the next 24 h crosses likely ice",
-                     ["No departure hour avoids stretches the model flags as likely icy.",
-                      "Proposed: postpone, or carry chains and drive slowly through the marked bends."],
+        back = trip.get("constraint", {}).get("back_by")
+        return _card("mountain_drive", "drive_with_care", NO_LOW_RISK,
+                     [f"Every departure that gets you back by {back} crosses stretches the model flags as likely icy, "
+                      "on the way up or on the way back." if back else
+                      "Every departure in the next 24 h crosses stretches the model flags as likely icy."]
+                     + option_lines(plan.get("options", []), trip),
                      "low", limits, data)
     first = plan["hours"][0]["reasons"][0]
     facts = [f"Leaving at {_hm(bj['depart'])}: {bj['counts']['high']} stretches of 200 m likely icy, "
@@ -219,6 +257,12 @@ def trip_snow(trip: dict, plan: dict, pri: dict, outlook: dict) -> dict:
              f"Case {case['id']} (synthetic): due window starts {_dm(pri.get('due_from'))}; travel takes about "
              f"{case['travel_hours']} h."]
     win = plan["windows"]
+    if plan.get("must_go"):
+        m = plan["must_go"]
+        facts.append(f"{NO_LOW_RISK}. This trip cannot wait: the lowest-risk departure in the next hours is "
+                     f"{_dm(m['t'])} {_hm(m['t'])}; " + "; ".join(r["text"] for r in m["reasons"]) + ".")
+    elif plan.get("no_low_risk"):
+        facts += [f"{NO_LOW_RISK} before the deadline."] + option_lines(plan.get("options", []), trip)
     if win:
         facts.append(f"Travel window before the pass may close: {_dm(win[0]['start'])} {_hm(win[0]['start'])} "
                      f"to {_dm(win[0]['end'])} {_hm(win[0]['end'])}.")

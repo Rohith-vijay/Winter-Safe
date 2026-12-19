@@ -62,8 +62,15 @@ def sun_events(day: date, lat: float, lon: float) -> tuple[datetime | None, date
     return rise, sset
 
 
-def dark_reason(depart: datetime, arrive: datetime, lat: float, lon: float) -> dict | None:
-    """A 'dark' reason if either end of the trip is between sunset and sunrise."""
+def dark_reason(depart: datetime, arrive: datetime, lat: float, lon: float, leg: str = "out") -> dict | None:
+    """A 'dark' reason if either end of the leg is between sunset and sunrise (leg 'return' for the way back)."""
+    r = _dark(depart, arrive, lat, lon)
+    if r and leg == "return":
+        r = r | {"code": "dark_return", "text": "Way back: " + r["text"][0].lower() + r["text"][1:]}
+    return r
+
+
+def _dark(depart: datetime, arrive: datetime, lat: float, lon: float) -> dict | None:
     lat, lon = round(lat, 2), round(lon, 2)
     for t in (arrive, depart):
         if sun_position(t, lat, lon)[1] > -0.833:
@@ -131,6 +138,15 @@ def ice_reason(j: dict) -> dict:
             "shaded_share": j["shaded_share"], "text": text}
 
 
+def return_reason(rj: dict, leave: datetime) -> dict:
+    """The drive back, scored like the way up (ice.journey in reverse at the time of leaving)."""
+    r = ice_reason(rj)
+    hi, ca = r["high"], r["caution"]
+    text = (f"Way back from {leave:%H:%M}: {hi} stretches likely icy, {ca} near freezing" if hi or ca
+            else f"Way back from {leave:%H:%M}: no ice signal")
+    return r | {"code": "ice_return", "text": text, "leave": leave.isoformat()}
+
+
 def _seg_string(j: dict) -> str:
     return "".join({"high": "H", "caution": "C"}.get(s["level"], "N") for s in j["segments"])
 
@@ -152,8 +168,9 @@ def snow_reason(cum_cm: float, closure_cm: float) -> dict:
 def hour_row(depart: datetime, arrive: datetime, reasons: list[dict], segments: str | None = None) -> dict:
     reasons = [r for r in reasons if r]
     level = _worst(r["level"] for r in reasons)
-    score = round(min(1.0, max([r["score"] for r in reasons if r["code"] != "dark"] or [0.0])
-                      + sum(r["score"] for r in reasons if r["code"] == "dark")), 3)
+    dark = [r for r in reasons if r["code"].startswith("dark")]
+    score = round(min(1.0, max([r["score"] for r in reasons if r not in dark] or [0.0])
+                      + max([r["score"] for r in dark] or [0.0])), 3)
     row = {"t": depart.isoformat(), "arrive": arrive.isoformat(), "score": score, "level": level, "reasons": reasons}
     if segments is not None:
         row["segments"] = segments
@@ -191,6 +208,67 @@ def windows(hours: list[dict], step_h: float, fits, near: datetime | None = None
     for w in out:
         del w["_gap"]
     return out
+
+
+# ---------------------------------------------------------------- the trip's own constraint
+
+PURPOSES = ("school", "day_trip", "medical_move", "urgent_medical")
+GROUPS = ("children", "general", "patient")
+VEHICLES = ("bus", "car", "2-wheeler", "ambulance")
+URGENT_WINDOW_H = 2   # an urgent medical trip leaves within this many hours, whatever the weather
+
+
+def constrain(hours: list[dict], fits, step_h: float, trip: dict, stretches_named: list | None = None) -> dict:
+    """Rank only the departures the person can actually make.
+
+    Every hour is marked in_window. Windows and plan B come from in-window hours only, so an hour outside
+    the window is never recommended. When every in-window hour is 'avoid', the plan says so
+    (no_low_risk) and lists the ways to lower the risk in a fixed order instead of naming a 'least bad' hour.
+    An urgent medical trip must go: it still gets the lowest-score departure, marked must_go."""
+    for h in hours:
+        h["in_window"] = bool(fits(h))
+    inside = [h for h in hours if h["in_window"]]
+    win = windows(inside, step_h, lambda h: True)
+    out = {"windows": win, "plan_b": plan_b(inside, win[0]["best"] if win else None, lambda h: True,
+                                            max(1, step_h)),
+           "no_low_risk": False, "must_go": None, "options": []}
+    if not inside:
+        out["infeasible"] = "no_departure_in_window"   # e.g. the window is shorter than the travel time
+        return out
+    if win:
+        return out
+    out["no_low_risk"] = True
+    if trip.get("purpose") == "urgent_medical":
+        least = min(inside, key=lambda h: (h["score"], h["t"]))
+        out["must_go"] = {"t": least["t"], "arrive": least["arrive"], "level": least["level"], "reasons": least["reasons"]}
+    out["options"] = risk_options(hours, trip, stretches_named)
+    return out
+
+
+def risk_options(hours: list[dict], trip: dict, stretches_named: list | None) -> list[dict]:
+    """Ways to lower the risk when nothing in the window is low-risk, in the order the person should consider them."""
+    opts = []
+    inside = [h["t"] for h in hours if h["in_window"]]
+    ok = [h for h in hours if not h["in_window"] and h["level"] != "avoid"]
+    # Moving the window later (a later school start, a later return) first; earlier only if nothing comes later.
+    after = [h for h in ok if inside and h["t"] > max(inside)]
+    before = [h for h in ok if inside and h["t"] < min(inside)]
+    h = min(after, key=lambda h: h["t"]) if after else max(before, key=lambda h: h["t"]) if before else None
+    if h:
+        opts.append({"code": "shift_window", "t": h["t"], "arrive": h["arrive"], "level": h["level"]})
+    if stretches_named:
+        opts.append({"code": "slow_named", "stretches": stretches_named[:4]})
+    else:
+        opts.append({"code": "slow_spacing"})
+    kinds = {r["code"] for h in hours for r in h["reasons"]}
+    if kinds & {"ice", "snow"}:
+        opts.append({"code": "chains"})
+    opts.append({"code": "convoy"})
+    if trip.get("alt_road"):
+        opts.append({"code": "alt_road", "road": trip["alt_road"]})
+    if trip.get("purpose") != "urgent_medical":
+        opts.append({"code": "dont_travel"})
+    return opts
 
 
 def plan_b(hours: list[dict], best: str | None, fits, min_gap_h: float = 1) -> str | None:
@@ -252,26 +330,38 @@ def fog_plan(trip: dict, site: dict, at: datetime, outlook: dict | None, clearin
     for k in range(24):
         d = start + timedelta(hours=k)
         a = d + travel
-        f = max((fog_reason(t, morning, outlook, clearing, observed) for t in (d, a)), key=lambda r: r["score"])
+        # The whole journey, not only the departure: the fog at each 10-minute point of the drive.
+        n = max(1, int(travel.total_seconds() // 600))
+        pts = [d + travel * (i / n) for i in range(n + 1)]
+        f = max((fog_reason(t, morning, outlook, clearing, observed) for t in pts), key=lambda r: r["score"])
         hours.append(hour_row(d, a, [f, dark_reason(d, a, lat, lon)]))
     c = trip.get("constraint", {})
     target = at_clock(start, c["arrive_by"]) if c.get("arrive_by") else None
 
+    after = at_clock(start, c["leave_after"], after=True) if c.get("leave_after") else None
+
     def fits(h):
+        a, d = datetime.fromisoformat(h["arrive"]), datetime.fromisoformat(h["t"])
+        if trip.get("purpose") == "urgent_medical":
+            return d <= start + timedelta(hours=URGENT_WINDOW_H)
+        if after is not None and d < after:
+            return False
         if target is None:
             return True
-        a, d = datetime.fromisoformat(h["arrive"]), datetime.fromisoformat(h["t"])
         return a <= target and d >= target - timedelta(hours=3)
 
-    win = windows(hours, 1, fits, near=target)
-    return {"hours": hours, "step_hours": 1, "windows": win, "target": target,
-            "plan_b": plan_b(hours, win[0]["best"] if win else None, fits)}
+    return {"hours": hours, "step_hours": 1, "target": target} | constrain(hours, fits, 1, trip)
 
 
 def ice_plan(trip: dict, road: ice.Road, wx, at: datetime) -> dict:
     speed = trip.get("speed_kmh", 25)
+    stay = timedelta(hours=trip.get("stay_hours", 2))
+    c = trip.get("constraint", {})
+    round_trip = bool(c.get("back_by")) or trip.get("round_trip", False)
     start = at.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1 if at.minute else 0)
     lat, lon = float(road.lat.mean()), float(road.lon.mean())
+    back = at_clock(start, c["back_by"]) if c.get("back_by") else None
+    after = at_clock(start, c["leave_after"], after=True) if c.get("leave_after") else None
     hours, segs = [], []
     first = None
     for k in range(24):
@@ -281,32 +371,43 @@ def ice_plan(trip: dict, road: ice.Road, wx, at: datetime) -> dict:
         a = datetime.fromisoformat(j["arrive"])
         s = _seg_string(j)
         segs.append((d.isoformat(), s))
-        hours.append(hour_row(d, a, [ice_reason(j), dark_reason(d, a, lat, lon)], s))
+        reasons = [ice_reason(j), dark_reason(d, a, lat, lon)]
+        if round_trip:
+            # The whole day, not only the way up: the drive back after the stay is scored the same way.
+            rd = a + stay
+            rj = ice.journey(road, wx, rd, speed, reverse=True)
+            ra = datetime.fromisoformat(rj["arrive"])
+            reasons += [return_reason(rj, rd), dark_reason(rd, ra, lat, lon, leg="return")]
+            a_end = ra
+        else:
+            a_end = a
+        hours.append(hour_row(d, a, reasons, s) | {"back": a_end.isoformat()})
     travel = datetime.fromisoformat(first["arrive"]) - datetime.fromisoformat(first["depart"])
-    stay = timedelta(hours=trip.get("stay_hours", 2))
-    c = trip.get("constraint", {})
-    back = at_clock(start, c["back_by"]) if c.get("back_by") else None
 
     def fits(h):
+        d = datetime.fromisoformat(h["t"])
+        if after is not None and d < after:
+            return False
         if back is None:
             return True
-        return datetime.fromisoformat(h["arrive"]) + stay + travel <= back
+        return datetime.fromisoformat(h["back"]) <= back
 
-    win = windows(hours, 1, fits)
+    con = constrain(hours, fits, 1, trip)
+    win = con["windows"]
     best_t = None
     if win:  # refine the best departure inside the top window to 30 minutes with the existing ranking
         w = win[0]
         lo = max(datetime.fromisoformat(w["start"]), start)
         hi = datetime.fromisoformat(w["end"]) - timedelta(hours=1)
-        if back is not None and w["fits"]:
+        if back is not None:
             hi = min(hi, back - stay - 2 * travel)
         bd = ice.best_departure(road, wx, lo, max(lo, hi), step_min=30, speed_kmh=speed)
         best_t = bd["best"]["depart"]
         w["best"] = best_t
     route = [[s["lat"], s["lon"], s["km"]] for s in first["segments"]]
     km = [s["km"] for s in first["segments"]]
-    out = {"hours": hours, "step_hours": 1, "windows": win, "route": route, "travel_minutes": int(travel.total_seconds() // 60),
-           "plan_b": plan_b(hours, best_t, fits)}
+    out = {"hours": hours, "step_hours": 1, "route": route, "travel_minutes": int(travel.total_seconds() // 60)} | con
+    out["plan_b"] = plan_b([h for h in hours if h["in_window"]], best_t, lambda h: True) if best_t else con["plan_b"]
     if best_t:
         bj = ice.journey(road, wx, datetime.fromisoformat(best_t), speed)
         bs = _seg_string(bj)
@@ -353,7 +454,8 @@ def snow_plan(trip: dict, road: snow.AccessRoad, wx, at: datetime, deadline: dat
         hours.append(hour_row(d, a, [snow_reason(cum, road.closure_cm), dark_reason(d, a, lat, lon)]))
 
     def fits(h):
+        if trip.get("purpose") == "urgent_medical":
+            return datetime.fromisoformat(h["t"]) <= start + timedelta(hours=URGENT_WINDOW_H)
         return deadline is None or datetime.fromisoformat(h["arrive"]).date() <= deadline
 
-    win = windows(hours, 3, fits)
-    return {"hours": hours, "step_hours": 3, "windows": win, "plan_b": plan_b(hours, win[0]["best"] if win else None, fits, 3)}
+    return {"hours": hours, "step_hours": 3} | constrain(hours, fits, 3, trip)

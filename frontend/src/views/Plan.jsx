@@ -65,7 +65,7 @@ function Strip({ plan, idx, setIdx, t }) {
           {hours.map((h, i) => {
             const Ico = LEVEL[h.level].Icon
             return (
-              <button key={h.t} tabIndex={-1} className={`cell ${LEVEL[h.level].cls} ${i === idx ? 'sel' : ''}`} onClick={() => setIdx(i)}>
+              <button key={h.t} tabIndex={-1} className={`cell ${LEVEL[h.level].cls} ${i === idx ? 'sel' : ''} ${h.in_window === false ? 'out' : ''}`} onClick={() => setIdx(i)}>
                 <span className="bar">{h.level !== 'go' && <Ico size={11} />}</span>
               </button>
             )
@@ -73,7 +73,7 @@ function Strip({ plan, idx, setIdx, t }) {
         </div>
         <input className="strip-range" type="range" min={0} max={hours.length - 1} step={1} value={idx}
           onChange={(e) => setIdx(Number(e.target.value))} onPointerUp={snap}
-          aria-label={t('at_hour')} aria-valuetext={`${label(hours[idx])}, ${t(LEVEL[hours[idx].level].key)}`} />
+          aria-label={t('at_hour')} aria-valuetext={`${label(hours[idx])}, ${t(LEVEL[hours[idx].level].key)}${hours[idx].in_window === false ? `, ${t('outside_window')}` : ''}`} />
         <div className="ticks" aria-hidden="true">
           {hours.map((h, i) => {
             // Multi-day plans: one tick per day (date only); same-day plans: every 3 hours.
@@ -82,7 +82,7 @@ function Strip({ plan, idx, setIdx, t }) {
           })}
         </div>
       </div>
-      <p className="hint">{t('strip_hint')}</p>
+      <p className="hint">{t('strip_hint')}{hours.some((h) => h.in_window === false) ? ` ${t('strip_out_hint')}` : ''}</p>
     </div>
   )
 }
@@ -98,6 +98,7 @@ function HourDetail({ plan, hour, t }) {
         <span className="hd-big num">{fmtTime(hour.t)}</span>
         <span className="hd-sub">{step === 3 ? fmtDay(hour.t) + ' · ' : ''}{t('arrive', { time: fmtTime(hour.arrive) })}</span>
       </div>
+      {hour.in_window === false && <div className="hd-out"><I.Clock size={14} /> {t('outside_window')}</div>}
       <div className="hd-main">
         <LevelBadge level={hour.level} t={t} big />
         {main && (
@@ -121,7 +122,31 @@ function HourDetail({ plan, hour, t }) {
 
 // ------------------------------------------------------------------ side panel
 
+function NoLowRisk({ plan, setIdx, t }) {
+  const m = plan.brief?.must_go
+  const opt = (o) => {
+    switch (o.code) {
+      case 'shift_window': return <>{t('opt_shift', { time: `${plan.step_hours === 3 ? fmtDay(o.t) + ' ' : ''}${fmtTime(o.t)}`, arrive: fmtTime(o.arrive) })}{' '}
+        <button className="link" onClick={() => setIdx(nearestHour(plan.hours, o.t))}>{t('opt_see')}</button></>
+      case 'slow_named': return t('opt_slow_named', { list: o.stretches.filter((x) => x.from_km != null).map((x) => `km ${x.from_km.toFixed(1)}–${x.to_km.toFixed(1)}`).join(', ') })
+      case 'alt_road': return t('opt_alt', { road: o.road })
+      default: return t(`opt_${o.code}`)
+    }
+  }
+  return (
+    <div className="no-low-risk" role="status">
+      <p className="nlr-h"><I.Alert size={17} /> {plan.infeasible ? t('infeasible') : t('no_low_risk')}</p>
+      {m && <p className="nlr-must">{t('must_go', { time: fmtTime(m.t), arrive: fmtTime(m.arrive) })}</p>}
+      {plan.options?.length > 0 && <>
+        <p className="muted">{t('opts_lead')}</p>
+        <ol className="nlr-opts">{plan.options.map((o, i) => <li key={i}>{opt(o)}</li>)}</ol>
+      </>}
+    </div>
+  )
+}
+
 function Windows({ plan, idx, setIdx, t }) {
+  if (plan.no_low_risk || plan.infeasible) return <NoLowRisk plan={plan} setIdx={setIdx} t={t} />
   if (!plan.windows.length) return <p className="muted">{t('no_windows')}</p>
   const go = (w) => setIdx(nearestHour(plan.hours, w.best))
   return (
@@ -275,7 +300,7 @@ export default function Plan({ tripId, initialPhase }) {
     try {
       const p = await api(`/trips/${tripId}/plan${q}`)
       setPlan(p)
-      setIdx(nearestHour(p.hours, p.windows[0]?.best))
+      setIdx(nearestHour(p.hours, p.windows[0]?.best || p.brief?.must_go?.t || p.hours.find((h) => h.in_window)?.t))
       setApproved(p.card.status === 'approved' ? p.card : null)
       cardsChanged()
     } catch (e) { setErr(e.message) }
