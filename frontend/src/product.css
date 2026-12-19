@@ -380,3 +380,14 @@ body.locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Experimental: outside the main trip flow */
+.experimental { margin-top: clamp(40px, 6vw, 72px); }
+.experimental .section-h { display: flex; align-items: center; gap: 8px; }
+.experimental .section-h svg { color: var(--ink-4); }
+.exp-lead { color: var(--ink-3); max-width: 62ch; margin: 0 0 14px; }
+.exp-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px dashed var(--ink-5); border-radius: 14px; color: var(--ink-2); text-decoration: none; max-width: 560px; }
+.exp-card > span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.exp-card > svg:first-child { color: var(--brand); flex: none; }
+.exp-card:hover, .exp-card:focus-visible { border-color: var(--brand); background: var(--brand-50); }
+.exp-banner { margin: 16px 0 20px; }

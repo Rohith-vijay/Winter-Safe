@@ -91,6 +91,16 @@ export default function Landing() {
           {['how1', 'how2', 'how3', 'how4'].map((k, i) => <li key={k}><span className="how-n num">{i + 1}</span>{t(k)}</li>)}
         </ol>
       </section>
+
+      <section className="wrap experimental" aria-labelledby="exp-h">
+        <h2 id="exp-h" className="section-h"><I.Beaker size={18} /> {t('exp_title')}</h2>
+        <p className="exp-lead">{t('exp_lead')}</p>
+        <a className="exp-card" href="#photo">
+          <I.Camera size={20} />
+          <span><b>{t('exp_photo')}</b><span className="muted">{t('exp_photo_d')}</span></span>
+          <I.Arrow size={16} />
+        </a>
+      </section>
     </div>
   )
 }

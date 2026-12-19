@@ -30,6 +30,7 @@ People usually decide by looking out of the window, by a fixed rule, or not at a
 | Live hazard reports | Anyone on the route can report fog, a skid or a closure. A second report within 1 km and 1 h, or a confirmation, puts a hold card on every trip within 300 m. Reports expire after 2 hours. |
 | **SOS** (every screen) | 112 and 108 first (108 first for labour), what to do now, a ready message with your location for SMS or WhatsApp, and nearby hospitals with whether the road to them is cut. |
 | Start / arrived | Starting a trip schedules an overdue check. If you have not arrived by then, your contacts get an alert. |
+| Experimental: board photo | At the bottom of the home page, outside the trip flow: one photo of marker boards at the school gate measures visibility. Tested only on simulated photos, so it is labelled experimental and is not used by trip plans. |
 | **Proof** | The fog back-test, how often fog lifts, the honesty rules, the AWS architecture and the data sources. |
 
 Every screen is in Hindi and English. Every number has a tooltip saying where it came from. The app is installable and keeps the last plan, the SOS screen and the phone numbers available offline.
