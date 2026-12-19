@@ -1,0 +1,50 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StackAndBuildArtifacts",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:*",
+        "s3:*",
+        "ecr:*",
+        "lambda:*",
+        "apigateway:*",
+        "dynamodb:*",
+        "sns:*",
+        "scheduler:*",
+        "cloudfront:*",
+        "budgets:*",
+        "logs:*",
+        "cloudwatch:*",
+        "xray:*",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "OnlyTheStacksOwnRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:GetRole",
+        "iam:TagRole",
+        "iam:UntagRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:PassRole"
+      ],
+      "Resource": [
+        "arn:aws:iam::521090835219:role/winter-safe-*",
+        "arn:aws:iam::521090835219:role/aws-sam-cli-managed-*"
+      ]
+    }
+  ]
+}
