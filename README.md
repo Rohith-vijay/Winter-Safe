@@ -25,6 +25,7 @@ People usually decide by looking out of the window, by a fixed rule, or not at a
 | Screen | What you get |
 |---|---|
 | **Plan** (hero) | The road on a map, coloured per 200 m stretch, and a 24-hour strip below it. Drag the strip (or use the arrow keys) and the road recolours for that departure hour. Letting go near a good window snaps to its best hour. |
+| 3D winter map and playback | Mountain trips open tilted over real terrain (Terrain Tiles on AWS Open Data) with hillshade and haze that follows the hour's weather; a 2D switch is always there, and the flat map is used when the device has no WebGL. Zones are drawn on the road: danger, slow, skid, fog and deep corners, each with an icon and label. **Play the drive** moves a vehicle along the road at the chosen departure, with the clock and a caption per stretch ("km 1.2: steep (8% grade), in shade, road about -5 °C, ice likely"). **Compare two departures** shows them side by side on one clock. Zone thresholds are labelled "judgement, not measured" (see docs/ACCURACY.md). |
 | Side panel / bottom sheet | Best windows (fit to your deadline first), the trip brief (stretches to watch, plan B, start back by, move by), confidence and limits, then **Approve and send** in Hindi or English, followed by SMS / WhatsApp hand-off and SNS. |
 | 5:30 am re-check | "What changed since 8 pm" banner, for example the 57% fog outlook replaced by 48 m measured at the airport, so the proposal changes from warn to hold. |
 | Live hazard reports | Anyone on the route can report fog, a skid or a closure. A second report within 1 km and 1 h, or a confirmation, puts a hold card on every trip within 300 m. Reports expire after 2 hours. |
@@ -166,12 +167,13 @@ python scripts/build_facilities.py                    # hospitals near each trip
 * **Fog** is forecast only near the two trained airports, and it varies along a route. Hours are scored, not certified.
 * **Hospitals** come from OpenStreetMap and distances are straight-line. "Reachable" only means no closure or ice signal between you and the hospital on the trip road.
 * **Performance:** accessibility, best practices and SEO score 100 in Lighthouse (mobile; best practices is 96 on the plan page, because of a map-tile sizing note). Performance on this development laptop varies between runs (about 70–99 for the same page). It still needs measuring on the deployed site.
-* **Base map** tiles come from the OpenStreetMap tile server, which has a fair-use policy. A production deployment would need its own tile provider.
+* **Base map:** the 3D map uses OpenFreeMap (open, no key); the 2D fallback uses the OpenStreetMap tile server, which has a fair-use policy. A production deployment would need its own tile provider.
+* **Zone thresholds** (sharp bend under 50 m radius, grade over 7%, deep shade, the speed hints) are judgement, not measured, and are not validated against crashes on these roads.
 * It never says conditions are safe. A person decides.
 
 ## Data and credits
 
-OpenStreetMap contributors (ODbL) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2022* · Leaflet · Fraunces and Inter fonts (SIL OFL).
+OpenStreetMap contributors (ODbL) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2022* · MapLibre GL JS · OpenFreeMap · Terrain Tiles on AWS Open Data (Mapzen/Tilezen) · Leaflet · Fraunces and Inter fonts (SIL OFL).
 
 ## AI tools used to build this
 

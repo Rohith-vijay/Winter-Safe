@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import decisions, explain, geo, ice, plan, snow, store, visibility
+from . import decisions, explain, geo, ice, plan, snow, store, visibility, zones
 from .weather import (ARCHIVE_ONLY, ArchiveMissing, Hourly, metar, metar_archive, metar_doc, open_meteo_archive,
                       open_meteo_doc, parse_open_meteo)
 
@@ -758,6 +758,76 @@ def overdue_job(event, _ctx=None):
     return {"card": card["id"]}
 
 
+def trip_playback(p, q, _b):
+    """Every stretch of the trip at the minute the vehicle reaches it, for the map playback.
+
+    ?depart=ISO picks the departure (default: the plan's best), ?leg=return plays the way back of a round trip.
+    Mountain roads use ice.journey; fog and snow trips walk the route at the trip's travel time and take the
+    plan's fog or snow reason for the hour the vehicle is there."""
+    t = trip(p["id"])
+    pl = trip_plan(p, q, {})
+    depart = datetime.fromisoformat(q.get("depart") or pl["brief"].get("best") or pl["hours"][0]["t"])
+    if depart.tzinfo is None:
+        depart = depart.replace(tzinfo=IST)
+    out = {"trip": t["id"], "depart": depart.isoformat(), "leg": q.get("leg", "out"),
+           "judgement": zones.JUDGEMENT, "stretches": []}
+    if t["type"] == "mountain_drive":
+        road = ice.Road.load(t["road"])
+        at, _ = _at(t, q)
+        wx = weather(float(road.lat.mean()), float(road.lon.mean()), at.date())
+        rev = q.get("leg") == "return"
+        if rev:
+            first = ice.journey(road, wx, depart, t.get("speed_kmh", 25))
+            depart = datetime.fromisoformat(first["arrive"]) + timedelta(hours=t.get("stay_hours", 2))
+            out["depart"] = depart.isoformat()
+        j = ice.journey(road, wx, depart, t.get("speed_kmh", 25), reverse=rev)
+        geo_pts = zones.road_geometry(road, depart)
+        order = list(range(len(road.dist)))[::-1] if rev else list(range(len(road.dist)))
+        wet = bool(j["water"]["wet"])
+        for k, seg in enumerate(j["segments"]):
+            idx = order[k * 4:(k + 1) * 4 + 1]
+            if len(idx) < 2:                      # the last stretch can be a single point: join it to the one before
+                idx = order[k * 4 - 1:k * 4 + 1]
+            g = [geo_pts[i] for i in order[k * 4:(k + 1) * 4]]
+            z = zones.stretch_zones(seg, g, wet)
+            out["stretches"].append({
+                "km": seg["km"], "arrive": seg["arrive"], "level": seg["level"], "surface_c": seg["surface_c"],
+                "sunlit": seg["sunlit"], "zones": z, "caption": zones.caption(seg, z, g),
+                "path": [[round(float(road.lon[i]), 6), round(float(road.lat[i]), 6)] for i in idx]})
+        out["arrive"] = j["arrive"]
+        out["water"] = j["water"]
+        return out
+    # Fog and snow trips: walk the route polyline at the plan's travel time.
+    pts = t["route"]
+    km = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        km.append(km[-1] + geo.haversine_m(a[0], a[1], b[0], b[1]) / 1000)
+    total = km[-1] or 1.0
+    travel = timedelta(minutes=t.get("travel_minutes", 40)) if t["type"] == "school_bus" else \
+        timedelta(hours=t["case"]["travel_hours"])
+    rows = {h["t"]: h for h in pl["hours"]}
+    step = timedelta(hours=pl["step_hours"])
+    for i in range(len(pts) - 1):
+        when = depart + travel * (km[i] / total)
+        row = next((h for ts, h in rows.items()
+                    if datetime.fromisoformat(ts) <= when < datetime.fromisoformat(ts) + step), None)
+        main = row["reasons"][0] if row else None
+        z = []
+        if main and main["code"] == "fog" and main["level"] != "go":
+            z.append("fog")
+        if main and main["code"] == "closure" and main["level"] == "avoid":
+            z.append("danger")
+        if row and any(r["code"].startswith("dark") for r in row["reasons"]):
+            z.append("dark")
+        seg = {"km": round(km[i], 2)}
+        out["stretches"].append({"km": round(km[i], 2), "arrive": when.isoformat(),
+                                 "level": main["level"] if main else "unknown", "zones": z,
+                                 "caption": (f"km {km[i]:.1f}: " + main["text"]) if main and z else None,
+                                 "path": [[pts[i][1], pts[i][0]], [pts[i + 1][1], pts[i + 1][0]]]})
+    out["arrive"] = (depart + travel).isoformat()
+    return out
+
+
 ROUTES = {
     "GET /roads": roads, "GET /roads/{id}/journey": road_journey, "GET /roads/{id}/plan": road_plan,
     "GET /sites": sites, "GET /sites/{id}/outlook": site_outlook, "POST /sites/{id}/calibrate": site_calibrate,
@@ -768,6 +838,7 @@ ROUTES = {
     "GET /reports": report_list, "POST /reports": report_create, "POST /reports/{id}/confirm": report_confirm,
     "POST /sos": sos, "POST /trips/{id}/start": trip_start, "POST /trips/{id}/arrived": trip_arrived,
     "POST /trips/{id}/location": trip_location, "GET /trips/{id}/journey": trip_journey,
+    "GET /trips/{id}/playback": trip_playback,
 }
 
 

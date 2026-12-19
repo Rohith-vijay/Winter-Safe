@@ -73,3 +73,21 @@ The plan adds no new model. It re-uses the engines above for every departure hou
 * **Snow steps** (3 hours). These compare snow at the pass by arrival, including the last 48 hours, with the closure line in early, expected and late scenarios. Snow has no ensemble, so the app shows "share of the closure line" and "scenarios that close the pass" rather than a probability.
 * **Windows** are ranked by whether they fit the deadline first, then by risk. A low-risk window that misses the 07:45 arrival is not useful to a school, so it is shown with "misses your deadline".
 * **What changed.** The re-check is compared with the latest earlier plan for the same trip within 24 hours. A test reloads both plans in any order and checks the banner survives.
+
+## Map zones and playback thresholds (judgement, not measured)
+
+The map draws zones on the road for the selected departure, and the playback walks the road stretch by stretch at the minute the vehicle reaches each 200 m stretch. Two of the zones come from the models above; the rest come from road geometry with thresholds that are **our judgement, not measured**. They come from common road-design rules of thumb, not from crash data for these roads, and they have not been validated.
+
+| Zone | Rule | Source of the threshold |
+|---|---|---|
+| Danger | The stretch is scored "likely icy" (ice) or the hour is "avoid" (fog, snow closure) | The models above |
+| Skid | Predicted surface at or below 0 °C and the weather has water (recent rain, snow or frost) | The ice model; 0 °C is physics, the water rule is the ice model's own |
+| Sharp bend | Radius under 50 m, from the circle through three points 50 m apart on the road line | Judgement |
+| Steep | Grade over 7%, over about 200 m of the 30 m elevation model | Judgement |
+| Deep corner | Sharp bend that is in terrain shade for at least 70% of daylight on the plan day | Judgement |
+| Shaded and cold | Not in sun at arrival and surface within 2.5 °C of freezing (the ice model's ±2 °C band plus the 0.5 °C margin) | The ice model's error band |
+| Speed hints | 15 km/h skid, 20 sharp bend or fog, 25 shaded and cold, 30 steep | Judgement; a prompt to slow down, not a limit |
+
+On the 24 Jan 2026 replay, leaving at 7:00 puts all 109 stretches in danger and skid zones. Leaving at 12:30 puts none in danger; 60 stretches are still slow zones because of bends and grades, which do not change with the hour.
+
+The white tone above 2,500 m on mountain maps is illustrative. It is not observed snow cover.

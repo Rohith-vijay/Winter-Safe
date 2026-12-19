@@ -138,6 +138,22 @@ def ice_reason(j: dict) -> dict:
             "shaded_share": j["shaded_share"], "text": text}
 
 
+def conditions(wx, when: datetime, surface_c: float | None = None) -> dict:
+    """Weather at the hour, for the map haze and the screen effects (never for the score: that has its reasons).
+    NaN from the source becomes None, so the client knows the value is unknown."""
+    def v(var):
+        try:
+            x = wx.at(when.astimezone(timezone.utc), var)
+        except Exception:
+            return None
+        return None if not np.isfinite(x) else round(x, 2)
+    out = {"temp_c": v("temperature_2m"), "snow_cm_h": v("snowfall"), "precip_mm_h": v("precipitation"),
+           "cloud_pct": v("cloud_cover"), "wind_ms": v("wind_speed_10m")}
+    if surface_c is not None:
+        out["surface_min_c"] = round(float(surface_c), 1)
+    return out
+
+
 def return_reason(rj: dict, leave: datetime) -> dict:
     """The drive back, scored like the way up (ice.journey in reverse at the time of leaving)."""
     r = ice_reason(rj)
@@ -381,7 +397,8 @@ def ice_plan(trip: dict, road: ice.Road, wx, at: datetime) -> dict:
             a_end = ra
         else:
             a_end = a
-        hours.append(hour_row(d, a, reasons, s) | {"back": a_end.isoformat()})
+        cold = min((x["surface_c"] for x in j["segments"]), default=None)
+        hours.append(hour_row(d, a, reasons, s) | {"back": a_end.isoformat(), "wx": conditions(wx, d, cold)})
     travel = datetime.fromisoformat(first["arrive"]) - datetime.fromisoformat(first["depart"])
 
     def fits(h):
@@ -451,7 +468,8 @@ def snow_plan(trip: dict, road: snow.AccessRoad, wx, at: datetime, deadline: dat
         cum = float(sum(v for t, v in zip(times, vals) if t <= a.astimezone(timezone.utc)))
         if times and a.astimezone(timezone.utc) > times[-1]:
             break  # beyond the forecast: do not extrapolate
-        hours.append(hour_row(d, a, [snow_reason(cum, road.closure_cm), dark_reason(d, a, lat, lon)]))
+        hours.append(hour_row(d, a, [snow_reason(cum, road.closure_cm), dark_reason(d, a, lat, lon)])
+                     | {"wx": conditions(wx, a)})
 
     def fits(h):
         if trip.get("purpose") == "urgent_medical":

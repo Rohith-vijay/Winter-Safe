@@ -457,3 +457,23 @@ Object.assign(STR.hi, {
   bp_undo: 'वापस लें', bp_cancel: 'रद्द करें', bp_save: '{n} बोर्ड सहेजें', bp_save1: '1 बोर्ड सहेजें',
   bp_hint: 'कम से कम 2 बोर्ड; पाँचों से सबसे अच्छी सीमा मिलती है। हर सुबह फ़ोन उसी निशान पर रखें।',
 })
+
+// Round 3: winter map, zones and journey playback
+Object.assign(STR.en, {
+  z_danger: 'Danger: avoid at this time', z_slow: 'Slow zone: bend, grade or shade', z_skid: 'Skid zone: road at or below 0 °C with water',
+  z_deep_corner: 'Deep corner: sharp and shaded most of the day', z_fog: 'Fog zone: visibility under the limit',
+  z_judgement: 'Bend under 50 m radius, grade over 7%, shade over 70% of daylight and the speed hints are judgement, not measured. Danger and skid come from the model.',
+  pb_play: 'Play the drive', pb_pause: 'Pause', pb_scrub: 'Journey position', pb_hint: 'Press play to drive this departure stretch by stretch.',
+  pb_compare: 'Compare two departures', pb_compare_off: 'Single view', pb_vs: 'against', pb_leave: 'Leave', wm_view: 'Map view',
+  wm_label: '3D map of the trip road with hazard zones', wm_no_webgl: 'This device cannot draw the 3D map, so the flat map is shown.',
+  wm_snow_tone: 'White tone above 2,500 m is illustrative, not observed snow cover.',
+})
+Object.assign(STR.hi, {
+  z_danger: 'खतरा: इस समय न जाएँ', z_slow: 'धीमे चलें: मोड़, चढ़ाई या छाया', z_skid: 'फिसलन: सड़क 0 °C या नीचे और नमी',
+  z_deep_corner: 'गहरा मोड़: तीखा और दिन भर छाया में', z_fog: 'कोहरा: दृश्यता सीमा से कम',
+  z_judgement: '50 मी से कम त्रिज्या का मोड़, 7% से ज़्यादा ढलान, 70% से ज़्यादा छाया और गति सुझाव हमारा अनुमान हैं, मापे नहीं गए। खतरा और फिसलन मॉडल से आते हैं।',
+  pb_play: 'यात्रा चलाएँ', pb_pause: 'रोकें', pb_scrub: 'यात्रा में स्थान', pb_hint: 'इस समय की यात्रा हिस्सा-दर-हिस्सा देखने के लिए चलाएँ दबाएँ।',
+  pb_compare: 'दो समय की तुलना', pb_compare_off: 'एक नक्शा', pb_vs: 'बनाम', pb_leave: 'निकलें', wm_view: 'नक्शे का दृश्य',
+  wm_label: 'खतरे के क्षेत्रों के साथ यात्रा सड़क का 3D नक्शा', wm_no_webgl: 'यह डिवाइस 3D नक्शा नहीं बना सकता, इसलिए सपाट नक्शा दिखाया गया है।',
+  wm_snow_tone: '2,500 मी से ऊपर का सफ़ेद रंग सांकेतिक है, देखी गई बर्फ़ नहीं।',
+})

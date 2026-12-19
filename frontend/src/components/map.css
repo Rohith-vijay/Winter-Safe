@@ -1,0 +1,42 @@
+/* Map layer styles (owned with the map code, not the global styles). */
+.map-stage { display: grid; gap: 10px; }
+.wm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wm-bar .seg button { padding: 6px 12px; }
+.pb-other { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); }
+.pb-other .select { min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: 13px; }
+.wm-panes { display: grid; gap: 10px; }
+.comparing .wm-panes { grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px) { .comparing .wm-panes { grid-template-columns: 1fr; } .comparing .plan-map { height: 240px; } }
+.map-stage .map-card { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #eef2f6; }
+.pane-tag { position: absolute; z-index: 3; left: 10px; top: 10px; padding: 4px 10px; border-radius: 8px; background: rgba(15, 23, 42, .82); color: #fff; font-size: 12.5px; font-weight: 600; }
+.wm .maplibregl-ctrl-attrib { font-size: 10.5px; }
+
+.wm-legend { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .96); border: 1px solid var(--line); }
+.wm-legend ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.wm-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.wm-legend .sw { display: inline-block; width: 22px; height: 5px; border-radius: 3px; }
+.wm-legend .sw.dash { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); height: 4px; }
+.wm-legend .sw.dot { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 7px); height: 4px; }
+.wm-legend .sw.fogband { height: 12px; background: rgba(100, 116, 139, .35); filter: blur(1px); }
+.wm-legend .sw.chev { width: 14px; height: 10px; background: none; border-left: 3px solid var(--ink-2); border-top: 3px solid var(--ink-2); transform: rotate(45deg) translate(2px, 2px); border-radius: 1px; }
+.wm-legend .tip-btn { margin-left: auto; border: 0; background: none; color: var(--ink-3); cursor: help; padding: 2px; }
+
+.player { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.pb-clock, .pb-km { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); font-size: 14px; min-width: 48px; }
+.pb-scrub { width: 100%; accent-color: var(--ink-2); }
+.pb-cap { grid-column: 1 / -1; margin: 0; font-size: 13.5px; color: var(--ink-3); min-height: 20px; }
+.pb-cap.on { color: var(--ink); font-weight: 600; }
+.pause-ico { display: inline-block; width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+@media (max-width: 560px) { .player { grid-template-columns: auto 1fr auto; } .pb-km { display: none; } }
+
+.wm-car span { display: block; width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #0f172a; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .45); }
+.wm-car.skid span { animation: wm-skid .35s ease-in-out 2; }
+@keyframes wm-skid { 25% { transform: rotate(-53deg) translateX(-2px); } 75% { transform: rotate(-37deg) translateX(2px); } }
+.wm-corner { color: #0f172a; background: #fff; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(15, 23, 42, .35); }
+.wm-pin { position: relative; width: 16px; height: 16px; }
+.wm-pin .dot { position: absolute; inset: 3px; border-radius: 50%; background: var(--caution, #b45309); border: 2px solid #fff; }
+.wm-pin.ok .dot { background: #b91c1c; }
+.wm-pin .ring { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid currentColor; color: #b45309; opacity: calc(1 - var(--age)); animation: wm-ring 2.4s ease-out infinite; }
+@keyframes wm-ring { from { transform: scale(.5); } to { transform: scale(1.4); opacity: 0; } }
+.wm-note { padding: 8px 12px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .wm-car.skid span, .wm-pin .ring { animation: none; } }

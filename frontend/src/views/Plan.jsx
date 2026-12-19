@@ -12,7 +12,7 @@ import * as I from '../components/icons.jsx'
 // (validated: worst colour-blind separation dE 18). Line weight is the second cue on the map.
 import { COLOR, WEIGHT } from '../lib/colors.js'
 // Leaflet (about 150 KB) loads in its own chunk after the strip and windows are on screen.
-const RouteMap = lazy(() => import('../components/RouteMap.jsx'))
+import MapStage from '../components/MapStage.jsx'
 const AUDIENCE = { school_bus: 'parents', mountain_drive: 'family', maternal_move: 'family' }
 
 /** A number with its reason and source, readable on hover, focus and by screen readers. */
@@ -405,14 +405,7 @@ export default function Plan({ tripId, initialPhase }) {
 
       <div className="plan-grid wrap">
         <section className="plan-main" aria-label="Map and hours">
-          <div className="map-card">
-            <Suspense fallback={<div className="plan-map map-wait" aria-hidden="true" />}><RouteMap plan={plan} hour={hour} reports={reports} /></Suspense>
-            <div className="map-legend" aria-hidden="true">
-              <span><i style={{ background: COLOR.avoid, height: WEIGHT.avoid - 1 }} />{t('level_avoid')}</span>
-              <span><i style={{ background: COLOR.caution, height: WEIGHT.caution - 1 }} />{t('level_caution')}</span>
-              <span><i style={{ background: COLOR.go, height: WEIGHT.go - 1 }} />{t('level_go')}</span>
-            </div>
-          </div>
+          <MapStage plan={plan} hour={hour} reports={reports} q={q} setIdx={setIdx} t={t} />
           <Strip plan={plan} idx={idx} setIdx={setIdx} t={t} />
           {hour && <HourDetail plan={plan} hour={hour} t={t} />}
         </section>
