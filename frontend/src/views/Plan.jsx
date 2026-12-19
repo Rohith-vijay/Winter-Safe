@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import L from 'leaflet'
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, cardsChanged } from '../api.js'
 import { useT } from '../i18n.js'
 import DecisionCard from '../components/DecisionCard.jsx'
@@ -11,8 +10,9 @@ import * as I from '../components/icons.jsx'
 
 // Risk colours, ordered light to dark so the order survives colour blindness and greyscale print
 // (validated: worst colour-blind separation dE 18). Line weight is the second cue on the map.
-const COLOR = { avoid: '#9b1236', caution: '#e08a00', go: '#aab6c6' }
-const WEIGHT = { avoid: 8, caution: 6, go: 4 }
+import { COLOR, WEIGHT } from '../lib/colors.js'
+// Leaflet (about 150 KB) loads in its own chunk after the strip and windows are on screen.
+const RouteMap = lazy(() => import('../components/RouteMap.jsx'))
 const AUDIENCE = { school_bus: 'parents', mountain_drive: 'family', maternal_move: 'family' }
 
 /** A number with its reason and source, readable on hover, focus and by screen readers. */
@@ -29,77 +29,6 @@ function LevelBadge({ level, t, big }) {
 }
 
 // ------------------------------------------------------------------ map
-
-function RouteMap({ plan, hour, reports }) {
-  const el = useRef(null)
-  const map = useRef(null)
-  const layer = useRef({ segs: [], pins: null })
-
-  useEffect(() => {
-    const m = L.map(el.current, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true })
-    // OpenStreetMap tiles, shown in greyscale (CSS) so only the risk colours carry meaning.
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(m)
-    map.current = m
-    return () => m.remove()
-  }, [])
-
-  // Draw the road once per plan: a white casing, then one line per 200 m stretch (ice) or one for the route.
-  useEffect(() => {
-    const m = map.current
-    if (!m || !plan) return
-    layer.current.group?.remove()
-    const g = L.layerGroup().addTo(m)
-    const pts = plan.route.map((r) => [r[0], r[1]])
-    // Soft dark halo, then a white casing: keeps the light amber and grey readable on the grey base map.
-    L.polyline(pts, { color: '#0f172a', weight: 15, opacity: 0.16, interactive: false }).addTo(g)
-    L.polyline(pts, { color: '#ffffff', weight: 12, opacity: 1, interactive: false }).addTo(g)
-    const segs = []
-    if (plan.trip.type === 'mountain_drive') {
-      for (let i = 0; i < pts.length - 1; i++) segs.push(L.polyline([pts[i], pts[i + 1]], { weight: 6, lineCap: 'round', className: 'seg' }).addTo(g))
-    } else {
-      segs.push(L.polyline(pts, { weight: 6, lineCap: 'round', className: 'seg', dashArray: plan.trip.type === 'school_bus' ? null : '1 10' }).addTo(g))
-    }
-    const end = (p, label) => L.circleMarker(p, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#1d3fae', fillOpacity: 1 })
-      .bindTooltip(label, { direction: 'top', offset: [0, -6] }).addTo(g)
-    end(pts[0], 'Start')
-    end(pts[pts.length - 1], plan.trip.destination || 'End')
-    const pass = plan.brief?.stretches?.find((s) => s.level === 'closure')
-    if (pass) {
-      L.marker([pass.lat, pass.lon], { icon: L.divIcon({ className: 'pass-pin', html: '<span>▲</span>', iconSize: [26, 26] }) })
-        .bindTooltip(pass.label, { direction: 'top' }).addTo(g)
-    }
-    layer.current = { ...layer.current, group: g, segs }
-    m.fitBounds(L.latLngBounds(pts), { padding: [36, 36], paddingBottomRight: [36, 64] })
-  }, [plan])
-
-  // Recolour for the selected hour (CSS transition on the SVG stroke gives the 200 ms change).
-  useEffect(() => {
-    const { segs } = layer.current
-    if (!hour || !segs.length) return
-    const paint = (s, lv) => s.setStyle({ color: COLOR[lv], weight: WEIGHT[lv] })
-    if (hour.segments) segs.forEach((s, i) => paint(s, SEG[hour.segments[i]] || 'go'))
-    else segs.forEach((s) => paint(s, hour.level))
-  }, [hour, plan])
-
-  // Live hazard pins: dashed ring while unconfirmed, solid when confirmed.
-  useEffect(() => {
-    const m = map.current
-    if (!m) return
-    layer.current.pins?.remove()
-    const g = L.layerGroup().addTo(m)
-    for (const r of reports || []) {
-      const ok = r.state === 'confirmed'
-      L.circleMarker([r.lat, r.lon], {
-        radius: 10, weight: 3, color: ok ? '#9b1236' : '#9a5200', dashArray: ok ? null : '3 4', fillColor: ok ? '#9b1236' : '#e08a00', fillOpacity: ok ? 0.9 : 0.75,
-      }).bindTooltip(`${r.kind} · ${r.age_min} min ago · ${ok ? 'confirmed' : 'unconfirmed'}`, { direction: 'top' }).addTo(g)
-    }
-    layer.current.pins = g
-  }, [reports])
-
-  return <div ref={el} className="plan-map" role="img" aria-label="Map of the trip road coloured by risk at the selected hour" />
-}
 
 // ------------------------------------------------------------------ 24-hour strip
 
@@ -452,7 +381,7 @@ export default function Plan({ tripId, initialPhase }) {
       <div className="plan-grid wrap">
         <section className="plan-main" aria-label="Map and hours">
           <div className="map-card">
-            <RouteMap plan={plan} hour={hour} reports={reports} />
+            <Suspense fallback={<div className="plan-map map-wait" aria-hidden="true" />}><RouteMap plan={plan} hour={hour} reports={reports} /></Suspense>
             <div className="map-legend" aria-hidden="true">
               <span><i style={{ background: COLOR.avoid, height: WEIGHT.avoid - 1 }} />{t('level_avoid')}</span>
               <span><i style={{ background: COLOR.caution, height: WEIGHT.caution - 1 }} />{t('level_caution')}</span>
