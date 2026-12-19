@@ -135,13 +135,18 @@ function NoLowRisk({ plan, setIdx, t }) {
     }
   }
   return (
-    <div className="no-low-risk" role="status">
-      <p className="nlr-h"><I.Alert size={17} /> {plan.infeasible ? t('infeasible') : t('no_low_risk')}</p>
-      {m && <p className="nlr-must">{t('must_go', { time: fmtTime(m.t), arrive: fmtTime(m.arrive) })}</p>}
-      {plan.options?.length > 0 && <>
-        <p className="muted">{t('opts_lead')}</p>
-        <ol className="nlr-opts">{plan.options.map((o, i) => <li key={i}>{opt(o)}</li>)}</ol>
-      </>}
+    <div className="no-low-risk alert-card" role="alert">
+      <div className="nlr-top">
+        <span className="nlr-ico" aria-hidden="true"><I.Alert size={22} /></span>
+        <div>
+          <p className="nlr-h">{plan.infeasible ? t('infeasible') : t('no_low_risk')}</p>
+          {plan.options?.length > 0 && <p className="nlr-lead">{t('opts_lead')}</p>}
+        </div>
+      </div>
+      {m && <p className="nlr-must"><I.Siren size={16} /> {t('must_go', { time: fmtTime(m.t), arrive: fmtTime(m.arrive) })}</p>}
+      {plan.options?.length > 0 && (
+        <ol className="nlr-opts">{plan.options.map((o, i) => <li key={i}><span className="nlr-n num" aria-hidden="true">{i + 1}</span><span>{opt(o)}</span></li>)}</ol>
+      )}
     </div>
   )
 }
@@ -367,7 +372,7 @@ export default function Plan({ tripId, initialPhase }) {
     <div className="plan">
       <div className="plan-head wrap">
         <div className="ph-title">
-          <span className="ph-ico"><TripIcon size={22} /></span>
+          <span className="ph-ico" style={{ viewTransitionName: `trip-${plan.trip.id}` }}><TripIcon size={22} /></span>
           <div>
             <h1>{plan.trip.name}</h1>
             <div className="ph-meta">

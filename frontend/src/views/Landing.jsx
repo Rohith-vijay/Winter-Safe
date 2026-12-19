@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
+import { useAfterPaint, useCountUp, useNearView } from '../lib/motion.js'
 import { useT } from '../i18n.js'
 import * as I from '../components/icons.jsx'
 
@@ -34,6 +35,19 @@ function Scene({ kind }) {
   )
 }
 
+const HeroTerrain = lazy(() => import('../components/LandingMaps.jsx').then((m) => ({ default: m.HeroTerrain })))
+const WinterNow = lazy(() => import('../components/LandingMaps.jsx').then((m) => ({ default: m.WinterNow })))
+
+function Stat({ v, l, ours }) {
+  const [ref, shown] = useCountUp(v)
+  return (
+    <figure className={`stat ${ours ? 'stat-ours' : ''}`}>
+      <div className="stat-v num" ref={ref} aria-label={v}><span aria-hidden="true">{shown}</span></div>
+      <figcaption>{l}</figcaption>
+    </figure>
+  )
+}
+
 const PEOPLE = [
   { id: 'lko-bus-3', kind: 'bus', Icon: I.Bus, role: 'p_bus_role', q: 'p_bus_q', when: 'p_bus_when', hazard: I.Fog },
   { id: 'shimla-theog-day', kind: 'ice', Icon: I.Mountain, role: 'p_ice_role', q: 'p_ice_q', when: 'p_ice_when', hazard: I.Ice },
@@ -42,28 +56,25 @@ const PEOPLE = [
 
 export default function Landing() {
   const { t } = useT()
+  const painted = useAfterPaint()
+  const [nowRef, nowNear] = useNearView()
   return (
     <div className="landing">
+      <div className="hero-stage">
+        {painted && <Suspense fallback={null}><HeroTerrain /></Suspense>}
+        <div className="hero-veil" aria-hidden="true" />
       <section className="hero wrap">
         <div className="kicker"><I.Fog size={15} /><I.Ice size={15} /><I.Snow size={15} /> {t('hero_kicker')}</div>
         <h1 className="display">{t('hero_title')}</h1>
         <p className="hero-lead">{t('hero_lead')}</p>
         <p className="hero-lever"><I.Clock size={17} /> {t('hero_lever')}</p>
       </section>
+      </div>
 
       <section className="wrap stats" aria-label="Numbers">
-        <figure className="stat">
-          <div className="stat-v num">{t('stat1_v')}</div>
-          <figcaption>{t('stat1_l')}</figcaption>
-        </figure>
-        <figure className="stat">
-          <div className="stat-v num">{t('stat2_v')}</div>
-          <figcaption>{t('stat2_l')}</figcaption>
-        </figure>
-        <figure className="stat stat-ours">
-          <div className="stat-v num">{t('stat3_v')}</div>
-          <figcaption>{t('stat3_l')}</figcaption>
-        </figure>
+        <Stat v={t('stat1_v')} l={t('stat1_l')} />
+        <Stat v={t('stat2_v')} l={t('stat2_l')} />
+        <Stat v={t('stat3_v')} l={t('stat3_l')} ours />
         <p className="stat-src">{t('stat_src')} {t('stat3_src')}</p>
       </section>
 
@@ -73,6 +84,7 @@ export default function Landing() {
           {PEOPLE.map((p, i) => (
             <a key={p.id} className="person" href={`#plan/${p.id}`} style={{ '--i': i }}>
               <Scene kind={p.kind} />
+              <span className="person-ico" style={{ viewTransitionName: `trip-${p.id}` }} aria-hidden="true"><p.Icon size={20} /></span>
               <div className="person-body">
                 <div className="person-role"><p.Icon size={16} /> {t(p.role)}</div>
                 <h3>{t(p.q)}</h3>
@@ -83,6 +95,13 @@ export default function Landing() {
           ))}
         </div>
         <p className="etah">{t('etah')}</p>
+      </section>
+
+      <section className="wrap winter-now" aria-labelledby="wn-h" ref={nowRef}>
+        <h2 id="wn-h" className="section-h">{t('wn_title')}</h2>
+        <p className="muted wn-lead">{t('wn_lead')}</p>
+        {nowNear ? <Suspense fallback={<div className="wn-map map-wait" aria-hidden="true" />}><WinterNow t={t} /></Suspense>
+          : <div className="wn-map map-wait" aria-hidden="true" />}
       </section>
 
       <section className="wrap how" aria-labelledby="how-h">

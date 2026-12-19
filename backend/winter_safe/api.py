@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import decisions, explain, geo, ice, plan, snow, store, visibility, zones
+from . import decisions, explain, geo, ice, plan, snow, store, visibility, winter_now, zones
 from .weather import (ARCHIVE_ONLY, ArchiveMissing, Hourly, metar, metar_archive, metar_doc, open_meteo_archive,
                       open_meteo_doc, parse_open_meteo)
 
@@ -828,6 +828,16 @@ def trip_playback(p, q, _b):
     return out
 
 
+def winter_now_view(_p, q, _b):
+    """Coarse fog and snow grid for the landing map: archived for the demo, shared for an hour live."""
+    if q.get("demo") == "1":
+        return winter_now.summarise(winter_now.demo_doc(), winter_now.DEMO_AT)
+    doc, fetched = _shared_fetch("wx#winter-now", winter_now.live_doc, WX_FRESH_S, WX_KEEP_S)
+    out = winter_now.summarise(doc, datetime.now(IST))
+    out["fetched_at"] = datetime.fromtimestamp(fetched, IST).isoformat()
+    return out
+
+
 ROUTES = {
     "GET /roads": roads, "GET /roads/{id}/journey": road_journey, "GET /roads/{id}/plan": road_plan,
     "GET /sites": sites, "GET /sites/{id}/outlook": site_outlook, "POST /sites/{id}/calibrate": site_calibrate,
@@ -838,7 +848,7 @@ ROUTES = {
     "GET /reports": report_list, "POST /reports": report_create, "POST /reports/{id}/confirm": report_confirm,
     "POST /sos": sos, "POST /trips/{id}/start": trip_start, "POST /trips/{id}/arrived": trip_arrived,
     "POST /trips/{id}/location": trip_location, "GET /trips/{id}/journey": trip_journey,
-    "GET /trips/{id}/playback": trip_playback,
+    "GET /trips/{id}/playback": trip_playback, "GET /winter-now": winter_now_view,
 }
 
 

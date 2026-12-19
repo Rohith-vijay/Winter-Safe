@@ -4,6 +4,7 @@ import Sos from './views/Sos.jsx'
 import DemoBar from './components/DemoBar.jsx'
 import WinterSky from './components/WinterSky.jsx'
 import { fx, useFx } from './lib/atmosphere.js'
+import { withTransition } from './lib/motion.js'
 import { DEMO } from './lib/demo.js'
 import { ToastProvider, SkeletonCard } from './components/ui.jsx'
 import { api } from './api.js'
@@ -47,7 +48,7 @@ function Shell() {
   useEffect(() => { if (route.screen !== 'plan') fx.setConditions(null) }, [route.screen])
   const cards = useCards(route.screen === 'log')
   useEffect(() => {
-    const on = () => { setRoute(parseHash()); window.scrollTo({ top: 0 }) }
+    const on = () => withTransition(() => { setRoute(parseHash()); window.scrollTo({ top: 0 }) })
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

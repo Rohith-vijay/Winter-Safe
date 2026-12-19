@@ -1,0 +1,72 @@
+/* Round 3 component styles: landing opening, Winter now map, alert card and transitions.
+   Global tokens (spacing, type scale, radii, glass) stay in the global style files. One easing family. */
+:root { --ease-out: cubic-bezier(.22, 1, .36, 1); --dur-1: 150ms; --dur-2: 250ms; --dur-3: 350ms; }
+
+/* ---- landing opening: 3D terrain behind the headline */
+.hero-stage { position: relative; min-height: calc(100svh - 72px); display: flex; align-items: center; overflow: hidden; isolation: isolate; }
+.hero-map, .hero-map.maplibregl-map { position: absolute; inset: 0; z-index: -2; opacity: 0; animation: hero-in 1.2s var(--ease-out) .2s forwards; }
+.hero-map .maplibregl-ctrl-bottom-right { opacity: .8; }
+/* The veil keeps the headline and lead at AA over any terrain: near-solid behind the text, clear to the right. */
+.hero-veil { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(245, 248, 252, .94) 0%, rgba(245, 248, 252, .9) 52%, rgba(245, 248, 252, .3) 78%, rgba(245, 248, 252, 0) 100%),
+    linear-gradient(180deg, rgba(245, 248, 252, 0) 70%, rgba(245, 248, 252, .95) 100%); }
+.landing:has(.hero-stage) { padding-top: 0; }
+.hero-stage .hero { padding-top: 32px; padding-bottom: 32px; }
+@media (max-width: 760px) {
+  .hero-stage { min-height: calc(100svh - 140px); }
+  .hero-veil { background: linear-gradient(180deg, rgba(245, 248, 252, .7) 0%, rgba(245, 248, 252, .93) 35%, rgba(245, 248, 252, .95) 100%); }
+}
+@keyframes hero-in { to { opacity: 1; } }
+
+/* ---- trip card icon that flies into the plan header (shared element) */
+.person { position: relative; }
+.person-ico { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .92); color: var(--brand); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+@media (hover: hover) {
+  .person { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+  .person:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(15, 23, 42, .05), 0 18px 36px -20px rgba(30, 58, 110, .35); }
+}
+.person:active { transform: translateY(0) scale(.99); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-2); animation-timing-function: var(--ease-out); }
+::view-transition-group(*) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
+
+/* ---- Winter now */
+.winter-now { margin-top: 56px; }
+.wn-lead { margin: -4px 0 16px; max-width: 62ch; }
+.wn-map { height: clamp(320px, 52vh, 520px); border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: #eef2f6; }
+.wn-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.wn-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.wn-sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; }
+.wn-sw.fog { background: radial-gradient(circle, rgba(100, 116, 139, .7), rgba(100, 116, 139, .15)); }
+.wn-sw.snow { background: radial-gradient(circle, #fff 0 3px, rgba(29, 78, 216, .45) 4px, rgba(29, 78, 216, .1)); }
+.wn-sw.pin { width: 12px; height: 12px; background: #0f172a; border: 2px solid #fff; box-shadow: 0 0 0 1px #0f172a; }
+.wn-src { margin-top: 8px; }
+.wn-city { font-size: 11.5px; font-weight: 600; color: #334155; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; pointer-events: none; }
+.wn-pin { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.wn-dot { width: 14px; height: 14px; border-radius: 50%; background: #0f172a; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .4); }
+.wn-name { padding: 4px 10px; border-radius: 999px; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgba(15, 23, 42, .3); }
+.wn-pin:hover .wn-name, .wn-pin:focus-visible .wn-name { background: #1d4ed8; }
+.wn-pin:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; border-radius: 999px; }
+
+/* ---- "No low-risk option" as a strong alert card with large numbered steps */
+.alert-card { border: 0; padding: 0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(155, 18, 54, .25), 0 12px 30px -20px rgba(155, 18, 54, .45); }
+.alert-card .nlr-top { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #9b1236; color: #fff; }
+.alert-card .nlr-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); }
+.alert-card .nlr-h { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; line-height: 1.25; color: #fff; }
+.alert-card .nlr-lead { margin: 4px 0 0; color: #fde8ee; font-size: 14px; }
+.alert-card .nlr-must { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 16px; background: #fdf2f5; color: #7a0e2b; font-weight: 700; border-bottom: 1px solid #f6d5df; }
+.alert-card .nlr-opts { list-style: none; margin: 0; padding: 8px 16px 14px; display: grid; gap: 4px; counter-reset: none; }
+.alert-card .nlr-opts li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink); line-height: 1.45; }
+.alert-card .nlr-opts li:last-child { border-bottom: 0; }
+.alert-card .nlr-n { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; color: var(--ink); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+.alert-card .nlr-opts li:first-child .nlr-n { background: #0f172a; color: #fff; }
+
+/* tabular numbers for times and percentages */
+.num, .pb-clock, .pb-km, .cell, .big-time { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-map { animation: none; opacity: 1; }
+  .person, .person:hover { transition: none; transform: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

@@ -7,8 +7,8 @@ import { COLOR } from '../lib/colors.js'
 // Terrain Tiles on AWS Open Data (Terrarium PNG), hillshade, sky and haze, and the trip's zones drawn on the road.
 // Lazy-loaded by Plan.jsx; Plan falls back to the Leaflet 2D map when WebGL is unavailable.
 
-const STYLE = 'https://tiles.openfreemap.org/styles/positron'
-const DEM = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'
+export const STYLE = 'https://tiles.openfreemap.org/styles/positron'
+export const DEM = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'
 // Above this the terrain gets a white tone. Illustrative, not observed snow cover (the legend says so).
 export const SNOW_TONE_M = 2500
 

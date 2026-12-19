@@ -486,3 +486,22 @@ Object.assign(STR.hi, {
   fx_label: 'प्रभाव', fx_tip: 'मौसम प्रभाव चुनी गई यात्रा और समय के अनुसार चलते हैं। बैटरी बचाने के लिए बंद करें।',
   fx_low: 'कम: बैटरी कम है या डिवाइस हल्का है।', fx_reduced: 'बंद: आपके डिवाइस ने कम गति माँगी है।',
 })
+
+Object.assign(STR.en, {
+  wn_title: 'Winter now', wn_lead: 'Where the weather model expects fog or snow over north India. Tap a place to open its trip.',
+  wn_fog: 'Model visibility under {m} m', wn_snow: 'Model snowfall', wn_trips: 'Trips you can open', wn_open: 'open the trip plan',
+  wn_label: 'Map of north India with model fog and snow areas and the three trips',
+  wn_when: 'Forecast for {day} {time}.', wn_when_demo: 'Archived forecast for {day} {time} (demo).',
+  wn_source: 'Open-Meteo forecast model on a 1.5° grid: model output, not observations, and coarser than the trip plans. Thresholds are judgement, not measured.',
+  wn_counts: '{fog} of {cells} grid points show fog and {snow} show snow.', wn_error: 'The winter map could not load. Every trip still opens from the cards above.',
+})
+Object.assign(STR.hi, {
+  wn_title: 'अभी की सर्दी', wn_lead: 'उत्तर भारत में मौसम मॉडल कहाँ कोहरा या बर्फ़ देखता है। यात्रा खोलने के लिए जगह पर टैप करें।',
+  wn_fog: 'मॉडल दृश्यता {m} मी से कम', wn_snow: 'मॉडल हिमपात', wn_trips: 'खोलने योग्य यात्राएँ', wn_open: 'यात्रा योजना खोलें',
+  wn_label: 'उत्तर भारत का नक्शा, मॉडल कोहरा और बर्फ़ क्षेत्र और तीन यात्राएँ',
+  wn_when: '{day} {time} का पूर्वानुमान।', wn_when_demo: '{day} {time} का संग्रहित पूर्वानुमान (डेमो)।',
+  wn_source: 'Open-Meteo पूर्वानुमान मॉडल, 1.5° ग्रिड: मॉडल का अनुमान, अवलोकन नहीं, और यात्रा योजनाओं से मोटा। सीमाएँ हमारा अनुमान हैं, मापी नहीं गईं।',
+  wn_counts: '{cells} ग्रिड बिंदुओं में {fog} पर कोहरा और {snow} पर बर्फ़।', wn_error: 'सर्दी का नक्शा नहीं खुला। हर यात्रा ऊपर के कार्ड से खुलती है।',
+})
+Object.assign(STR.en, { loading: 'Loading…' })
+Object.assign(STR.hi, { loading: 'लोड हो रहा है…' })
