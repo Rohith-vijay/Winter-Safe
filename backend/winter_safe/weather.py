@@ -11,6 +11,7 @@ Network calls live here only, so every engine module is pure and testable.
 """
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import json
 import os
@@ -45,7 +46,22 @@ class Hourly:
         return np.array([v for t, v in zip(self.time, self.data[var]) if start <= t <= end])
 
 
+# Set for ?demo=1 requests: the demo must replay bundled archive files only and never call a live API,
+# so it cannot be broken by a rate limit or an outage on judging day.
+ARCHIVE_ONLY: contextvars.ContextVar[bool] = contextvars.ContextVar("archive_only", default=False)
+
+
+class ArchiveMissing(LookupError):
+    """A demo request needed data that is not in the bundled archive."""
+
+
+def _network(url: str) -> None:
+    if ARCHIVE_ONLY.get():
+        raise ArchiveMissing(f"demo mode reads archived data only, and this is not bundled: {url.split('?')[0]}")
+
+
 def _get(url: str, timeout: int = 20):
+    _network(url)
     req = urllib.request.Request(url, headers={"User-Agent": "winter-safe/0.1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
@@ -59,12 +75,17 @@ def parse_open_meteo(doc: dict) -> Hourly:
     return Hourly(times, float(doc.get("elevation", 0.0)), data)
 
 
-def open_meteo(lat: float, lon: float, days: int = 3) -> Hourly:
+def open_meteo_doc(lat: float, lon: float, days: int = 3) -> dict:
+    """Raw Open-Meteo forecast JSON (cached by the caller, see api._shared_fetch)."""
     q = urllib.parse.urlencode({
         "latitude": lat, "longitude": lon, "hourly": ",".join(HOURLY),
         "past_days": 2, "forecast_days": days, "timezone": "UTC", "wind_speed_unit": "ms",
     })
-    return parse_open_meteo(_get(f"https://api.open-meteo.com/v1/forecast?{q}"))
+    return _get(f"https://api.open-meteo.com/v1/forecast?{q}")
+
+
+def open_meteo(lat: float, lon: float, days: int = 3) -> Hourly:
+    return parse_open_meteo(open_meteo_doc(lat, lon, days))
 
 
 CACHE_DIR = os.environ.get("WX_CACHE_DIR", os.path.join(os.path.dirname(__file__), "..", "data", "weather_cache"))
@@ -95,11 +116,16 @@ def open_meteo_archive(lat: float, lon: float, start: str, end: str) -> Hourly:
     return parse_open_meteo(_cached(f"https://archive-api.open-meteo.com/v1/archive?{q}"))
 
 
-def metar(station: str, hours: int = 30) -> list[dict]:
-    """Recent METARs as dicts with keys time, temp, dewp, wspd(kt), altim(hPa), visib(m)."""
+def metar_doc(station: str, hours: int = 30) -> list:
+    """Raw aviationweather.gov METAR JSON (cached by the caller)."""
     q = urllib.parse.urlencode({"ids": station, "hours": hours, "format": "json"})
+    return _get(f"https://aviationweather.gov/api/data/metar?{q}")
+
+
+def metar(station: str, hours: int = 30, doc: list | None = None) -> list[dict]:
+    """Recent METARs as dicts with keys time, temp, dewp, wspd(kt), altim(hPa), visib(m)."""
     rows = []
-    for m in _get(f"https://aviationweather.gov/api/data/metar?{q}"):
+    for m in (metar_doc(station, hours) if doc is None else doc):
         vis = m.get("visib")
         if isinstance(vis, str):  # e.g. "6+" (statute miles) or "10+"
             vis = float(vis.rstrip("+"))
@@ -118,6 +144,7 @@ def _cached_text(url: str) -> str:
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             return f.read()
+    _network(url)
     req = urllib.request.Request(url, headers={"User-Agent": "winter-safe/0.1"})
     with urllib.request.urlopen(req, timeout=60) as r:
         text = r.read().decode()

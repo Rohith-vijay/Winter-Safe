@@ -418,7 +418,7 @@ export default function Plan({ tripId, initialPhase }) {
               {constraint && <span className="tag"><I.Flag size={13} /> {constraint}</span>}
               {plan.mode !== 'live'
                 ? <span className="tag replay" title={t('replay_hint', { when: `${fmtDay(plan.at)} ${fmtTime(plan.at)}` })}><I.Play size={12} /> {t('replay_badge')} · {fmtDay(plan.at)} {fmtTime(plan.at)}</span>
-                : <span className="tag live"><span className="pulse" /> {t('live_badge')}</span>}
+                : <span className="tag live"><span className="pulse" /> {t('live_badge')}{plan.wx_fetched_at ? ` · ${t('wx_from', { t: fmtTime(plan.wx_fetched_at * 1000) })}` : ''}</span>}
             </div>
           </div>
         </div>

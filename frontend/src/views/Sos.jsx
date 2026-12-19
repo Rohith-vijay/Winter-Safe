@@ -55,7 +55,7 @@ export default function Sos({ tripId }) {
     if (!open || !kind || !pos) return
     setRes(null)
     const c = ctx.current
-    api('/sos', { method: 'POST', body: { lat: pos[0], lon: pos[1], kind, ...(tripId ? { trip_id: tripId } : {}), ...(c.replay && c.trip === tripId && c.sosAt ? { at: c.sosAt } : {}) } })
+    api('/sos', { method: 'POST', body: { lat: pos[0], lon: pos[1], kind, ...(tripId ? { trip_id: tripId } : {}), ...(c.replay && c.trip === tripId && c.sosAt ? { at: c.sosAt, demo: true } : {}) } })
       .then(setRes).catch(() => setRes({ offline: true }))
   }, [open, kind, pos, tripId])
 
