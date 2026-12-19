@@ -9,7 +9,7 @@ export const LEVEL = {
   avoid: { key: 'level_avoid', Icon: I.Ban, cls: 'lv-avoid' },
 }
 export const SEG = { H: 'avoid', C: 'caution', N: 'go' }
-export const TRIP_ICON = { school_bus: I.Bus, mountain_drive: I.Mountain, maternal_move: I.Mother }
+export const TRIP_ICON = { school_bus: I.Bus, fog_drive: I.Route, mountain_drive: I.Mountain, maternal_move: I.Mother }
 export const HAZARD_ICON = { fog: I.Fog, ice: I.Ice, closure: I.Snow, dark: I.Moon }
 
 const pct = (x) => `${Math.round(x * 100)}%`

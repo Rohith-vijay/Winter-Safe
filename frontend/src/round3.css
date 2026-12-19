@@ -70,3 +70,30 @@
   .person, .person:hover { transition: none; transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Part 4: more scenarios, ways to go, fleet */
+.more-h { font-size: 1rem; margin: 28px 0 10px; }
+.more-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.more-list a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #e2e8f0);
+  background: var(--panel, #fff); color: inherit; text-decoration: none; }
+.more-list a:hover { border-color: var(--accent, #2563eb); }
+.more-list a > span { display: flex; flex-direction: column; flex: 1; gap: 2px; font-size: .9rem; }
+.more-list .muted { font-size: .8rem; }
+.ways-at { font-weight: 400; font-size: .85rem; }
+.ways-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.way { display: grid; grid-template-columns: 28px 1fr 64px; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line, #e2e8f0); }
+.way:last-child { border-bottom: 0; }
+.way-ico { color: var(--muted, #64748b); padding-top: 2px; }
+.way-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.way-why { margin: 4px 0 0; font-size: .88rem; }
+.tag.unverified { background: #fef3c7; color: #78350f; }
+.wri { text-align: right; }
+.wri-n { font-size: 1.35rem; font-weight: 700; display: block; line-height: 1.1; }
+.wri-bar { display: block; height: 4px; border-radius: 2px; background: #e2e8f0; margin-top: 4px; overflow: hidden; }
+.wri-bar i { display: block; height: 100%; border-radius: 2px; }
+.wri.go .wri-bar i { background: #15803d; } .wri.caution .wri-bar i { background: #b45309; } .wri.avoid .wri-bar i { background: #b91c1c; }
+.fleet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fleet-list a { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; color: inherit; text-decoration: none; border: 1px solid transparent; }
+.fleet-list a > span:first-of-type { display: flex; flex-direction: column; flex: 1; font-size: .88rem; }
+.fleet-list .muted { font-size: .8rem; }
+.fleet-list li.on a { border-color: var(--accent, #2563eb); background: rgba(37, 99, 235, .05); }

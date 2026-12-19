@@ -91,3 +91,21 @@ The map draws zones on the road for the selected departure, and the playback wal
 On the 24 Jan 2026 replay, leaving at 7:00 puts all 109 stretches in danger and skid zones. Leaving at 12:30 puts none in danger; 60 stretches are still slow zones because of bends and grades, which do not change with the hour.
 
 The white tone above 2,500 m on mountain maps is illustrative. It is not observed snow cover.
+
+
+## Ways to go: the Winter Risk Index (judgement, not measured)
+
+`index = 100 × min(1, exposure × mode factor + addon)`, where `exposure` is the engine's own score for that departure hour (the same 0–1 score behind the hour strip). Higher means more exposure to the winter hazards on that route at that time. It is not a crash probability, and it is not validated against crashes.
+
+| Mode | Factor | Why (judgement) |
+|---|---|---|
+| Train | 0.15 | almost no road exposure; only the trips to and from the stations |
+| State bus | 0.8 | professional driver, larger vehicle, same road and hour |
+| Own car | 1.0 | the reference |
+| Two-wheeler | 1.5 | rider exposed to cold, wet and low visibility; +0.15 in the dark or with a fog chance of 30% or more |
+
+Timetables (`backend/data/timetables.json`) carry a source and a check date. Only the Gatimaan Express (12050, Hazrat Nizamuddin 08:10 to Agra Cantt 09:50) has listed times, taken from aggregator listings of the Indian Railways schedule; running days should be checked on NTES. No official HRTC or UPSRTC timetable could be found for these routes, so bus options use the departure the user picks and are marked "Times not verified". Two-wheelers are not offered on the Yamuna Expressway because whether they may use it was not checked.
+
+## Delhi to Agra: fog confidence capped
+
+The fog model is trained at Delhi airport (VIDP). The median point of the Yamuna Expressway route is about 113 km from it, so every fog card for this trip has confidence "low" (rule: over 50 km from the trained airport). Lighting comes only from OSM `lit` tags: 99% of the expressway has none, so the app shows lighting as unknown, never as unlit or lit.

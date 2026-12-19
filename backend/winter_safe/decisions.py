@@ -28,6 +28,7 @@ def _card(profile: str, action: str, headline: str, facts: list[str], confidence
 
 
 # ---------------------------------------------------------------- school bus (fog)
+FOG_NEAR_KM = 50   # beyond this from the trained airport, fog confidence is capped at low (round 2 rule)
 
 def school_evening(site: dict, outlook: dict | None) -> dict:
     limit = site["limit_m"]
@@ -177,6 +178,20 @@ def trip_bus(trip: dict, site: dict, plan: dict, outlook: dict | None, observed:
     arrive_by = trip.get("constraint", {}).get("arrive_by")
     data = {"trip": trip["id"], "windows": win[:3], "observed": observed}
     limits = "Evening forecast from airport observations; fog varies along the route. Hours are scored, not certified."
+    school = trip.get("purpose") == "school"
+    prof = trip.get("type", "school_bus")
+    conf = "medium"
+    far = trip.get("station_km")
+    extra = []
+    if far is not None and far > FOG_NEAR_KM:
+        conf = "low"
+        extra.append(f"Confidence is low: most of this route is {far:.0f} km or more from the airport the fog model was trained at.")
+        limits += f" Most of this route is far from the trained airport, so confidence is capped at low."
+    rf = trip.get("road_features")
+    if rf:
+        extra.append(f"{rf['name']}: divided highway on {rf['divided_share']:.0%} of its length (OpenStreetMap); "
+                     f"lighting is unknown on {rf['lit_unknown_share']:.0%} because it is not tagged.")
+    run = f"the {arrive_by} run" if school else "the drive"
     if outlook is None:
         return school_evening(site, None) | {"data": data}
     p, limit = outlook["probability"], outlook["limit_m"]
@@ -194,24 +209,27 @@ def trip_bus(trip: dict, site: dict, plan: dict, outlook: dict | None, observed:
     else:
         later = "No hour in the next 24 h is free of a fog signal."
     if observed and observed["below_limit"]:
-        return _card("school_bus", "hold", f"Fog measured below {limit} m at {observed['at'][11:16]}; hold {trip['name']}",
+        return _card(prof, "hold", f"Fog measured below {limit} m at {observed['at'][11:16]}; hold {trip['name']}",
                      [f"Airport visibility at {observed['at'][11:16]}: {observed['vis_m']} m; your limit is {limit} m.",
                       f"Last evening's outlook gave {p:.0%}.", later,
                       f"{NO_LOW_RISK} (arrive by {arrive_by}).",
-                      f"Proposed: hold the {arrive_by} run"
-                      + (f"; if the school can start later, leave at {_hm(shift['t'])}" if shift else "; set a new time at the next check") + "."]
-                     + option_lines([o for o in plan.get("options", []) if o["code"] not in ("shift_window", "dont_travel")], trip),
-                     "medium", limits, data)
+                      f"Proposed: hold {run}"
+                      + ((f"; if the school can start later, leave at {_hm(shift['t'])}" if school else f"; leave at {_hm(shift['t'])} instead")
+                         if shift else "; set a new time at the next check") + "."]
+                     + option_lines([o for o in plan.get("options", []) if o["code"] not in ("shift_window", "dont_travel")], trip)
+                     + extra, conf, limits, data)
     fit = win[0] if win and win[0]["fits"] and win[0]["level"] == "go" else None
     if fit:
-        return _card("school_bus", "normal", f"Fog below {limit} m looks unlikely before {arrive_by} ({p:.0%})",
+        return _card(prof, "normal", f"Fog below {limit} m looks unlikely before {arrive_by} ({p:.0%})",
                      [f"Chance of visibility under {limit} m between 5 and 10 am: {p:.0%}.", later,
-                      "Proposed: run on time; recheck at 5:30 am."], "medium", limits, data)
-    return _card("school_bus", "warn", f"Fog below {limit} m is likely before the {arrive_by} arrival ({p:.0%})",
+                      f"Proposed: {'run on time' if school else 'keep the plan'}; recheck at 5:30 am."] + extra, conf, limits, data)
+    tell = (f"tell parents and drivers tonight that {trip['name']} may start late" if school
+            else "plan to leave later than usual and tell the people waiting for you")
+    return _card(prof, "warn", f"Fog below {limit} m is likely before the {arrive_by} arrival ({p:.0%})",
                  [f"Chance of visibility under {limit} m between 5 and 10 am: {p:.0%}.", later,
-                  "Proposed: tell parents and drivers tonight that route 3 may start late; recheck at 5:30 am."]
-                 + ([f"{NO_LOW_RISK} (arrive by {arrive_by})."] if plan.get("no_low_risk") else []),
-                 "medium", limits, data)
+                  f"Proposed: {tell}; recheck at 5:30 am."]
+                 + ([f"{NO_LOW_RISK} (arrive by {arrive_by})."] if plan.get("no_low_risk") else []) + extra,
+                 conf, limits, data)
 
 
 def trip_mountain(trip: dict, plan: dict) -> dict:

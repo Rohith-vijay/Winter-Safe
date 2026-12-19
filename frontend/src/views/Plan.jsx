@@ -13,8 +13,9 @@ import * as I from '../components/icons.jsx'
 import { COLOR, WEIGHT } from '../lib/colors.js'
 // Leaflet (about 150 KB) loads in its own chunk after the strip and windows are on screen.
 import MapStage from '../components/MapStage.jsx'
+import { Fleet, WaysToGo } from '../components/WaysToGo.jsx'
 import { conditionsFor, fx } from '../lib/atmosphere.js'
-const AUDIENCE = { school_bus: 'parents', mountain_drive: 'family', maternal_move: 'family' }
+const AUDIENCE = { school_bus: 'parents', fog_drive: 'family', mountain_drive: 'family', maternal_move: 'family' }
 
 /** A number with its reason and source, readable on hover, focus and by screen readers. */
 export function Num({ children, tip, text, className = '' }) {
@@ -384,10 +385,14 @@ export default function Plan({ tripId, initialPhase }) {
               {plan.seen_in_training && <span className="tag training"><I.Info size={12} /> {t('in_training')}</span>}
             </div>
             {plan.seen_in_training && <p className="hint training-note">{t('in_training_hint')}</p>}
+            {plan.trip.history && (
+              <p className="hint history-note"><I.Alert size={14} /> {t('history_label')}: {plan.trip.history.text}{' '}
+                <a href={plan.trip.history.url} target="_blank" rel="noreferrer">{plan.trip.history.source}</a></p>
+            )}
           </div>
         </div>
         <div className="ph-ctl">
-          {plan.trip.type === 'school_bus' && !live && (
+          {['school_bus', 'fog_drive'].includes(plan.trip.type) && !live && (
             <div className="seg" role="group" aria-label="Plan time">
               <button className={phase === 'evening' ? 'on' : ''} onClick={() => setPhase('evening')}>{t('evening')}</button>
               <button className={phase === 'recheck' ? 'on' : ''} onClick={() => setPhase('recheck')}>{t('recheck')}</button>
@@ -425,6 +430,8 @@ export default function Plan({ tripId, initialPhase }) {
             <h2 className="panel-h">{t('windows')}</h2>
             <Windows plan={plan} idx={idx} setIdx={setIdx} t={t} />
           </section>
+          <Fleet plan={plan} q={q} t={t} />
+          <WaysToGo plan={plan} hour={hour} q={q} t={t} />
           <section className="panel">
             <h2 className="panel-h">{t('brief')}</h2>
             <Brief plan={plan} t={t} setIdx={setIdx} />

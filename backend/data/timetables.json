@@ -1,0 +1,26 @@
+{
+  "_note": "Curated transport options per demo trip. Only services with a checked public source carry times. Bus times on these routes could not be verified from an official timetable, so bus options use the departure you pick and say so.",
+  "checked": "2026-12-19",
+  "trips": {
+    "delhi-agra-dawn": {
+      "modes": ["car", "bus", "train"],
+      "not_shown": "Two-wheeler is not listed: whether two-wheelers may use this expressway was not checked.",
+      "bus": {"operator": "UPSRTC", "verified": false,
+              "note": "No official UPSRTC timetable for Delhi to Agra was checked. The bus is scored at the departure you pick; ask the depot for real times."},
+      "train": [{"id": "12050", "name": "12050 Gatimaan Express", "from": "Hazrat Nizamuddin", "to": "Agra Cantt",
+                 "dep": "08:10", "arr": "09:50", "verified": true,
+                 "source": "Indian Railways schedule as listed on erail.in and confirmtkt.com, checked 19 Dec 2026",
+                 "note": "Check running days and live status on NTES or IRCTC before travelling."}]
+    },
+    "shimla-theog-day": {
+      "modes": ["car", "bus", "two_wheeler"],
+      "bus": {"operator": "HRTC", "verified": false,
+              "note": "No official HRTC timetable for Shimla to Theog was found online and booking sites disagree. The bus is scored at the departure you pick; check at the Shimla ISBT counter."}
+    },
+    "manali-atal-day": {
+      "modes": ["car", "bus", "two_wheeler"],
+      "bus": {"operator": "HRTC", "verified": false,
+              "note": "HRTC times towards the Atal Tunnel were not verified. The bus is scored at the departure you pick; check at the Manali bus stand."}
+    }
+  }
+}

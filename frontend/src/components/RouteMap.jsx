@@ -34,7 +34,7 @@ export default function RouteMap({ plan, hour, reports }) {
     if (plan.trip.type === 'mountain_drive') {
       for (let i = 0; i < pts.length - 1; i++) segs.push(L.polyline([pts[i], pts[i + 1]], { weight: 6, lineCap: 'round', className: 'seg' }).addTo(g))
     } else {
-      segs.push(L.polyline(pts, { weight: 6, lineCap: 'round', className: 'seg', dashArray: plan.trip.type === 'school_bus' ? null : '1 10' }).addTo(g))
+      segs.push(L.polyline(pts, { weight: 6, lineCap: 'round', className: 'seg', dashArray: ['school_bus', 'fog_drive'].includes(plan.trip.type) ? null : '1 10' }).addTo(g))
     }
     const end = (p, label) => L.circleMarker(p, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#1d3fae', fillOpacity: 1 })
       .bindTooltip(label, { direction: 'top', offset: [0, -6] }).addTo(g)

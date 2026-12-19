@@ -505,3 +505,30 @@ Object.assign(STR.hi, {
 })
 Object.assign(STR.en, { loading: 'Loading…' })
 Object.assign(STR.hi, { loading: 'लोड हो रहा है…' })
+
+Object.assign(STR.en, {
+  ways_title: 'Ways to go', ways_at: 'leaving {time}', ways_unverified: 'Times not verified', ways_source: 'Source',
+  ways_index_aria: 'Winter Risk Index {n} of 100', fleet_title: 'This school: {n} bus routes',
+  ways_about: 'Winter Risk Index 0–100: higher means more exposure to the winter hazards on this route at that time. It is not a crash probability; even a low number means some exposure. Mode factors are judgement, not measured.',
+})
+Object.assign(STR.hi, {
+  ways_title: 'जाने के तरीके', ways_at: '{time} पर निकलना', ways_unverified: 'समय की पुष्टि नहीं', ways_source: 'स्रोत',
+  ways_index_aria: 'शीत जोखिम सूचकांक 100 में {n}', fleet_title: 'इस स्कूल के {n} बस रूट',
+  ways_about: 'शीत जोखिम सूचकांक 0–100: जितना ज़्यादा, इस समय इस रास्ते पर सर्दी के खतरों से उतना अधिक सामना। यह दुर्घटना की संभावना नहीं है; कम संख्या में भी कुछ खतरा रहता है। साधन के गुणक हमारा अनुमान हैं, मापे नहीं गए।',
+})
+
+Object.assign(STR.en, {
+  more_title: 'More scenarios',
+  more_agra: 'Dawn drive, Delhi to Agra', more_agra_note: 'Fog from Delhi airport only, so confidence is low; road facts from OpenStreetMap',
+  more_manali: 'Manali to the Atal Tunnel approach', more_manali_note: 'Ice on a real OpenStreetMap road; black-ice pile-up at Dhundi, 2022',
+  more_bus5: 'Lucknow route 5 school bus', more_bus5_note: 'Second route from the same school: the fleet view; route line illustrative',
+})
+Object.assign(STR.hi, {
+  more_title: 'और परिस्थितियाँ',
+  more_agra: 'भोर में दिल्ली से आगरा', more_agra_note: 'कोहरा केवल दिल्ली हवाई अड्डे से, इसलिए भरोसा कम; सड़क की जानकारी OpenStreetMap से',
+  more_manali: 'मनाली से अटल सुरंग की ओर', more_manali_note: 'OpenStreetMap की असली सड़क पर बर्फ़; 2022 में धुंधी पर ब्लैक-आइस टक्कर',
+  more_bus5: 'लखनऊ रूट 5 स्कूल बस', more_bus5_note: 'उसी स्कूल का दूसरा रूट: बेड़े का दृश्य; रूट रेखा उदाहरण के लिए',
+})
+
+Object.assign(STR.en, { history_label: 'On this road before' })
+Object.assign(STR.hi, { history_label: 'इस सड़क पर पहले' })

@@ -27,6 +27,8 @@ People usually decide by looking out of the window, by a fixed rule, or not at a
 | **Plan** (hero) | The road on a map, coloured per 200 m stretch, and a 24-hour strip below it. Drag the strip (or use the arrow keys) and the road recolours for that departure hour. Letting go near a good window snaps to its best hour. |
 | 3D winter map and playback | Mountain trips open tilted over real terrain (Terrain Tiles on AWS Open Data) with hillshade and haze that follows the hour's weather; a 2D switch is always there, and the flat map is used when the device has no WebGL. Zones are drawn on the road: danger, slow, skid, fog and deep corners, each with an icon and label. **Play the drive** moves a vehicle along the road at the chosen departure, with the clock and a caption per stretch ("km 1.2: steep (8% grade), in shade, road about -5 °C, ice likely"). **Compare two departures** shows them side by side on one clock. Zone thresholds are labelled "judgement, not measured" (see docs/ACCURACY.md). |
 | Home: winter terrain and Winter now | The opening flies slowly over the Himalaya above Shimla (relief from Terrain Tiles on AWS; still with reduced motion). The three sourced numbers count up. **Winter now** shows where the weather model expects fog (visibility under 1 km) or snow over north India on a 1.5° grid, archived for the demo and shared for an hour live; tap Lucknow, Shimla or Gurez to open its trip. It is model output, not observations: on the Lucknow replay morning the model said about 4 km while the airport measured 48 m. |
+| More scenarios | **Delhi to Agra at dawn** on the Yamuna Expressway: fog from the Delhi airport model, with confidence capped at low because most of the road is over 100 km from the airport; road type and lighting from OpenStreetMap only (divided on all of it, lighting untagged on 99%, so shown as unknown). **Manali to the Atal Tunnel approach** on the real OSM road (18.5 km, 1,880–2,730 m), with the cited black-ice pile-up at Dhundi (The Tribune, Feb 2022). **Lucknow route 5**: a second bus from the same school, so the plan shows the fleet. |
+| Ways to go | For the chosen departure: own car, state bus, two-wheeler and, where one exists, the train, each with a **Winter Risk Index** (0–100, higher = more exposure) and a one-line reason. Train times come from a curated file with its source and check date; bus times could not be verified from an official timetable and say so. Mode factors are labelled "judgement, not measured". |
 | Side panel / bottom sheet | Best windows (fit to your deadline first), the trip brief (stretches to watch, plan B, start back by, move by), confidence and limits, then **Approve and send** in Hindi or English, followed by SMS / WhatsApp hand-off and SNS. |
 | 5:30 am re-check | "What changed since 8 pm" banner, for example the 57% fog outlook replaced by 48 m measured at the airport, so the proposal changes from warn to hold. |
 | Live hazard reports | Anyone on the route can report fog, a skid or a closure. A second report within 1 km and 1 h, or a confirmation, puts a hold card on every trip within 300 m. Reports expire after 2 hours. |
@@ -156,13 +158,17 @@ Enable access to the Bedrock model in the console (default `apac.amazon.nova-lit
 ```bash
 python scripts/train_fog.py VIDP VILK                 # downloads history, back-tests, trains
 python scripts/build_road.py dhalli-theog "Dhalli to Theog (Shimla)" 31.1090 77.2060 31.1200 77.3500
+python scripts/build_road.py manali-atal "Manali to Atal Tunnel south portal" 32.2440 77.1890 32.3700 77.1380
+python scripts/build_road_features.py yamuna-expressway "Yamuna Expressway (Greater Noida to Agra)" overpass.json
 python scripts/build_facilities.py                    # hospitals near each trip, from OpenStreetMap
 ```
 
 ## Limits (what it cannot do)
 
 * **The fog replay is not an out-of-sample test.** The 16 Dec 2025 evening is inside the model's training data, which runs through winter 2025–26. The back-test numbers above are the out-of-sample evidence. The plan screen labels that night "Seen in training".
-* **Routes are illustrative.** The Lucknow bus line and the Gurez route (Dawar → Razdan → Bandipora) are approximate. Only Dhalli–Theog follows the real road at 200 m resolution.
+* **Routes are illustrative.** The two Lucknow bus lines and the Gurez route (Dawar → Razdan → Bandipora) are approximate. Dhalli–Theog and Manali–Atal follow the real road at 200 m resolution; the Manali road ends about 2 km short of Dhundi, where the OSM road graph stops connecting. The Yamuna Expressway line comes from OSM.
+* **Delhi to Agra fog** is forecast from Delhi airport only; most of the road is far from it, so its confidence is always low.
+* **Ways to go:** the Winter Risk Index reuses the engine's hour score; the mode factors (train 0.15, bus 0.8, car 1.0, two-wheeler 1.5, plus 0.15 for riding in the dark or fog) are judgement, not measured. Bus times are not verified; the Gatimaan time comes from aggregator listings of the Indian Railways schedule, checked 19 Dec 2026.
 * **Synthetic data:** pregnancy case G-009 and the contacts are synthetic. The 30 cm snow closure line is a placeholder.
 * **Ice is not validated** against pavement sensors (none are public for these roads). It is checked against terrain shade and satellite surface temperatures, carries ±2 °C, and never reports a road as clear.
 * **Fog** is forecast only near the two trained airports, and it varies along a route. Hours are scored, not certified.

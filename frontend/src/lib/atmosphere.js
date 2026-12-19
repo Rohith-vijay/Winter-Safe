@@ -21,7 +21,7 @@ export function conditionsFor(hour, tripType) {
   let haze = 0
   if (fog?.probability != null) haze = Math.min(1, fog.probability)
   else if (fog?.measured_m != null) haze = fog.measured_m < 200 ? 0.9 : 0.5
-  else if (tripType !== 'school_bus') haze = Math.min(0.5, (w.cloud_pct || 0) / 300 + rate * 0.15)
+  else if (!['school_bus', 'fog_drive'].includes(tripType)) haze = Math.min(0.5, (w.cloud_pct || 0) / 300 + rate * 0.15)
   // Frost: the coldest road surface on the journey (ice trips) or the air (others) at or below 0 °C.
   const cold = Number.isFinite(w.surface_min_c) ? w.surface_min_c : w.temp_c
   return { snow, haze, frost: Number.isFinite(cold) && cold <= 0, ice: !!ice, source: 'plan' }

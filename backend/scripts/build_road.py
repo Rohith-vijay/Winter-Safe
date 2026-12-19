@@ -73,10 +73,13 @@ def route(start, end, cache):
     bbox = (min(start[1], end[1]) - m, min(start[0], end[0]) - m,
             max(start[1], end[1]) + m, max(start[0], end[0]) + m)
     nodes, graph = {}, {}
-    for f in osm_files(bbox, cache):
-        root = ET.parse(f).getroot()
+    # Two passes: every node first, then the ways, so a way that crosses a download tile's edge keeps
+    # the nodes that came in the neighbouring tile.
+    roots = [ET.parse(f).getroot() for f in osm_files(bbox, cache)]
+    for root in roots:
         for n in root.iter("node"):
             nodes[n.get("id")] = (float(n.get("lat")), float(n.get("lon")))
+    for root in roots:
         for w in root.iter("way"):
             tags = {t.get("k"): t.get("v") for t in w.iter("tag")}
             weight = ROAD_TYPES.get(tags.get("highway"))
@@ -87,8 +90,24 @@ def route(start, end, cache):
                 d = dist(nodes[a], nodes[b]) * weight
                 graph.setdefault(a, set()).add((b, d))
                 graph.setdefault(b, set()).add((a, d))
-    s = min(graph, key=lambda i: dist(nodes[i], start))
-    e = min(graph, key=lambda i: dist(nodes[i], end))
+    # Snap both ends onto the largest connected road network, so a nearby fragment (a cut way at the
+    # edge of the download, a private track) cannot leave the two ends unconnected.
+    seen, main = set(), set()
+    for root_id in graph:
+        if root_id in seen:
+            continue
+        comp, stack = set(), [root_id]
+        while stack:
+            u = stack.pop()
+            if u in comp:
+                continue
+            comp.add(u)
+            stack.extend(v for v, _ in graph[u] if v not in comp)
+        seen |= comp
+        if len(comp) > len(main):
+            main = comp
+    s = min(main, key=lambda i: dist(nodes[i], start))
+    e = min(main, key=lambda i: dist(nodes[i], end))
     best, prev, queue = {s: 0.0}, {}, [(0.0, s)]
     while queue:  # Dijkstra
         d, u = heapq.heappop(queue)

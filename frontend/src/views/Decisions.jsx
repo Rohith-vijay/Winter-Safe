@@ -6,7 +6,7 @@ import { fmtDate, fmtTime } from '../lib/time.js'
 import * as I from '../components/icons.jsx'
 import { useT } from '../i18n.js'
 
-const HAZARD = { school_bus: ['hz_fog', I.Fog], mountain_drive: ['hz_ice', I.Ice], maternal_move: ['hz_snow', I.Snow] }
+const HAZARD = { school_bus: ['hz_fog', I.Fog], fog_drive: ['hz_fog', I.Fog], mountain_drive: ['hz_ice', I.Ice], maternal_move: ['hz_snow', I.Snow] }
 const FILTERS = [['all', 'f_all'], ['school_bus', 'hz_fog'], ['mountain_drive', 'hz_ice'], ['maternal_move', 'hz_snow'], ['approved', 'f_approved']]
 
 // The record of care taken: every proposal, the facts it rested on, who approved it and what was sent.

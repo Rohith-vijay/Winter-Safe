@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import decisions, explain, geo, ice, plan, snow, store, visibility, winter_now, zones
+from . import decisions, explain, geo, ice, plan, snow, store, visibility, ways, winter_now, zones
 from .weather import (ARCHIVE_ONLY, ArchiveMissing, Hourly, metar, metar_archive, metar_doc, open_meteo_archive,
                       open_meteo_doc, parse_open_meteo)
 
@@ -366,7 +366,7 @@ def trip_plan(p, q, _b):
         built["wx_fetched_at"] = FETCHED.get() if mode == "live" else None  # shown as "forecast from HH:MM"
         # The shipped fog models were trained on every winter up to 2025-26, so a fog plan for any day up to
         # then replays a night the model has already seen: it shows behaviour, not accuracy (docs/ACCURACY.md).
-        built["seen_in_training"] = t["type"] == "school_bus" and at.date() <= FOG_TRAINED_THROUGH
+        built["seen_in_training"] = t["type"] in ("school_bus", "fog_drive") and at.date() <= FOG_TRAINED_THROUGH
         hit = (time.time(), built)
         _PLANS[key] = hit
     out = dict(hit[1])
@@ -390,10 +390,41 @@ def trip_plan(p, q, _b):
     return out
 
 
+# Airports with a trained fog model (lat, lon): used to cap confidence on routes far from them.
+STATIONS = {"VIDP": (28.5665, 77.1031), "VILK": (26.7606, 80.8893)}
+
+
+def _road_features(road_id: str) -> dict | None:
+    path = os.path.join(DATA, "road_features", f"{road_id}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _with_road_facts(t: dict, s: dict) -> dict:
+    """Fog trips: how far the route runs from the trained airport (median point), and OSM road features."""
+    t = dict(t)
+    if t.get("road_features_id"):
+        rf = _road_features(t["road_features_id"])
+        if rf:
+            t["road_features"] = {k: rf[k] for k in ("name", "road_km", "divided_share", "lanes_km", "lit_km",
+                                                     "lit_unknown_share", "source", "retrieved", "note")}
+            t.setdefault("route", rf["route"])
+    st = STATIONS.get(s.get("station"))
+    if st and t.get("route"):
+        d = sorted(geo.haversine_m(st[0], st[1], a, b) / 1000 for a, b in t["route"])
+        t["station_km"] = round(d[len(d) // 2], 1)
+    return t
+
+
 def _build_plan(t: dict, at: datetime) -> dict:
-    pub = {k: t[k] for k in ("id", "type", "name", "person", "contacts", "route_note", "destination") if k in t}
-    if t["type"] == "school_bus":
+    pub = {k: t[k] for k in ("id", "type", "name", "person", "contacts", "route_note", "destination", "history",
+                             "purpose", "group", "vehicle", "site") if k in t}
+    if t["type"] in ("school_bus", "fog_drive"):
         s = site(t["site"])
+        t = _with_road_facts(t, s)
+        pub |= {k: t[k] for k in ("station_km", "road_features") if k in t}
         model = fog_model(s["station"]) if s.get("station") else None
         evening = at.date() if at.hour >= 20 else at.date() - timedelta(days=1)
         outlook = clearing = observed = None
@@ -477,6 +508,8 @@ def _trip_points(t: dict) -> list:
     if t["type"] == "mountain_drive":
         road = ice.Road.load(t["road"])
         return [[float(a), float(b)] for a, b in zip(road.lat, road.lon)]
+    if "route" not in t and t.get("road_features_id"):
+        return (_road_features(t["road_features_id"]) or {}).get("route", [])
     return t["route"]
 
 
@@ -828,6 +861,31 @@ def trip_playback(p, q, _b):
     return out
 
 
+def trip_ways(p, q, _b):
+    """Transport options for the trip at ?t= (default: the plan's best departure), with the Winter Risk Index."""
+    t = trip(p["id"])
+    pl = trip_plan(p, q, {})
+    first_in = next((h["t"] for h in pl["hours"] if h.get("in_window") is not False), pl["hours"][0]["t"])
+    when = datetime.fromisoformat(q.get("t") or pl["brief"].get("best") or first_in)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=IST)
+    return ways.options(pl["trip"] | {"id": t["id"]}, pl, when)
+
+
+def fleet(_p, q, _b):
+    """Every bus trip from the same site, with its current proposal: the fleet view on the plan screen."""
+    out = []
+    for t in _json("trips.json")["trips"]:
+        if t.get("site") != q.get("site") or t["type"] != "school_bus":
+            continue
+        pl = trip_plan({"id": t["id"]}, q, {})
+        c = pl["card"]
+        out.append({"id": t["id"], "name": t["name"], "action": c["action"], "headline": c["headline"],
+                    "arrive_by": t.get("constraint", {}).get("arrive_by"), "no_low_risk": pl.get("no_low_risk", False),
+                    "route": t["route"]})
+    return {"site": q.get("site"), "trips": out}
+
+
 def winter_now_view(_p, q, _b):
     """Coarse fog and snow grid for the landing map: archived for the demo, shared for an hour live."""
     if q.get("demo") == "1":
@@ -849,6 +907,7 @@ ROUTES = {
     "POST /sos": sos, "POST /trips/{id}/start": trip_start, "POST /trips/{id}/arrived": trip_arrived,
     "POST /trips/{id}/location": trip_location, "GET /trips/{id}/journey": trip_journey,
     "GET /trips/{id}/playback": trip_playback, "GET /winter-now": winter_now_view,
+    "GET /trips/{id}/ways": trip_ways, "GET /fleet": fleet,
 }
 
 

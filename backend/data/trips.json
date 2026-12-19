@@ -1,55 +1,254 @@
 {
-  "_note": "Three DEMO trips. Route lines for the bus and the Gurez move are illustrative (approximate waypoints, not surveyed roads). The Gurez case is SYNTHETIC. demo_at pins the clock to a real past day whose archived weather ships with the repo.",
+  "_note": "DEMO trips. Route lines for the Lucknow buses and the Gurez move are illustrative (approximate waypoints, not surveyed roads). The Gurez case is SYNTHETIC. demo_at pins the clock to a real past day whose archived weather ships with the repo.",
   "trips": [
     {
       "id": "lko-bus-3",
       "type": "school_bus",
-      "purpose": "school", "group": "children", "vehicle": "bus",
+      "purpose": "school",
+      "group": "children",
+      "vehicle": "bus",
       "name": "Route 3 school bus, Lucknow",
       "person": "School transport head",
       "site": "lko-demo-school",
       "travel_minutes": 40,
-      "constraint": {"arrive_by": "07:45"},
+      "constraint": {
+        "arrive_by": "07:45"
+      },
       "contacts": [
-        {"role": "parents", "label": "Parents of route 3 (demo group)"},
-        {"role": "drivers", "label": "Route 3 driver and attendant (demo)"}
+        {
+          "role": "parents",
+          "label": "Parents of route 3 (demo group)"
+        },
+        {
+          "role": "drivers",
+          "label": "Route 3 driver and attendant (demo)"
+        }
       ],
-      "route": [[26.884, 81.020], [26.879, 81.008], [26.872, 80.995], [26.866, 80.983], [26.860, 80.971], [26.855, 80.960], [26.850, 80.950]],
+      "route": [
+        [
+          26.884,
+          81.02
+        ],
+        [
+          26.879,
+          81.008
+        ],
+        [
+          26.872,
+          80.995
+        ],
+        [
+          26.866,
+          80.983
+        ],
+        [
+          26.86,
+          80.971
+        ],
+        [
+          26.855,
+          80.96
+        ],
+        [
+          26.85,
+          80.95
+        ]
+      ],
       "route_note": "Illustrative route line from a depot to the demo school.",
+      "demo_at": "2025-12-16T20:00:00+05:30",
+      "demo_recheck_at": "2025-12-17T05:30:00+05:30"
+    },
+    {
+      "id": "lko-bus-5",
+      "type": "school_bus",
+      "purpose": "school",
+      "group": "children",
+      "vehicle": "bus",
+      "name": "Route 5 school bus, Lucknow",
+      "person": "School transport head",
+      "site": "lko-demo-school",
+      "travel_minutes": 35,
+      "constraint": {
+        "arrive_by": "07:45"
+      },
+      "contacts": [
+        {
+          "role": "parents",
+          "label": "Parents of route 5 (demo group)"
+        },
+        {
+          "role": "drivers",
+          "label": "Route 5 driver and attendant (demo)"
+        }
+      ],
+      "route": [
+        [
+          26.8,
+          80.905
+        ],
+        [
+          26.81,
+          80.915
+        ],
+        [
+          26.82,
+          80.925
+        ],
+        [
+          26.83,
+          80.933
+        ],
+        [
+          26.84,
+          80.942
+        ],
+        [
+          26.85,
+          80.95
+        ]
+      ],
+      "route_note": "Illustrative route line from the south of the city to the demo school. Not a surveyed bus route.",
       "demo_at": "2025-12-16T20:00:00+05:30",
       "demo_recheck_at": "2025-12-17T05:30:00+05:30"
     },
     {
       "id": "shimla-theog-day",
       "type": "mountain_drive",
-      "purpose": "day_trip", "group": "general", "vehicle": "car",
+      "purpose": "day_trip",
+      "group": "general",
+      "vehicle": "car",
       "name": "Day trip Dhalli to Theog and back",
       "person": "Family driving up for the day",
       "road": "dhalli-theog",
       "destination": "Theog",
       "speed_kmh": 25,
       "stay_hours": 2,
-      "constraint": {"back_by": "17:00"},
-      "contacts": [{"role": "family", "label": "Family at home (demo)"}],
+      "constraint": {
+        "back_by": "17:00"
+      },
+      "contacts": [
+        {
+          "role": "family",
+          "label": "Family at home (demo)"
+        }
+      ],
       "demo_at": "2026-01-24T07:00:00+05:30"
     },
     {
       "id": "gurez-move-g9",
       "type": "maternal_move",
-      "purpose": "medical_move", "group": "patient", "vehicle": "car",
+      "purpose": "medical_move",
+      "group": "patient",
+      "vehicle": "car",
       "name": "Move case G-009 from Dawar to Bandipora",
       "person": "ASHA worker, Dawar (demo)",
       "snow_road": "bandipora-gurez",
-      "case": {"id": "G-009", "village": "Dawar (demo)", "due_days": [6, 20], "high_risk": true, "travel_hours": 5,
-               "status": "listed", "synthetic": true},
-      "constraint": {"deadline_days": 6},
+      "case": {
+        "id": "G-009",
+        "village": "Dawar (demo)",
+        "due_days": [
+          6,
+          20
+        ],
+        "high_risk": true,
+        "travel_hours": 5,
+        "status": "listed",
+        "synthetic": true
+      },
+      "constraint": {
+        "deadline_days": 6
+      },
       "contacts": [
-        {"role": "family", "label": "Family of case G-009 (synthetic)"},
-        {"role": "health", "label": "Block Medical Officer, Gurez (demo)"}
+        {
+          "role": "family",
+          "label": "Family of case G-009 (synthetic)"
+        },
+        {
+          "role": "health",
+          "label": "Block Medical Officer, Gurez (demo)"
+        }
       ],
-      "route": [[34.656, 74.810], [34.640, 74.750], [34.580, 74.690], [34.520, 74.680], [34.470, 74.670], [34.419, 74.645]],
+      "route": [
+        [
+          34.656,
+          74.81
+        ],
+        [
+          34.64,
+          74.75
+        ],
+        [
+          34.58,
+          74.69
+        ],
+        [
+          34.52,
+          74.68
+        ],
+        [
+          34.47,
+          74.67
+        ],
+        [
+          34.419,
+          74.645
+        ]
+      ],
       "route_note": "Approximate waypoints Dawar - Razdan Pass - Bandipora.",
       "demo_at": "2026-01-21T08:00:00+05:30"
+    },
+    {
+      "id": "delhi-agra-dawn",
+      "type": "fog_drive",
+      "purpose": "day_trip",
+      "group": "general",
+      "vehicle": "car",
+      "name": "Dawn drive Delhi to Agra on the Yamuna Expressway",
+      "person": "Family driving to Agra for the day",
+      "site": "del-agra-start",
+      "road_features_id": "yamuna-expressway",
+      "travel_minutes": 150,
+      "constraint": {
+        "arrive_by": "10:30"
+      },
+      "contacts": [
+        {
+          "role": "family",
+          "label": "Family at home (demo)"
+        }
+      ],
+      "route_note": "Route line and road features from OpenStreetMap (Yamuna Expressway). Fog is forecast from Delhi airport only.",
+      "demo_at": "2025-12-28T20:00:00+05:30",
+      "demo_recheck_at": "2025-12-29T05:30:00+05:30"
+    },
+    {
+      "id": "manali-atal-day",
+      "type": "mountain_drive",
+      "purpose": "day_trip",
+      "group": "general",
+      "vehicle": "car",
+      "name": "Day trip Manali to the Atal Tunnel approach and back",
+      "person": "Tourist family driving up for the day",
+      "road": "manali-atal",
+      "destination": "Dhundi side of the Atal Tunnel",
+      "speed_kmh": 20,
+      "stay_hours": 2,
+      "constraint": {
+        "back_by": "17:00"
+      },
+      "contacts": [
+        {
+          "role": "family",
+          "label": "Family at home (demo)"
+        }
+      ],
+      "history": {
+        "text": "Black ice: six vehicles collided after an SUV skidded and overturned at Dhundi, on the approach to the south portal, 20 Feb 2022. No injuries were reported.",
+        "source": "The Tribune, 'Pile-up near Atal Tunnel in Manali', 21 Feb 2022",
+        "url": "https://www.tribuneindia.com/news/himachal/pile-up-near-atal-tunnel-in-manali-371612"
+      },
+      "route_note": "Road from OpenStreetMap at 200 m stretches; ends about 2 km short of Dhundi, where the OSM road stops connecting.",
+      "demo_at": "2026-01-04T07:00:00+05:30"
     }
   ]
 }

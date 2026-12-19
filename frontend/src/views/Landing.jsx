@@ -54,6 +54,12 @@ const PEOPLE = [
   { id: 'gurez-move-g9', kind: 'snow', Icon: I.Mother, role: 'p_snow_role', q: 'p_snow_q', when: 'p_snow_when', hazard: I.Snow },
 ]
 
+const MORE = [
+  { id: 'delhi-agra-dawn', Icon: I.Fog, name: 'more_agra', note: 'more_agra_note' },
+  { id: 'manali-atal-day', Icon: I.Ice, name: 'more_manali', note: 'more_manali_note' },
+  { id: 'lko-bus-5', Icon: I.Bus, name: 'more_bus5', note: 'more_bus5_note' },
+]
+
 export default function Landing() {
   const { t } = useT()
   const painted = useAfterPaint()
@@ -94,6 +100,12 @@ export default function Landing() {
             </a>
           ))}
         </div>
+        <h3 className="more-h">{t('more_title')}</h3>
+        <ul className="more-list">
+          {MORE.map((m) => (
+            <li key={m.id}><a href={`#plan/${m.id}`}><m.Icon size={16} /><span><b>{t(m.name)}</b><span className="muted">{t(m.note)}</span></span><I.Arrow size={14} /></a></li>
+          ))}
+        </ul>
         <p className="etah">{t('etah')}</p>
       </section>
 
