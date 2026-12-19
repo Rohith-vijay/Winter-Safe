@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { fx } from '../lib/atmosphere.js'
 import { api } from '../api.js'
 import { useT } from '../i18n.js'
 import { shareLinks } from '../lib/plan.js'
@@ -21,6 +22,7 @@ function localMessage(kind, pos, lang, dial) {
 export default function Sos({ tripId }) {
   const { t, lang } = useT()
   const [open, setOpen] = useState(false)
+  useEffect(() => { fx.setSos(open); return () => fx.setSos(false) }, [open])   // no effects on the SOS screen
   const [kind, setKind] = useState(null)
   const [pos, setPos] = useState(null)
   const [locState, setLocState] = useState('idle')

@@ -5,6 +5,7 @@ import { COLOR } from '../lib/colors.js'
 import { nearestHour } from '../lib/plan.js'
 import * as I from './icons.jsx'
 import './map.css'
+import { hasWebGL } from '../lib/webgl.js'
 
 // The map area of the plan screen: the 3D winter map (or the 2D map without WebGL), the zone legend,
 // the journey playback and the side-by-side comparison of two departures.
@@ -19,10 +20,6 @@ class Fallback extends React.Component {
   static getDerivedStateFromError() { return { failed: true } }
   componentDidCatch(e) { console.warn('3D map failed, showing 2D', e) }
   render() { return this.state.failed ? this.props.fallback : this.props.children }
-}
-
-function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
 }
 
 // Fetch the stretch-by-stretch timeline for one departure (cached per departure).
@@ -84,7 +81,7 @@ function Player({ data, progress, setProgress, playing, setPlaying, t, mini }) {
 }
 
 export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
-  const gl = useMemo(hasWebGL, [])
+  const gl = useMemo(() => hasWebGL(), [])
   const mountain = plan.trip.type === 'mountain_drive'
   const [flat, setFlat] = useState(!mountain)
   const [progress, setProgress] = useState(null)

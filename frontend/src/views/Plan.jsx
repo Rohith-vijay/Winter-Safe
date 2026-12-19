@@ -13,6 +13,7 @@ import * as I from '../components/icons.jsx'
 import { COLOR, WEIGHT } from '../lib/colors.js'
 // Leaflet (about 150 KB) loads in its own chunk after the strip and windows are on screen.
 import MapStage from '../components/MapStage.jsx'
+import { conditionsFor, fx } from '../lib/atmosphere.js'
 const AUDIENCE = { school_bus: 'parents', mountain_drive: 'family', maternal_move: 'family' }
 
 /** A number with its reason and source, readable on hover, focus and by screen readers. */
@@ -344,6 +345,9 @@ export default function Plan({ tripId, initialPhase }) {
   }
 
   const hour = plan?.hours[idx]
+  // The backdrop effects follow the selected hour's own forecast (snowfall, fog, frost).
+  useEffect(() => { fx.setConditions(hour ? conditionsFor(hour, plan.trip.type) : null) }, [hour, plan])
+  useEffect(() => () => fx.setConditions(null), [])
   // Tell the SOS sheet where and when we are, so in a replay it uses a point on this road at the selected hour.
   useEffect(() => {
     if (!plan) return

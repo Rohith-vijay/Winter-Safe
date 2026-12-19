@@ -1,0 +1,29 @@
+/* Weather-reactive effects (Part 2). Owned by the effects layer; everything here sits in the backdrop
+   (z-index -1) or on panel edges, never over text. Intensities come from lib/atmosphere.js. */
+.ws-fog {
+  position: absolute; inset: 0; pointer-events: none; transition: opacity .8s ease;
+  background:
+    radial-gradient(140% 60% at 50% 100%, rgba(226, 232, 240, .95), transparent 70%),
+    linear-gradient(180deg, rgba(241, 245, 249, .55), rgba(226, 232, 240, .9));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.ws-frost-edge { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease;
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 62%, rgba(219, 234, 254, .55) 82%, rgba(255, 255, 255, .9) 100%),
+    repeating-conic-gradient(from 10deg at 50% 50%, rgba(255, 255, 255, .0) 0 6deg, rgba(255, 255, 255, .22) 6deg 7deg);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 50%, transparent 66%, #000 92%);
+  mask-image: radial-gradient(120% 90% at 50% 50%, transparent 66%, #000 92%); }
+.fx-frost .ws-frost-edge { opacity: 1; }
+/* Frosted, crystalline panel edges when the road surface is predicted at or below 0 °C.
+   Only the border and an outer glow change, so text contrast inside the panel is untouched. */
+.app.fx-frost :is(.panel, .strip-wrap, .hour-detail, .map-card, .wm-legend, .player) {
+  border-color: rgba(191, 219, 254, .95);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 4px rgba(219, 234, 254, .45), 0 10px 28px -18px rgba(30, 58, 110, .3);
+}
+.fx-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--frost-strong, #fff); color: var(--ink-2); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.fx-btn[aria-pressed="false"] { color: var(--ink-3); }
+.top .fx-btn { margin-left: 8px; }
+@media (max-width: 760px) { .top .fx-btn { margin-left: auto; } .top .fx-btn + .lang-btn { margin-left: 0; } }
+@media (max-width: 520px) { .fx-btn .fx-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ws-fog, .ws-frost-edge { transition: none; } }

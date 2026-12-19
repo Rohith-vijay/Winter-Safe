@@ -477,3 +477,12 @@ Object.assign(STR.hi, {
   wm_label: 'खतरे के क्षेत्रों के साथ यात्रा सड़क का 3D नक्शा', wm_no_webgl: 'यह डिवाइस 3D नक्शा नहीं बना सकता, इसलिए सपाट नक्शा दिखाया गया है।',
   wm_snow_tone: '2,500 मी से ऊपर का सफ़ेद रंग सांकेतिक है, देखी गई बर्फ़ नहीं।',
 })
+
+Object.assign(STR.en, {
+  fx_label: 'Effects', fx_tip: 'Weather effects follow the selected trip and hour. Turn off to save battery.',
+  fx_low: 'Reduced: low battery or a lighter device.', fx_reduced: 'Off: your device asks for reduced motion.',
+})
+Object.assign(STR.hi, {
+  fx_label: 'प्रभाव', fx_tip: 'मौसम प्रभाव चुनी गई यात्रा और समय के अनुसार चलते हैं। बैटरी बचाने के लिए बंद करें।',
+  fx_low: 'कम: बैटरी कम है या डिवाइस हल्का है।', fx_reduced: 'बंद: आपके डिवाइस ने कम गति माँगी है।',
+})

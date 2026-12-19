@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import mountainsUrl from '../assets/mountains.svg'
+import { fx, useFx } from '../lib/atmosphere.js'
 
 // Page backdrop: icy sky, layered snowy mountains in mist along the bottom, and a canvas snowfall.
 // Purely decorative: fixed behind the content, hidden from screen readers, never takes clicks.
@@ -44,6 +45,10 @@ function Snowfall() {
     const sprites = [0, 0.45, 1.1].map((b) => [0, 1, 2].map(() => makeSprite(b, Math.random)))
     let w = 0, h = 0, raf = 0, last = 0, wind = 0
     const flakes = []
+    // Intensity follows the selected trip's forecast snowfall (lib/atmosphere.js); the tier follows the
+    // device and user rules. Read from the store without re-rendering React.
+    let snow = fx.get().conditions.snow, tier = fx.get().tier
+    const cap = () => (w < 760 ? 95 : 280) * (tier === 'low' ? 0.35 : 1)
 
     const rand = (a, b) => a + Math.random() * (b - a)
     const spawn = (p, anywhere) => {
@@ -53,7 +58,8 @@ function Snowfall() {
       p.r = tier === 0 ? rand(1, 1.8) : tier === 1 ? rand(1.9, 3) : rand(3.4, 5.2)
       p.x = Math.random() * w
       p.y = anywhere ? Math.random() * h : -p.r * 4 - Math.random() * h * 0.25 // staggered entry, no rows
-      p.vy = (16 + p.r * 11) * rand(0.7, 1.3) // px per second: nearer (larger) falls faster
+      p.r *= 0.85 + snow * 0.4
+      p.vy = (16 + p.r * 11) * rand(0.7, 1.3) * (0.5 + snow * 0.8) // px per second: nearer falls faster; heavier snow falls faster
       p.amp = rand(5, 16) * (tier === 2 ? 1.6 : 1) // horizontal sway, px per second
       p.freq = rand(0.12, 0.4)
       p.phase = Math.random() * Math.PI * 2
@@ -73,10 +79,13 @@ function Snowfall() {
       canvas.height = ch
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       // About one flake per 4.5k px², capped so phones stay light.
-      const want = Math.round(Math.min(w < 760 ? 95 : 280, (w * h) / 4500))
+      setCount()
+      for (const p of flakes) if (p.x > w) p.x = Math.random() * w
+    }
+    const setCount = () => {
+      const want = Math.round(Math.min(cap(), (w * h) / 4500) * Math.max(0.1, snow))
       while (flakes.length < want) flakes.push(spawn({}, true))
       flakes.length = want
-      for (const p of flakes) if (p.x > w) p.x = Math.random() * w
     }
 
     const frame = (now) => {
@@ -103,7 +112,8 @@ function Snowfall() {
     const start = () => {
       cancelAnimationFrame(raf)
       ctx.clearRect(0, 0, w, h)
-      if (motion.matches) return // reduced motion: no snowfall at all
+      // off: toggle, reduced motion or SOS; paused: tab hidden. Either way no frames are drawn.
+      if (motion.matches || tier === 'off' || tier === 'paused') return
       last = performance.now()
       raf = requestAnimationFrame(frame)
     }
@@ -112,7 +122,16 @@ function Snowfall() {
     start()
     window.addEventListener('resize', resize)
     motion.addEventListener('change', start)
+    const unsub = fx.subscribe(() => {
+      const s2 = fx.get()
+      if (s2.conditions.snow === snow && s2.tier === tier) return
+      const was = tier
+      snow = s2.conditions.snow; tier = s2.tier
+      setCount()
+      if (was !== tier) start()
+    })
     return () => {
+      unsub()
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
       motion.removeEventListener('change', start)
@@ -123,10 +142,15 @@ function Snowfall() {
 }
 
 export default function WinterSky() {
+  const { conditions: c, tier } = useFx()
+  const on = tier !== 'off'
   return (
-    <div className="winter-sky" aria-hidden="true">
+    <div className={`winter-sky ${on && c.frost ? 'fx-frost' : ''}`} aria-hidden="true">
       {/* Mountains: a static, seeded SVG (src/assets/mountains.svg). Three ridges, far ones lighter and blurred. */}
       <img className="ws-mountains" src={mountainsUrl} alt="" decoding="async" />
+      {/* Fog haze sits in the backdrop, under every panel, so it never covers data. Opacity from the hour's fog. */}
+      <div className="ws-fog" style={{ opacity: on ? c.haze * 0.85 : 0 }} />
+      <div className="ws-frost-edge" />
       <Snowfall />
     </div>
   )

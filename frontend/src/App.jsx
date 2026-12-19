@@ -3,6 +3,7 @@ import Landing from './views/Landing.jsx'
 import Sos from './views/Sos.jsx'
 import DemoBar from './components/DemoBar.jsx'
 import WinterSky from './components/WinterSky.jsx'
+import { fx, useFx } from './lib/atmosphere.js'
 import { DEMO } from './lib/demo.js'
 import { ToastProvider, SkeletonCard } from './components/ui.jsx'
 import { api } from './api.js'
@@ -41,6 +42,9 @@ function useCards(active) {
 function Shell() {
   const { t, lang, setLang } = useT()
   const [route, setRoute] = useState(parseHash)
+  const fxs = useFx()
+  // Off the plan screen there is no trip hour: effects fall back to the normal few drifting flakes.
+  useEffect(() => { if (route.screen !== 'plan') fx.setConditions(null) }, [route.screen])
   const cards = useCards(route.screen === 'log')
   useEffect(() => {
     const on = () => { setRoute(parseHash()); window.scrollTo({ top: 0 }) }
@@ -58,7 +62,7 @@ function Shell() {
   ]
 
   return (
-    <div className={`app screen-${route.screen}`}>
+    <div className={`app screen-${route.screen} ${fxs.tier !== 'off' && fxs.conditions.frost ? 'fx-frost' : ''}`}>
       <WinterSky />
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
@@ -71,6 +75,10 @@ function Shell() {
             <a key={x.id} href={x.href} className={route.screen === x.id ? 'on' : ''} aria-current={route.screen === x.id ? 'page' : undefined}>{x.label}</a>
           ))}
         </nav>
+        <button className="fx-btn" onClick={() => fx.setToggle(!fxs.toggle)} aria-pressed={fxs.toggle}
+          title={fxs.reducedMotion ? t('fx_reduced') : fxs.tier === 'low' ? t('fx_low') : t('fx_tip')}>
+          <I.Snow size={15} /> <span className="fx-label">{t('fx_label')}</span>
+        </button>
         <button className="lang-btn" onClick={() => setLang(lang === 'en' ? 'hi' : 'en')} lang={lang === 'en' ? 'hi' : 'en'}
           aria-label={lang === 'en' ? 'हिन्दी में देखें' : 'View in English'}>
           <I.Globe size={16} /> {t('lang_other')}
