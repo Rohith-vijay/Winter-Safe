@@ -26,7 +26,11 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub "repo:${Repo}:ref:refs/heads/main"
+                # GitHub sends the owner and repository IDs in the subject (repo:owner@id/name@id:...): the IDs
+                # stop a re-created repository with the same name from using this role. The older form is kept too.
+                token.actions.githubusercontent.com:sub:
+                  - !Sub "repo:${Repo}:ref:refs/heads/main"
+                  - "repo:Rohith-vijay@221788616/Winter-Safe@1501031515:ref:refs/heads/main"
       Policies:
         - PolicyName: winter-safe-deploy
           PolicyDocument:
