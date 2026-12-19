@@ -1,5 +1,5 @@
 {
- "_note": "Public facilities from OpenStreetMap contributors (ODbL), via the Overpass API. Names and positions only; check locally before relying on them.",
+ "_note": "Public facilities from OpenStreetMap contributors (ODbL), via the Overpass API. Names and positions only; check locally before relying on them. Manali and Yamuna Expressway areas added on 2026-12-19 via Nominatim (Overpass was unavailable).",
  "retrieved": "2026-12-18",
  "facilities": [
   {
@@ -2206,6 +2206,438 @@
    "emergency": null,
    "lat": 34.63368,
    "lon": 74.83
+  },
+  {
+   "id": "osm-n3041244957",
+   "area": "manali-atal",
+   "name": "Mission Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 32.24499,
+   "lon": 77.18862
+  },
+  {
+   "id": "osm-n3042955724",
+   "area": "manali-atal",
+   "name": "Civil Hospital, Manali",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 32.23876,
+   "lon": 77.18777
+  },
+  {
+   "id": "osm-n3042985801",
+   "area": "manali-atal",
+   "name": "Dr Behl's Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 32.24533,
+   "lon": 77.18931
+  },
+  {
+   "id": "osm-n7007287760",
+   "area": "manali-atal",
+   "name": "Civil Hospital, Manali",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 32.24589,
+   "lon": 77.18597
+  },
+  {
+   "id": "osm-n7642218118",
+   "area": "manali-atal",
+   "name": "Manu Diagnostic Centre and Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 32.24184,
+   "lon": 77.18779
+  },
+  {
+   "id": "osm-w900573232",
+   "area": "manali-atal",
+   "name": "Lady Willingdon Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 32.245,
+   "lon": 77.18853
+  },
+  {
+   "id": "osm-w373574052",
+   "area": "yamuna-expressway",
+   "name": "Sanjeevni Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.22931,
+   "lon": 78.00727
+  },
+  {
+   "id": "osm-n3127195264",
+   "area": "yamuna-expressway",
+   "name": "A.S. Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.19179,
+   "lon": 77.9843
+  },
+  {
+   "id": "osm-n7021128460",
+   "area": "yamuna-expressway",
+   "name": "Shirdi Sai Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.20528,
+   "lon": 77.97792
+  },
+  {
+   "id": "osm-n2653409128",
+   "area": "yamuna-expressway",
+   "name": "Pushpanjali Hospital and Research Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.19699,
+   "lon": 77.99731
+  },
+  {
+   "id": "osm-n7511120041",
+   "area": "yamuna-expressway",
+   "name": "G M Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.10433,
+   "lon": 78.07076
+  },
+  {
+   "id": "osm-n7511120037",
+   "area": "yamuna-expressway",
+   "name": "Help Agra Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.18631,
+   "lon": 78.00804
+  },
+  {
+   "id": "osm-n7018312254",
+   "area": "yamuna-expressway",
+   "name": "HR Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.20095,
+   "lon": 77.95397
+  },
+  {
+   "id": "osm-n7511120086",
+   "area": "yamuna-expressway",
+   "name": "Anjani Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.19451,
+   "lon": 77.96647
+  },
+  {
+   "id": "osm-n3079659981",
+   "area": "yamuna-expressway",
+   "name": "Jai Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.2093,
+   "lon": 78.00796
+  },
+  {
+   "id": "osm-n7020886881",
+   "area": "yamuna-expressway",
+   "name": "Maheshwari Hospital Pvt Ltd,",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.50592,
+   "lon": 77.67903
+  },
+  {
+   "id": "osm-n12595654340",
+   "area": "yamuna-expressway",
+   "name": "Rohit Kidney Stone and Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.49912,
+   "lon": 77.65359
+  },
+  {
+   "id": "osm-n7027409447",
+   "area": "yamuna-expressway",
+   "name": "Shri Laxmi Life Line Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.56056,
+   "lon": 77.68156
+  },
+  {
+   "id": "osm-n6902109749",
+   "area": "yamuna-expressway",
+   "name": "K.D. Medical College Hospital & Research Center Trauma Center",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.6495,
+   "lon": 77.55098
+  },
+  {
+   "id": "osm-n7034986741",
+   "area": "yamuna-expressway",
+   "name": "G.R. Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.78794,
+   "lon": 77.43971
+  },
+  {
+   "id": "osm-w1360619837",
+   "area": "yamuna-expressway",
+   "name": "Deendayal Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.90445,
+   "lon": 78.10043
+  },
+  {
+   "id": "osm-n7489609721",
+   "area": "yamuna-expressway",
+   "name": "Vs Juneja Memorial Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.87658,
+   "lon": 78.07535
+  },
+  {
+   "id": "osm-n7025894892",
+   "area": "yamuna-expressway",
+   "name": "Chaudhary Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.89585,
+   "lon": 78.08926
+  },
+  {
+   "id": "osm-n7489609824",
+   "area": "yamuna-expressway",
+   "name": "Chandra Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.88204,
+   "lon": 78.06222
+  },
+  {
+   "id": "osm-n7489609792",
+   "area": "yamuna-expressway",
+   "name": "Shri Radha Madhav Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.89783,
+   "lon": 78.09169
+  },
+  {
+   "id": "osm-n7489609724",
+   "area": "yamuna-expressway",
+   "name": "Jeevan Dhara Hospital, Aligarh",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.88471,
+   "lon": 78.0808
+  },
+  {
+   "id": "osm-n7489609869",
+   "area": "yamuna-expressway",
+   "name": "Ratan Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.88431,
+   "lon": 78.0749
+  },
+  {
+   "id": "osm-n7489609834",
+   "area": "yamuna-expressway",
+   "name": "Aligarh National Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.87992,
+   "lon": 78.06646
+  },
+  {
+   "id": "osm-n7489609852",
+   "area": "yamuna-expressway",
+   "name": "Rammurti Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.98475,
+   "lon": 78.05466
+  },
+  {
+   "id": "osm-n7489609761",
+   "area": "yamuna-expressway",
+   "name": "City Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.90668,
+   "lon": 78.08431
+  },
+  {
+   "id": "osm-n7489609785",
+   "area": "yamuna-expressway",
+   "name": "Sig Hospital and Dental Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.92056,
+   "lon": 78.08954
+  },
+  {
+   "id": "osm-n7025610733",
+   "area": "yamuna-expressway",
+   "name": "Firoz Specialist Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.91341,
+   "lon": 78.08565
+  },
+  {
+   "id": "osm-n7489609795",
+   "area": "yamuna-expressway",
+   "name": "Mansi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.91406,
+   "lon": 78.03569
+  },
+  {
+   "id": "osm-n7489609736",
+   "area": "yamuna-expressway",
+   "name": "M.Y. Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.944,
+   "lon": 78.08483
+  },
+  {
+   "id": "osm-n7038128644",
+   "area": "yamuna-expressway",
+   "name": "Jawaharlal Nehru Medical College Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.91896,
+   "lon": 78.0858
+  },
+  {
+   "id": "osm-n7489609772",
+   "area": "yamuna-expressway",
+   "name": "Care Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.94604,
+   "lon": 78.07982
+  },
+  {
+   "id": "osm-n7489609842",
+   "area": "yamuna-expressway",
+   "name": "Jeevan Jyoti Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.90405,
+   "lon": 78.04841
+  },
+  {
+   "id": "osm-n7489609799",
+   "area": "yamuna-expressway",
+   "name": "Sidra Hospital & Kidney Care Centre",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.90507,
+   "lon": 78.08079
+  },
+  {
+   "id": "osm-n14051214389",
+   "area": "yamuna-expressway",
+   "name": "Vrinda Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.88882,
+   "lon": 78.03278
+  },
+  {
+   "id": "osm-n7489609818",
+   "area": "yamuna-expressway",
+   "name": "Urban Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.87834,
+   "lon": 78.08677
+  },
+  {
+   "id": "osm-n7489609744",
+   "area": "yamuna-expressway",
+   "name": "O Max Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.85217,
+   "lon": 78.0765
+  },
+  {
+   "id": "osm-n7489609827",
+   "area": "yamuna-expressway",
+   "name": "Police Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.9003,
+   "lon": 78.06947
+  },
+  {
+   "id": "osm-n7498021921",
+   "area": "yamuna-expressway",
+   "name": "Shri Ram Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.59993,
+   "lon": 78.05157
+  },
+  {
+   "id": "osm-n7034879760",
+   "area": "yamuna-expressway",
+   "name": "Jindal Super Speciality Hospital - Bharatpur",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.23031,
+   "lon": 77.47797
+  },
+  {
+   "id": "osm-n7028038331",
+   "area": "yamuna-expressway",
+   "name": "Kalsi Hospital",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.21008,
+   "lon": 77.48043
+  },
+  {
+   "id": "osm-n7037447191",
+   "area": "yamuna-expressway",
+   "name": "Rastogi Hospital and Maternity Home",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.23172,
+   "lon": 77.4895
+  },
+  {
+   "id": "osm-n7489609747",
+   "area": "yamuna-expressway",
+   "name": "Pt.Bhavani Shankar Ayurveda Health Centre & Yogashrama",
+   "kind": "hospital",
+   "emergency": null,
+   "lat": 27.87643,
+   "lon": 78.09358
+  },
+  {
+   "id": "osm-w1330195548",
+   "area": "yamuna-expressway",
+   "name": "Health and wellness centre, SNU",
+   "kind": "clinic",
+   "emergency": null,
+   "lat": 28.52707,
+   "lon": 77.57265
   }
  ]
 }

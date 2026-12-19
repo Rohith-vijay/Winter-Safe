@@ -689,7 +689,7 @@ _TIMERS: dict[str, object] = {}
 
 
 def _travel_minutes(t: dict) -> int:
-    if t["type"] == "school_bus":
+    if t["type"] in ("school_bus", "fog_drive"):
         return int(t.get("travel_minutes", 40))
     if t["type"] == "mountain_drive":
         road = ice.Road.load(t["road"])
@@ -831,13 +831,13 @@ def trip_playback(p, q, _b):
         out["water"] = j["water"]
         return out
     # Fog and snow trips: walk the route polyline at the plan's travel time.
-    pts = t["route"]
+    pts = _trip_points(t)
     km = [0.0]
     for a, b in zip(pts, pts[1:]):
         km.append(km[-1] + geo.haversine_m(a[0], a[1], b[0], b[1]) / 1000)
     total = km[-1] or 1.0
-    travel = timedelta(minutes=t.get("travel_minutes", 40)) if t["type"] == "school_bus" else \
-        timedelta(hours=t["case"]["travel_hours"])
+    travel = timedelta(minutes=t.get("travel_minutes", 40)) if t["type"] in ("school_bus", "fog_drive") \
+        else timedelta(hours=t["case"]["travel_hours"])
     rows = {h["t"]: h for h in pl["hours"]}
     step = timedelta(hours=pl["step_hours"])
     for i in range(len(pts) - 1):
@@ -967,14 +967,14 @@ def evening_job(_event=None, _ctx=None):
     """EventBridge at 20:15 IST: outlook card for every site with a fog model, and a plan for every bus trip."""
     made = []
     for s in _json("sites.json")["sites"]:
-        if s.get("station"):
+        if s.get("station") and s.get("routes"):          # school sites only; trip start points get trip plans
             made.append(site_outlook({"id": s["id"]}, {}, {})["id"])
-    return {"cards": made + _plan_trips("school_bus")}
+    return {"cards": made + _plan_trips("school_bus") + _plan_trips("fog_drive")}
 
 
 def dawn_job(_event=None, _ctx=None):
     """EventBridge at 05:30 IST: re-plan bus trips with the latest airport observation (the dawn re-check)."""
-    return {"cards": _plan_trips("school_bus")}
+    return {"cards": _plan_trips("school_bus") + _plan_trips("fog_drive")}
 
 
 def _plan_trips(kind: str) -> list[str]:

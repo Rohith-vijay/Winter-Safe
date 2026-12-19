@@ -1,4 +1,4 @@
-"""Build data/facilities.json: public hospitals near the three demo trips, from OpenStreetMap (Overpass API).
+"""Build data/facilities.json: public hospitals near the demo trips, from OpenStreetMap (Overpass API).
 
     python scripts/build_facilities.py
 
@@ -16,6 +16,8 @@ AREAS = {  # south, west, north, east
     "lucknow": (26.78, 80.88, 26.95, 81.08),
     "shimla-theog": (31.05, 77.12, 31.20, 77.40),
     "gurez-bandipora": (34.35, 74.55, 34.72, 74.95),
+    "manali-atal": (32.18, 77.10, 32.40, 77.25),
+    "yamuna-expressway": (27.10, 77.40, 28.62, 78.20),
 }
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "facilities.json")
 

@@ -17,8 +17,25 @@ def hav(a, b):
     return 2 * 6371000 * math.asin(math.sqrt(h))
 
 
+# The expressway runs Pari Chowk (Greater Noida) to Kuberpur (Agra). OSM also names part of the Agra ring road
+# "Yamuna Expressway"; anything past Kuberpur is dropped.
+START, END = (28.4631, 77.5081), (27.2230, 78.1309)
+
+
+def progress(p):
+    """Kilometres along the straight start-end line (a projection), for ordering and cutting."""
+    k = 111.32
+    c = math.cos(math.radians((START[0] + END[0]) / 2))
+    vx, vy = (END[1] - START[1]) * k * c, (END[0] - START[0]) * k
+    px, py = (p[1] - START[1]) * k * c, (p[0] - START[0]) * k
+    n = math.hypot(vx, vy)
+    return (px * vx + py * vy) / n, n
+
+
 def main(road_id, name, path):
     ways = [w for w in json.load(open(path, encoding="utf-8"))["elements"] if w["tags"].get("highway") == "motorway"]
+    full = progress(END)[1]
+    ways = [w for w in ways if min(progress((p["lat"], p["lon"]))[0] for p in w["geometry"]) < full - 0.5]
     tot, lit, divided, lanes = 0.0, {"yes": 0.0, "no": 0.0, "unknown": 0.0}, 0.0, {}
     south = []
     for w in ways:
@@ -32,14 +49,15 @@ def main(road_id, name, path):
         lanes[w["tags"].get("lanes", "unknown")] = lanes.get(w["tags"].get("lanes", "unknown"), 0) + L
         if w["tags"].get("oneway") == "yes" and g[0][0] > g[-1][0]:      # the southbound carriageway
             south.append(g)
-    # Order the southbound pieces along the road (north-west to south-east) and thin to about 1 point per km.
-    start = (28.45, 77.50)
-    south.sort(key=lambda g: hav(start, g[0]))
+    # Order the southbound points by progress along the road and keep one about every 500 m that moves forward.
+    pts = sorted((p for g in south for p in g), key=lambda p: progress(p)[0])
     line, last = [], None
-    for g in south:
-        for p in g:
-            if last is None or hav(last, p) > 1000:
-                line.append([round(p[0], 5), round(p[1], 5)]); last = p
+    for p in pts:
+        t = progress(p)[0]
+        if t > full:
+            break
+        if last is None or t - last > 0.5:
+            line.append([round(p[0], 5), round(p[1], 5)]); last = t
     km = lambda x: round(x / 2000, 1)      # both carriageways are mapped: halve for road length
     out = {
         "id": road_id, "name": name, "source": "OpenStreetMap contributors (ODbL), via Overpass API",

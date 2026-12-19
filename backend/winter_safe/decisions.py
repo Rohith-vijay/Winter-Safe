@@ -296,7 +296,7 @@ def trip_snow(trip: dict, plan: dict, pri: dict, outlook: dict) -> dict:
 # ---------------------------------------------------------------- live reports and overdue checks
 
 KIND_TEXT = {"fog": "dense fog", "skid": "a skid or ice", "closure": "a road closure"}
-PROFILE = {"school_bus": "school_bus", "mountain_drive": "mountain_drive", "maternal_move": "maternal_move"}
+PROFILE = {"school_bus": "school_bus", "fog_drive": "fog_drive", "mountain_drive": "mountain_drive", "maternal_move": "maternal_move"}
 
 
 def report_hold(trip: dict, report: dict, where: dict) -> dict:

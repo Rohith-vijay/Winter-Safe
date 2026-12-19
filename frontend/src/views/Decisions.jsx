@@ -14,7 +14,7 @@ export default function Decisions({ cards }) {
   const { t } = useT()
   const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(null)
-  const rows = (cards || []).filter((c) => filter === 'all' || c.profile === filter || (filter === 'approved' && c.status === 'approved'))
+  const rows = (cards || []).filter((c) => filter === 'all' || c.profile === filter || (filter === 'school_bus' && c.profile === 'fog_drive') || (filter === 'approved' && c.status === 'approved'))
   const days = []
   for (const c of rows) {
     const d = fmtDate(c.created)

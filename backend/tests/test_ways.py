@@ -66,3 +66,38 @@ def test_manali_trip_has_a_cited_history_and_a_real_road():
     code, p = call("GET /trips/{id}/plan", {"id": "manali-atal-day"}, {"demo": "1"})
     assert code == 200 and p["trip"]["history"]["source"]
     assert len(p["route"]) > 90 and p["route"][-1][2] > 18   # 200 m stretches over 18.5 km of OSM road
+
+
+# ---- found in the 19 Dec walkthrough of the site
+
+def test_every_trip_endpoint_works_for_every_trip():
+    for t in api._json("trips.json")["trips"]:
+        p = {"id": t["id"]}
+        for route in ("GET /trips/{id}/plan", "GET /trips/{id}/playback", "GET /trips/{id}/ways"):
+            code, d = call(route, p, {"demo": "1"})
+            assert code == 200, (t["id"], route, d)
+        assert api._travel_minutes(t) > 0
+        assert len(api._trip_points(t)) >= 2
+
+
+def test_every_trip_has_hospitals_within_60_km():
+    from winter_safe import geo
+    fac = api._json("facilities.json")["facilities"]
+    for t in api._json("trips.json")["trips"]:
+        pts = api._trip_points(t)
+        for p in (pts[0], pts[len(pts) // 2], pts[-1]):
+            assert any(geo.haversine_m(p[0], p[1], f["lat"], f["lon"]) <= 60_000 for f in fac), t["id"]
+
+
+def test_expressway_line_follows_the_road_and_stops_at_kuberpur():
+    from winter_safe import geo
+    pts = api._road_features("yamuna-expressway")["route"]
+    steps = [geo.haversine_m(*a, *b) for a, b in zip(pts, pts[1:])]
+    assert max(steps) < 2500                                    # no jumps
+    assert 155 < sum(steps) / 1000 < 175                        # the expressway is about 165 km
+    assert geo.haversine_m(*pts[-1], 27.2230, 78.1309) < 3000   # ends at Kuberpur, not on the Agra ring road
+
+
+def test_trip_start_points_get_no_school_outlook_card():
+    s = api.site("del-agra-start")
+    assert not s.get("routes")      # evening_job only writes school outlook cards for sites with bus routes
