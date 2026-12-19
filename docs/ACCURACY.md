@@ -21,7 +21,7 @@ What helped: dew-point depression at 8 pm and its change since the afternoon, ev
 
 An early version accidentally used observations from after 8 pm. That was found and removed before these numbers were produced.
 
-The demo replay (Lucknow, evening of 16 December 2025, outlook 57%; 48 m measured at 5:30 am on 17 December) falls inside the training data, which runs through winter 2025-26. It shows how the app behaves on a real night; it is **not** evidence of accuracy. The table above is.
+The demo replay (Lucknow, evening of 16 December 2025, outlook 57%; 48 m measured at 5:30 am on 17 December) falls inside the training data, which runs through winter 2025-26: it is **seen in training**. The app says so on screen (a "Seen in training" tag and a note on every fog plan for a day up to 31 March 2026). It shows how the app behaves on a real night; it is **not** evidence of accuracy. The table above is. We did not swap in a night from the current winter (2026-27, the only one the shipped model has not seen), because choosing that night by hand would itself be a selection.
 
 Limits: the model has not been tested away from Delhi and Lucknow airports. An earlier test at Vijayawada airport caught only 3 of 71 fog mornings, so there is no forecast there.
 

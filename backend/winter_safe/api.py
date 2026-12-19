@@ -76,6 +76,7 @@ def weather(lat: float, lon: float, day: date | None = None, days_after: int = 1
     return wx
 
 
+FOG_TRAINED_THROUGH = date(2026, 3, 31)  # last day of the last winter in the fog models' training data
 WX_FRESH_S = 3600        # a live forecast is shared by every Lambda instance for 1 hour
 WX_KEEP_S = 6 * 3600     # if Open-Meteo refuses us (rate limit, outage), serve the last copy for up to 6 h
 METAR_FRESH_S = 600      # airport observations change every 30-60 min
@@ -362,6 +363,9 @@ def trip_plan(p, q, _b):
         FETCHED.set(None)
         built = _build_plan(t, at)
         built["wx_fetched_at"] = FETCHED.get() if mode == "live" else None  # shown as "forecast from HH:MM"
+        # The shipped fog models were trained on every winter up to 2025-26, so a fog plan for any day up to
+        # then replays a night the model has already seen: it shows behaviour, not accuracy (docs/ACCURACY.md).
+        built["seen_in_training"] = t["type"] == "school_bus" and at.date() <= FOG_TRAINED_THROUGH
         hit = (time.time(), built)
         _PLANS[key] = hit
     out = dict(hit[1])

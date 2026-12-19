@@ -155,7 +155,7 @@ python scripts/build_facilities.py                    # hospitals near each trip
 
 ## Limits (what it cannot do)
 
-* **The fog replay is not an out-of-sample test.** The 16 Dec 2025 evening is inside the model's training data, which runs through winter 2025–26. The back-test numbers above are the out-of-sample evidence.
+* **The fog replay is not an out-of-sample test.** The 16 Dec 2025 evening is inside the model's training data, which runs through winter 2025–26. The back-test numbers above are the out-of-sample evidence. The plan screen labels that night "Seen in training".
 * **Routes are illustrative.** The Lucknow bus line and the Gurez route (Dawar → Razdan → Bandipora) are approximate. Only Dhalli–Theog follows the real road at 200 m resolution.
 * **Synthetic data:** pregnancy case G-009 and the contacts are synthetic. The 30 cm snow closure line is a placeholder.
 * **Ice is not validated** against pavement sensors (none are public for these roads). It is checked against terrain shade and satellite surface temperatures, carries ±2 °C, and never reports a road as clear.
