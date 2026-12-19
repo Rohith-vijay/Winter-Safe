@@ -101,3 +101,17 @@ def test_expressway_line_follows_the_road_and_stops_at_kuberpur():
 def test_trip_start_points_get_no_school_outlook_card():
     s = api.site("del-agra-start")
     assert not s.get("routes")      # evening_job only writes school outlook cards for sites with bus routes
+
+
+def test_every_trip_lists_real_places_along_its_route():
+    from winter_safe import geo
+    along = api._json("landmarks.json")["trips"]
+    for t in api._json("trips.json")["trips"]:
+        rows = along[t["id"]]
+        assert len(rows) >= 3, t["id"]
+        assert [r["km"] for r in rows] == sorted(r["km"] for r in rows)
+        pts = api._trip_points(t)
+        for r in rows:            # each place was sampled on the route itself
+            assert min(geo.haversine_m(r["lat"], r["lon"], p[0], p[1]) for p in pts) < 300
+    names = [r["name"] for r in along["shimla-theog-day"]]
+    assert names[0] == "Dhalli" and "Kufri" in names and names[-1] == "Theog"

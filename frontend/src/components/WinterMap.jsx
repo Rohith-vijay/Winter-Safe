@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
+import { satelliteStyle } from '../lib/basemap.js'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { COLOR } from '../lib/colors.js'
 
@@ -7,7 +8,7 @@ import { COLOR } from '../lib/colors.js'
 // Terrain Tiles on AWS Open Data (Terrarium PNG), hillshade, sky and haze, and the trip's zones drawn on the road.
 // Lazy-loaded by Plan.jsx; Plan falls back to the Leaflet 2D map when WebGL is unavailable.
 
-export const STYLE = 'https://tiles.openfreemap.org/styles/positron'
+export const STYLE = 'https://tiles.openfreemap.org/styles/liberty'   // labels only; the base is satellite (lib/basemap.js)
 export const DEM = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'
 // Above this the terrain gets a white tone. Illustrative, not observed snow cover (the legend says so).
 export const SNOW_TONE_M = 2500
@@ -74,28 +75,34 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
   // ---- create once
   useEffect(() => {
     setLoaded(false)
+    let dead = false
+    let m = null
     const pts = plan.route.map((r) => [r[1], r[0]])
     const b = pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]))
-    const m = new maplibregl.Map({
-      container: el.current, style: STYLE, bounds: b, fitBoundsOptions: { padding: 48 },
+    satelliteStyle().then((style) => {
+    if (dead || !el.current) return
+    m = new maplibregl.Map({
+      container: el.current, style, bounds: b, fitBoundsOptions: { padding: 48 },
       attributionControl: { compact: true }, maxPitch: 75, cooperativeGestures: false, dragRotate: true,
     })
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
     m.on('load', () => {
-      // Quieter base: fewer labels and points of interest so the road and zones carry the meaning.
-      for (const l of m.getStyle().layers) {
-        if (l.type === 'symbol' && /poi|housenumber|transit|aeroway/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none')
-      }
+      // Satellite imagery with OSM place names, points of interest and peaks (lib/basemap.js).
       const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id
       m.addSource('dem', { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 14,
         attribution: 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a>' })
       m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem',
-        paint: { 'hillshade-shadow-color': '#5b6b80', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#8a99ad', 'hillshade-exaggeration': 0.45 } }, firstSymbol)
-      try {   // color-relief needs MapLibre 5.6+; skip quietly if not available
-        m.addLayer({ id: 'snow-tone', type: 'color-relief', source: 'dem',
-          paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], SNOW_TONE_M - 300, 'rgba(255,255,255,0)', SNOW_TONE_M, 'rgba(255,255,255,0.55)', SNOW_TONE_M + 1500, 'rgba(255,255,255,0.8)'] } }, 'hillshade')
-      } catch { /* older engine: no snow tone */ }
+        paint: { 'hillshade-shadow-color': '#0b1220', 'hillshade-highlight-color': 'rgba(255,255,255,0)', 'hillshade-accent-color': '#1e293b', 'hillshade-exaggeration': 0.25 } }, firstSymbol)
 
+      // Places the route passes through (OpenStreetMap, data/landmarks.json): a dot and a name at each.
+      m.addSource('along', { type: 'geojson', data: fc((plan.trip.along || []).map((p) => ({ type: 'Feature',
+        properties: { label: p.name, km: p.km }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }))) })
+      m.addLayer({ id: 'along-dot', type: 'circle', source: 'along',
+        paint: { 'circle-radius': 4, 'circle-color': '#ffffff', 'circle-stroke-color': '#0f172a', 'circle-stroke-width': 1.5 } })
+      m.addLayer({ id: 'along-label', type: 'symbol', source: 'along',
+        layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.1],
+          'text-anchor': 'top', 'text-optional': true },
+        paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(15,23,42,0.9)', 'text-halo-width': 1.6 } })
       m.addSource('route', { type: 'geojson', data: fc([]) })
       const lvl = ['match', ['get', 'level'], 'avoid', COLOR.avoid, 'caution', COLOR.caution, COLOR.go]
       m.addLayer({ id: 'r-halo', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0f172a', 'line-opacity': 0.18, 'line-width': 15 } })
@@ -122,7 +129,8 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
     m.on('idle', reseat)
     m.on('terrain', reseat)
     map.current = m
-    return () => { ready.current = false; setLoaded(false); car.current = null; m.remove() }
+    })
+    return () => { dead = true; ready.current = false; setLoaded(false); car.current = null; m?.remove(); map.current = null }
   }, [plan.trip.id])
 
   // ---- 2D / 3D
@@ -146,7 +154,7 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
     const m = map.current
     if (!m || !loaded) return
     const h = hazeFor(hour)
-    m.setSky({ 'sky-color': '#bfd3ea', 'horizon-color': '#eaf0f6', 'fog-color': '#e6ebf1',
+    m.setSky({ 'sky-color': '#bfd3ea', 'horizon-color': '#eaf0f6', 'fog-color': '#b8c4d2',
       'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.3 + h * 0.6, 'fog-ground-blend': Math.max(0.05, 0.9 - h), 'atmosphere-blend': 0.6 })
   }, [hour, loaded])
 

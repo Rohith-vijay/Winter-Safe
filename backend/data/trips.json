@@ -227,7 +227,7 @@
       "purpose": "day_trip",
       "group": "general",
       "vehicle": "car",
-      "name": "Day trip Manali to the Atal Tunnel approach and back",
+      "name": "Day trip Manali to Dhundi (Atal Tunnel approach) and back",
       "person": "Tourist family driving up for the day",
       "road": "manali-atal",
       "destination": "Dhundi side of the Atal Tunnel",
@@ -247,7 +247,7 @@
         "source": "The Tribune, 'Pile-up near Atal Tunnel in Manali', 21 Feb 2022",
         "url": "https://www.tribuneindia.com/news/himachal/pile-up-near-atal-tunnel-in-manali-371612"
       },
-      "route_note": "Road from OpenStreetMap at 200 m stretches; ends about 2 km short of Dhundi, where the OSM road stops connecting.",
+      "route_note": "Road from OpenStreetMap at 200 m stretches, Manali to Dhundi on the approach to the tunnel's south portal.",
       "demo_at": "2026-01-04T07:00:00+05:30"
     }
   ]

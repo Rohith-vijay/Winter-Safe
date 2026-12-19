@@ -1,0 +1,497 @@
+{
+ "_note": "Places the route passes through, from OpenStreetMap contributors (ODbL) via Nominatim reverse geocoding of points sampled along the route. km is where the route first enters the place.",
+ "trips": {
+  "lko-bus-3": [
+   {
+    "name": "Kamta",
+    "kind": "suburb",
+    "km": 0.0,
+    "lat": 26.884,
+    "lon": 81.02,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Indira Nagar",
+    "kind": "suburb",
+    "km": 2.8,
+    "lat": 26.872,
+    "lon": 80.995,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Civil Lines",
+    "kind": "suburb",
+    "km": 5.5,
+    "lat": 26.86,
+    "lon": 80.971,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Hazratganj",
+    "kind": "suburb",
+    "km": 7.9,
+    "lat": 26.85,
+    "lon": 80.95,
+    "district": "Lucknow"
+   }
+  ],
+  "lko-bus-5": [
+   {
+    "name": "Singar Nagar",
+    "kind": "suburb",
+    "km": 0.0,
+    "lat": 26.8,
+    "lon": 80.905,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Alambagh",
+    "kind": "suburb",
+    "km": 1.5,
+    "lat": 26.81,
+    "lon": 80.915,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Lucknow",
+    "kind": "city",
+    "km": 3.0,
+    "lat": 26.82,
+    "lon": 80.925,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Charbagh",
+    "kind": "suburb",
+    "km": 4.3,
+    "lat": 26.83,
+    "lon": 80.933,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Hussainganj",
+    "kind": "suburb",
+    "km": 5.8,
+    "lat": 26.84,
+    "lon": 80.942,
+    "district": "Lucknow"
+   },
+   {
+    "name": "Hazratganj",
+    "kind": "suburb",
+    "km": 7.1,
+    "lat": 26.85,
+    "lon": 80.95,
+    "district": "Lucknow"
+   }
+  ],
+  "shimla-theog-day": [
+   {
+    "name": "Dhalli",
+    "kind": "village",
+    "km": 0.0,
+    "lat": 31.10857,
+    "lon": 77.20667,
+    "district": "Shimla"
+   },
+   {
+    "name": "Shanan",
+    "kind": "village",
+    "km": 1.0,
+    "lat": 31.10942,
+    "lon": 77.21544,
+    "district": "Shimla"
+   },
+   {
+    "name": "Bazar",
+    "kind": "village",
+    "km": 3.0,
+    "lat": 31.11924,
+    "lon": 77.23125,
+    "district": "Shimla"
+   },
+   {
+    "name": "Kufri",
+    "kind": "town",
+    "km": 4.0,
+    "lat": 31.11775,
+    "lon": 77.23986,
+    "district": "Shimla"
+   },
+   {
+    "name": "Mahasu",
+    "kind": "village",
+    "km": 8.0,
+    "lat": 31.10069,
+    "lon": 77.26638,
+    "district": "Shimla"
+   },
+   {
+    "name": "Kangar",
+    "kind": "village",
+    "km": 9.0,
+    "lat": 31.09711,
+    "lon": 77.27421,
+    "district": "Shimla"
+   },
+   {
+    "name": "Fagu",
+    "kind": "village",
+    "km": 12.0,
+    "lat": 31.08643,
+    "lon": 77.29676,
+    "district": "Shimla"
+   },
+   {
+    "name": "Dewarighat",
+    "kind": "village",
+    "km": 16.0,
+    "lat": 31.11112,
+    "lon": 77.31767,
+    "district": "Shimla"
+   },
+   {
+    "name": "Jatain",
+    "kind": "village",
+    "km": 20.0,
+    "lat": 31.12715,
+    "lon": 77.34769,
+    "district": "Shimla"
+   },
+   {
+    "name": "Theog",
+    "kind": "town",
+    "km": 21.0,
+    "lat": 31.1226,
+    "lon": 77.35364,
+    "district": "Shimla"
+   }
+  ],
+  "gurez-move-g9": [
+   {
+    "name": "Dawar",
+    "kind": "village",
+    "km": 0.0,
+    "lat": 34.634,
+    "lon": 74.816,
+    "district": "Bandipore"
+   },
+   {
+    "name": "Athwatoo",
+    "kind": "village",
+    "km": 21.4,
+    "lat": 34.52,
+    "lon": 74.68,
+    "district": "Bandipore"
+   },
+   {
+    "name": "Kheyer",
+    "kind": "village",
+    "km": 27.1,
+    "lat": 34.47,
+    "lon": 74.67,
+    "district": "Bandipore"
+   },
+   {
+    "name": "Nadihal",
+    "kind": "village",
+    "km": 33.2,
+    "lat": 34.419,
+    "lon": 74.645,
+    "district": "Bandipore"
+   }
+  ],
+  "delhi-agra-dawn": [
+   {
+    "name": "Shafipur",
+    "kind": "village",
+    "km": 0.0,
+    "lat": 28.44798,
+    "lon": 77.49845,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Murshadpur",
+    "kind": "village",
+    "km": 6.0,
+    "lat": 28.39931,
+    "lon": 77.52461,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Chhapargarh",
+    "kind": "village",
+    "km": 15.6,
+    "lat": 28.31696,
+    "lon": 77.55318,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Ronija",
+    "kind": "village",
+    "km": 20.4,
+    "lat": 28.27536,
+    "lon": 77.56618,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Amarpur Palaka",
+    "kind": "village",
+    "km": 25.5,
+    "lat": 28.22952,
+    "lon": 77.5682,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Dayantpur",
+    "kind": "village",
+    "km": 30.7,
+    "lat": 28.18315,
+    "lon": 77.56633,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Sabota Mustafabad",
+    "kind": "village",
+    "km": 35.5,
+    "lat": 28.14051,
+    "lon": 77.57325,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Mangroli",
+    "kind": "village",
+    "km": 40.6,
+    "lat": 28.09451,
+    "lon": 77.57153,
+    "district": "Gautam Buddha Nagar"
+   },
+   {
+    "name": "Nurpur",
+    "kind": "village",
+    "km": 45.6,
+    "lat": 28.05312,
+    "lon": 77.58479,
+    "district": "Aligarh"
+   },
+   {
+    "name": "Jikarpur",
+    "kind": "village",
+    "km": 50.3,
+    "lat": 28.01357,
+    "lon": 77.59552,
+    "district": "Aligarh"
+   },
+   {
+    "name": "Faizuaka",
+    "kind": "village",
+    "km": 55.1,
+    "lat": 27.97285,
+    "lon": 77.61051,
+    "district": "Aligarh"
+   },
+   {
+    "name": "Mat",
+    "kind": "municipality",
+    "km": 60.2,
+    "lat": 27.93169,
+    "lon": 77.63026,
+    "district": "Mathura"
+   },
+   {
+    "name": "Bajna",
+    "kind": "village",
+    "km": 65.2,
+    "lat": 27.8929,
+    "lon": 77.65667,
+    "district": "Mathura"
+   },
+   {
+    "name": "Baroth",
+    "kind": "village",
+    "km": 70.6,
+    "lat": 27.86593,
+    "lon": 77.7003,
+    "district": "Mathura"
+   },
+   {
+    "name": "Hasanpur",
+    "kind": "village",
+    "km": 75.5,
+    "lat": 27.82961,
+    "lon": 77.72727,
+    "district": "Mathura"
+   },
+   {
+    "name": "Surir",
+    "kind": "village",
+    "km": 80.3,
+    "lat": 27.78745,
+    "lon": 77.71846,
+    "district": "Mathura"
+   },
+   {
+    "name": "Hernol",
+    "kind": "village",
+    "km": 90.3,
+    "lat": 27.70119,
+    "lon": 77.73499,
+    "district": "Mathura"
+   },
+   {
+    "name": "Mant",
+    "kind": "town",
+    "km": 95.0,
+    "lat": 27.65906,
+    "lon": 77.73332,
+    "district": "Mathura"
+   },
+   {
+    "name": "Panigaon",
+    "kind": "village",
+    "km": 105.3,
+    "lat": 27.56842,
+    "lon": 77.74681,
+    "district": "Mathura"
+   },
+   {
+    "name": "Diwana Kalan",
+    "kind": "village",
+    "km": 110.0,
+    "lat": 27.52934,
+    "lon": 77.76404,
+    "district": "Mathura"
+   },
+   {
+    "name": "Karab",
+    "kind": "village",
+    "km": 115.7,
+    "lat": 27.48193,
+    "lon": 77.78156,
+    "district": "Mathura"
+   },
+   {
+    "name": "Bandi",
+    "kind": "village",
+    "km": 120.5,
+    "lat": 27.43903,
+    "lon": 77.77862,
+    "district": "Mathura"
+   },
+   {
+    "name": "Chholi",
+    "kind": "village",
+    "km": 125.0,
+    "lat": 27.40316,
+    "lon": 77.79978,
+    "district": "Mathura"
+   },
+   {
+    "name": "Angai",
+    "kind": "village",
+    "km": 130.1,
+    "lat": 27.37263,
+    "lon": 77.8352,
+    "district": "Mathura"
+   },
+   {
+    "name": "Barauli",
+    "kind": "village",
+    "km": 135.5,
+    "lat": 27.33757,
+    "lon": 77.86959,
+    "district": "Mathura"
+   },
+   {
+    "name": "Bisawar",
+    "kind": "town",
+    "km": 140.7,
+    "lat": 27.31507,
+    "lon": 77.91276,
+    "district": "Hathras"
+   },
+   {
+    "name": "Mahavan",
+    "kind": "municipality",
+    "km": 145.7,
+    "lat": 27.31757,
+    "lon": 77.9639,
+    "district": "Mathura"
+   },
+   {
+    "name": "Etmadpur",
+    "kind": "town",
+    "km": 150.5,
+    "lat": 27.30271,
+    "lon": 78.00874,
+    "district": "Agra"
+   },
+   {
+    "name": "Nadu",
+    "kind": "village",
+    "km": 155.6,
+    "lat": 27.28267,
+    "lon": 78.05307,
+    "district": "Agra"
+   }
+  ],
+  "manali-atal-day": [
+   {
+    "name": "Manali",
+    "kind": "town",
+    "km": 0.0,
+    "lat": 32.24403,
+    "lon": 77.18894,
+    "district": "Kullu"
+   },
+   {
+    "name": "Bahang",
+    "kind": "village",
+    "km": 4.0,
+    "lat": 32.27534,
+    "lon": 77.1805,
+    "district": "Kullu"
+   },
+   {
+    "name": "Barheta",
+    "kind": "village",
+    "km": 5.0,
+    "lat": 32.28407,
+    "lon": 77.18062,
+    "district": "Kullu"
+   },
+   {
+    "name": "Kulang",
+    "kind": "village",
+    "km": 7.0,
+    "lat": 32.29523,
+    "lon": 77.18238,
+    "district": "Kullu"
+   },
+   {
+    "name": "Palchan",
+    "kind": "village",
+    "km": 9.0,
+    "lat": 32.30841,
+    "lon": 77.17666,
+    "district": "Kullu"
+   },
+   {
+    "name": "Solang",
+    "kind": "village",
+    "km": 11.0,
+    "lat": 32.31196,
+    "lon": 77.16429,
+    "district": "Kullu"
+   },
+   {
+    "name": "Dhundi",
+    "kind": "hamlet",
+    "km": 17.9,
+    "lat": 32.34229,
+    "lon": 77.13711,
+    "district": "Kullu"
+   }
+  ]
+ }
+}

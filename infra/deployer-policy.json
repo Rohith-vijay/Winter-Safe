@@ -18,6 +18,7 @@
         "logs:*",
         "cloudwatch:*",
         "xray:*",
+        "amplify:*",
         "sts:GetCallerIdentity"
       ],
       "Resource": "*"

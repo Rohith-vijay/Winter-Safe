@@ -430,6 +430,15 @@ export default function Plan({ tripId, initialPhase }) {
             <h2 className="panel-h">{t('windows')}</h2>
             <Windows plan={plan} idx={idx} setIdx={setIdx} t={t} />
           </section>
+          {plan.trip.along?.length > 1 && (
+            <section className="panel along">
+              <h2 className="panel-h">{t('along_title')}</h2>
+              <ol className="along-list">
+                {plan.trip.along.map((p) => <li key={p.name + p.km}><span className="num">km {p.km}</span> {p.name}</li>)}
+              </ol>
+              <p className="hint">{t('along_src')}</p>
+            </section>
+          )}
           <Fleet plan={plan} q={q} t={t} />
           <WaysToGo plan={plan} hour={hour} q={q} t={t} />
           <section className="panel">

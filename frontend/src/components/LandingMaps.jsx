@@ -6,6 +6,7 @@ import { DEMO } from '../lib/demo.js'
 import { fmtDay, fmtTime } from '../lib/time.js'
 import { useFx } from '../lib/atmosphere.js'
 import { DEM } from './WinterMap.jsx'
+import { SAT_ATTRIB, satSource } from '../lib/basemap.js'
 import * as I from './icons.jsx'
 
 // Two maps for the landing page, loaded lazily after first paint:
@@ -17,21 +18,17 @@ export function HeroTerrain() {
   const { tier } = useFx()
   const map = useRef(null)
   useEffect(() => {
-    // Terrain only: a snow-white ground, hillshade and 3D relief from the AWS elevation tiles. No basemap
-    // tiles, so the hero never competes with the Winter now map for connections.
+    // The real Himalaya above Shimla: Sentinel-2 imagery draped on 3D relief from the AWS elevation tiles.
     const style = {
       version: 8,
-      sources: { dem: { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 11 } },
-      layers: [
-        { id: 'ground', type: 'background', paint: { 'background-color': '#f1f5f9' } },
-        { id: 'hs', type: 'hillshade', source: 'dem', paint: { 'hillshade-shadow-color': '#475569', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#64748b', 'hillshade-exaggeration': 0.9 } },
-      ],
+      sources: { sat: satSource(), dem: { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 11 } },
+      layers: [{ id: 'sat', type: 'raster', source: 'sat' }],
       terrain: { source: 'dem', exaggeration: 1.6 },
-      sky: { 'sky-color': '#c9d9ec', 'horizon-color': '#eef3f8', 'fog-color': '#eef2f6', 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.3, 'sky-horizon-blend': 0.8, 'atmosphere-blend': 0.7 },
+      sky: { 'sky-color': '#9fbfe0', 'horizon-color': '#dfe8f2', 'fog-color': '#c9d4e0', 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.6, 'sky-horizon-blend': 0.7, 'atmosphere-blend': 0.6 },
     }
     const m = new maplibregl.Map({
       container: el.current, style, center: [77.9, 31.6], zoom: 8.2, pitch: 66, bearing: 20,
-      interactive: false, attributionControl: { compact: true, customAttribution: 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a>' }, fadeDuration: 0,
+      interactive: false, attributionControl: { compact: true, customAttribution: 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a>' }, fadeDuration: 0, maxTileCacheSize: 60,
     })
     map.current = m
     return () => m.remove()
@@ -69,22 +66,16 @@ export function WinterNow({ t }) {
   }, [])
   useEffect(() => {
     if (!data) return undefined
-    // Relief only (small PNG tiles from Terrain Tiles on AWS): the vector basemap's zoomed-out tiles are
-    // 0.5-1.6 MB each and took 5-12 s, and relief shows plains against mountains, which is the point here.
+    // Satellite imagery only (small JPEG tiles): the vector basemap's zoomed-out tiles are 0.5-1.6 MB each.
+    // Places are our own labels below.
     const style = {
-      version: 8,
-      sources: { dem: { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 7 } },
-      layers: [
-        { id: 'ground', type: 'background', paint: { 'background-color': '#f4f6f8' } },
-        { id: 'relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
-          -10, '#dbe7f3', 0, '#f4f6f8', 300, '#eef1f4', 1500, '#e2e7ed', 3000, '#ffffff', 6000, '#ffffff'] } },
-        { id: 'hs', type: 'hillshade', source: 'dem', paint: { 'hillshade-shadow-color': '#64748b', 'hillshade-highlight-color': '#ffffff', 'hillshade-exaggeration': 0.55 } },
-      ],
+      version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      sources: { sat: satSource() },
+      layers: [{ id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-brightness-max': 0.92 } }],
     }
     const m = new maplibregl.Map({
       container: el.current, style, bounds: [[69, 19.5], [92, 37]], fitBoundsOptions: { padding: 12 },
-      attributionControl: { compact: true, customAttribution: 'Relief: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a> · Weather: Open-Meteo' },
-      attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, cooperativeGestures: true,
+      attributionControl: { compact: true, customAttribution: 'Weather: Open-Meteo' }, dragRotate: false, pitchWithRotate: false, cooperativeGestures: true,
     })
     const markers = []
     m.on('load', () => {

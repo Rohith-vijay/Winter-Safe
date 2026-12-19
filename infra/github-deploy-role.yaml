@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Lets GitHub Actions deploy Winter Safe without any stored AWS key. GitHub's OIDC token is trusted only for
+  workflow runs on the main branch of Rohith-vijay/Winter-Safe; the role can do only what infra/deployer-policy.json allows.
+Parameters:
+  Repo:
+    Type: String
+    Default: Rohith-vijay/Winter-Safe
+Resources:
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: winter-safe-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Federated: !Ref GitHubOidc}
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${Repo}:ref:refs/heads/main"
+      Policies:
+        - PolicyName: winter-safe-deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement: [
+                {
+                  "Sid": "StackAndBuildArtifacts",
+                  "Effect": "Allow",
+                  "Action": [
+                    "cloudformation:*",
+                    "s3:*",
+                    "ecr:*",
+                    "lambda:*",
+                    "apigateway:*",
+                    "dynamodb:*",
+                    "sns:*",
+                    "scheduler:*",
+                    "cloudfront:*",
+                    "budgets:*",
+                    "logs:*",
+                    "cloudwatch:*",
+                    "xray:*",
+                  "amplify:*",
+                    "sts:GetCallerIdentity"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Sid": "OnlyTheStacksOwnRoles",
+                  "Effect": "Allow",
+                  "Action": [
+                    "iam:CreateRole",
+                    "iam:DeleteRole",
+                    "iam:GetRole",
+                    "iam:TagRole",
+                    "iam:UntagRole",
+                    "iam:UpdateAssumeRolePolicy",
+                    "iam:AttachRolePolicy",
+                    "iam:DetachRolePolicy",
+                    "iam:PutRolePolicy",
+                    "iam:DeleteRolePolicy",
+                    "iam:GetRolePolicy",
+                    "iam:ListRolePolicies",
+                    "iam:ListAttachedRolePolicies",
+                    "iam:PassRole"
+                  ],
+                  "Resource": [
+                    "arn:aws:iam::521090835219:role/winter-safe-*",
+                    "arn:aws:iam::521090835219:role/aws-sam-cli-managed-*"
+                  ]
+                }
+              ]
+Outputs:
+  RoleArn:
+    Value: !GetAtt DeployRole.Arn

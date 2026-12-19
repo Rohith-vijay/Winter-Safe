@@ -97,3 +97,8 @@
 .fleet-list a > span:first-of-type { display: flex; flex-direction: column; flex: 1; font-size: .88rem; }
 .fleet-list .muted { font-size: .8rem; }
 .fleet-list li.on a { border-color: var(--accent, #2563eb); background: rgba(37, 99, 235, .05); }
+
+/* Along the route */
+.along-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.along-list li { font-size: .85rem; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.along-list .num { color: #64748b; font-size: .78rem; margin-right: 2px; }

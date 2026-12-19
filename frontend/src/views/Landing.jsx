@@ -67,7 +67,8 @@ export default function Landing() {
   return (
     <div className="landing">
       <div className="hero-stage">
-        {painted && <Suspense fallback={null}><HeroTerrain /></Suspense>}
+        {/* One map at a time: the hero map is dropped once Winter now scrolls in (weak phones ran out of WebGL memory). */}
+        {painted && !nowNear && <Suspense fallback={null}><HeroTerrain /></Suspense>}
         <div className="hero-veil" aria-hidden="true" />
       <section className="hero wrap">
         <div className="kicker"><I.Fog size={15} /><I.Ice size={15} /><I.Snow size={15} /> {t('hero_kicker')}</div>

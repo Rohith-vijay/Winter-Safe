@@ -532,3 +532,6 @@ Object.assign(STR.hi, {
 
 Object.assign(STR.en, { history_label: 'On this road before' })
 Object.assign(STR.hi, { history_label: 'इस सड़क पर पहले' })
+
+Object.assign(STR.en, { along_title: 'Along the route', along_src: 'Places the road passes through, from OpenStreetMap. The map shows them too, over Sentinel-2 satellite imagery.' })
+Object.assign(STR.hi, { along_title: 'रास्ते में', along_src: 'सड़क जिन जगहों से गुज़रती है, OpenStreetMap से। नक्शे पर भी दिखाई गई हैं, Sentinel-2 उपग्रह चित्र के ऊपर।' })

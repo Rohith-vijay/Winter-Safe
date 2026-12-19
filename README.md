@@ -143,15 +143,26 @@ npm run dev                             # app on http://localhost:5173  (demo: /
 
 ## Deploy
 
+**Live:** https://main.d2dgfvrljuexjl.amplifyapp.com/?demo=1 · API https://4329osv9z7.execute-api.ap-south-1.amazonaws.com
+
+Every push to `main` runs the tests in GitHub Actions and, if they pass, deploys ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)).
+No AWS key is stored in GitHub: the workflow signs in with GitHub's OIDC token to the `winter-safe-github-deploy` role
+([infra/github-deploy-role.yaml](infra/github-deploy-role.yaml)), which trusts only runs on `main` of this repository and
+can do only what [infra/deployer-policy.json](infra/deployer-policy.json) allows.
+
+From a laptop, the same script:
+
 ```bash
-aws configure                           # your own account; never commit keys or .env files
-cd infra
-sam build && sam deploy --guided        # needs Docker; asks for AlertEmail
-cd ../frontend && VITE_API_URL=<ApiUrl output> npm run build
-aws s3 sync dist s3://<SiteBucketName output>
+aws login --profile winter-safe          # or an IAM user; never commit keys or .env files
+AWS_PROFILE=winter-safe bash scripts/deploy.sh      # ALERT_EMAIL=... only on the very first deploy
 ```
 
-Enable access to the Bedrock model in the console (default `apac.amazon.nova-lite-v1:0`, change with the `BedrockModelId` parameter).
+The script runs `sam build` and `sam deploy` (backend: API Gateway, Lambda containers, DynamoDB, SNS, EventBridge
+Scheduler, a cost budget), builds the web app against the API, and publishes it.
+
+**Web hosting:** a new AWS account cannot create CloudFront distributions until AWS Support verifies it, so the web app
+is on **AWS Amplify Hosting** (HTTPS and a CDN). The template keeps the S3 + CloudFront setup behind `UseCdn=true` for
+when the account is verified.
 
 ## Rebuild the data
 
@@ -166,7 +177,7 @@ python scripts/build_facilities.py                    # hospitals near each trip
 ## Limits (what it cannot do)
 
 * **The fog replay is not an out-of-sample test.** The 16 Dec 2025 evening is inside the model's training data, which runs through winter 2025–26. The back-test numbers above are the out-of-sample evidence. The plan screen labels that night "Seen in training".
-* **Routes are illustrative.** The two Lucknow bus lines and the Gurez route (Dawar → Razdan → Bandipora) are approximate. Dhalli–Theog and Manali–Atal follow the real road at 200 m resolution; the Manali road ends about 2 km short of Dhundi, where the OSM road graph stops connecting. The Yamuna Expressway line comes from OSM.
+* **Routes are illustrative.** The two Lucknow bus lines and the Gurez route (Dawar → Razdan → Bandipora) are approximate. Dhalli–Theog and Manali–Dhundi (the Atal Tunnel approach) follow the real road at 200 m resolution. The Yamuna Expressway line comes from OSM.
 * **Delhi to Agra fog** is forecast from Delhi airport only; most of the road is far from it, so its confidence is always low.
 * **Ways to go:** the Winter Risk Index reuses the engine's hour score; the mode factors (train 0.15, bus 0.8, car 1.0, two-wheeler 1.5, plus 0.15 for riding in the dark or fog) are judgement, not measured. Bus times are not verified; the Gatimaan time comes from aggregator listings of the Indian Railways schedule, checked 19 Dec 2026.
 * **Synthetic data:** pregnancy case G-009 and the contacts are synthetic. The 30 cm snow closure line is a placeholder.
@@ -174,13 +185,13 @@ python scripts/build_facilities.py                    # hospitals near each trip
 * **Fog** is forecast only near the two trained airports, and it varies along a route. Hours are scored, not certified.
 * **Hospitals** come from OpenStreetMap and distances are straight-line. "Reachable" only means no closure or ice signal between you and the hospital on the trip road.
 * **Performance:** accessibility, best practices and SEO score 100 in Lighthouse (mobile; best practices is 96 on the plan page, because of a map-tile sizing note). Performance on this development laptop varies between runs (about 70–99 for the same page). It still needs measuring on the deployed site.
-* **Base map:** the 3D map uses OpenFreeMap (open, no key); the 2D fallback uses the OpenStreetMap tile server, which has a fair-use policy. A production deployment would need its own tile provider.
+* **Base map:** the maps show Sentinel-2 cloudless satellite imagery (a cloud-free mosaic of 2023, about 10 m per pixel, not today's view; non-commercial licence), with labels from OpenFreeMap (open, no key); the 2D fallback uses the OpenStreetMap tile server, which has a fair-use policy. A production deployment would need its own tile provider.
 * **Zone thresholds** (sharp bend under 50 m radius, grade over 7%, deep shade, the speed hints) are judgement, not measured, and are not validated against crashes on these roads.
 * It never says conditions are safe. A person decides.
 
 ## Data and credits
 
-OpenStreetMap contributors (ODbL) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2022* · MapLibre GL JS · OpenFreeMap · Terrain Tiles on AWS Open Data (Mapzen/Tilezen) · Leaflet · Fraunces and Inter fonts (SIL OFL).
+OpenStreetMap contributors (ODbL), places along routes via Nominatim · Sentinel-2 cloudless 2023 by EOX (s2maps.eu, CC BY-NC-SA 4.0; contains modified Copernicus Sentinel data 2023) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2022* · MapLibre GL JS · OpenFreeMap · Terrain Tiles on AWS Open Data (Mapzen/Tilezen) · Leaflet · Fraunces and Inter fonts (SIL OFL).
 
 ## AI tools used to build this
 
