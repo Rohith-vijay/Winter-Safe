@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import Landing from './views/Landing.jsx'
 import Sos from './views/Sos.jsx'
 import DemoBar from './components/DemoBar.jsx'
+import WinterSky from './components/WinterSky.jsx'
 import { DEMO } from './lib/demo.js'
 import { ToastProvider, SkeletonCard } from './components/ui.jsx'
 import { api } from './api.js'
@@ -58,6 +59,7 @@ function Shell() {
 
   return (
     <div className={`app screen-${route.screen}`}>
+      <WinterSky />
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <a className="brand" href="#/" aria-label="Winter Safe home">
