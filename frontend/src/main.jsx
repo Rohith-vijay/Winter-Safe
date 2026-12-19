@@ -8,6 +8,7 @@ import '@fontsource/noto-sans-devanagari/600.css'
 import 'leaflet/dist/leaflet.css'
 import './styles.css'
 import './product.css'
+import './winter.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(<App />)

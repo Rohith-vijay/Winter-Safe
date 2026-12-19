@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Winter atmosphere: a calm icy sky behind the product layer.
+   Decorative only. The layer sits at z-index -1, is fixed to the viewport and
+   ignores pointer events, so it never covers or intercepts the content.
+   Surfaces above it become lightly translucent white so the sky shows through
+   while text keeps its AA contrast (ink on >= 82% white over pale blue).
+   ========================================================================== */
+:root {
+  --sky-top: #dde8f5;
+  --sky-mid: #eaf1f9;
+  --sky-low: #f5f8fc;
+  --frost: rgba(255, 255, 255, .84);
+  --frost-strong: rgba(255, 255, 255, .92);
+  --frost-line: rgba(203, 216, 232, .85);
+}
+
+/* body must stay transparent: a body background would paint over the z-index:-1 sky */
+html { background: var(--sky-low); }
+body { background: transparent; }
+
+.winter-sky {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 85% -10%, rgba(186, 206, 232, .55), transparent 60%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 38%, var(--sky-low) 78%);
+}
+
+/* snowfall: one transparent canvas filling the viewport, drawn by WinterSky.jsx */
+.ws-snow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* mountains: fixed to the bottom of the viewport, behind the content. The SVG fades into
+   ground mist at its base so text sitting over it keeps its contrast. */
+.ws-mountains {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%;
+  height: clamp(190px, 34vh, 320px); object-fit: cover; object-position: center bottom;
+  user-select: none;
+}
+@media (max-width: 760px) {
+  .ws-mountains { height: clamp(190px, 32vh, 270px); } /* taller: the bottom tab bar covers the base */
+}
+
+/* ---------------------------------------------------------------- frosted surfaces over the sky */
+.top { background: rgba(255, 255, 255, .78); border-bottom-color: var(--frost-line);
+  -webkit-backdrop-filter: saturate(140%) blur(12px); backdrop-filter: saturate(140%) blur(12px); }
+.lang-btn { background: var(--frost-strong); }
+.panel, .person, .strip-wrap, .hour-detail, .changed, .win button, .card { background: var(--frost); border-color: var(--frost-line); }
+.panel, .person, .card { box-shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 10px 28px -18px rgba(30, 58, 110, .22); }
+.hero-lever, .how-steps li { background: rgba(255, 255, 255, .62); }
+.hero-lever { box-shadow: inset 0 0 0 1px var(--frost-line), 0 8px 24px -18px rgba(30, 58, 110, .25); }
+.scene { background: linear-gradient(180deg, rgba(238, 244, 251, .9), rgba(255, 255, 255, .6)); }
+.stats { border-color: var(--frost-line); }
+.foot { border-top-color: var(--frost-line); }
+@media (max-width: 760px) {
+  .tabbar { background: rgba(255, 255, 255, .9); border-top-color: var(--frost-line);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top { background: rgba(255, 255, 255, .95); }
+}
+
+/* small grey text that sits directly on the backdrop (no card behind it) steps up one shade,
+   so it stays AA over the mountain faces as well as the sky */
+.stat-src, .foot { color: var(--ink-3); }
