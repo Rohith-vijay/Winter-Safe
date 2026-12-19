@@ -38,6 +38,19 @@ def put(pk: str, sk: str, item: dict) -> dict:
     return row
 
 
+def incr(pk: str, sk: str, expires_at: int) -> int:
+    """Atomically add 1 to a counter and return the new value (DynamoDB ADD; safe across Lambda instances)."""
+    t = _table()
+    if t is None:
+        row = _live(_MEM.get((pk, sk))) or {"pk": pk, "sk": sk, "n": 0}
+        row = row | {"n": int(row["n"]) + 1, "expires_at": expires_at}
+        _MEM[(pk, sk)] = row
+        return row["n"]
+    r = t.update_item(Key={"pk": pk, "sk": sk}, UpdateExpression="ADD n :one SET expires_at = :e",
+                      ExpressionAttributeValues={":one": 1, ":e": expires_at}, ReturnValues="UPDATED_NEW")
+    return int(r["Attributes"]["n"])
+
+
 def _live(row: dict | None) -> dict | None:
     if row is None:
         return None

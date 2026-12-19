@@ -253,7 +253,7 @@ def card_explain(p, _q, b):
     if card is None:
         raise KeyError(p["id"])
     aud, lang = b.get("audience", "parents"), b.get("lang", "en")
-    out = explain.explain(card, aud, lang)
+    out = _word(card, aud, lang)
     store.put(f"card#{p['id']}", f"draft#{aud}#{lang}", out)  # approval sends exactly this text
     return out
 
@@ -265,7 +265,7 @@ def card_approve(p, _q, b):
     aud, lang = b.get("audience", "parents"), b.get("lang", "en")
     # Send the draft the person read and approved; only word a new one if they never drafted.
     draft = store.get(f"card#{p['id']}", f"draft#{aud}#{lang}")
-    text = {k: v for k, v in draft.items() if k not in ("pk", "sk")} if draft else explain.explain(card, aud, lang)
+    text = {k: v for k, v in draft.items() if k not in ("pk", "sk")} if draft else _word(card, aud, lang)
     card |= {"status": "approved", "approved_by": b.get("approved_by", "unknown"),
              "approved_at": datetime.now(IST).isoformat(), "sent_message": text}
     topic = os.environ.get("TOPIC_ARN")
@@ -327,6 +327,20 @@ def _save_once(key: str, card: dict) -> dict:
     _save(card)
     store.put(key, "card", {"id": card["id"]})
     return card
+
+
+BEDROCK_DAILY_CAP = int(os.environ.get("BEDROCK_DAILY_CAP", "200"))
+
+
+def _word(card: dict, audience: str, lang: str) -> dict:
+    """Word a message with Bedrock, at most BEDROCK_DAILY_CAP calls per day (IST) across all instances.
+    Over the cap, or with AI disabled, the template words it: the app never depends on the AI."""
+    if os.environ.get("AI_DISABLED") == "1" or lang not in explain.LANGS:
+        return explain.explain(card, audience, lang)
+    day = datetime.now(IST).date().isoformat()
+    if store.incr("usage#bedrock", day, int(time.time()) + 3 * 86400) > BEDROCK_DAILY_CAP:
+        return explain.template(card) | {"ai_capped": True}
+    return explain.explain(card, audience, lang)
 
 
 _PLANS: dict[tuple, tuple[float, dict]] = {}
@@ -467,10 +481,16 @@ def _now(b: dict) -> datetime:
     return datetime.now(IST)
 
 
+def _reports_pk() -> str:
+    """Demo requests (replayed days) and live requests keep separate report lists, so a demo trip never
+    reacts to a real report and a real trip never reacts to one made while trying the demo."""
+    return "reports#demo" if ARCHIVE_ONLY.get() else "reports"
+
+
 def _active_reports(now: datetime) -> list[dict]:
     """Reports from the last 2 hours of `now` (expiry is also enforced by the store and DynamoDB TTL)."""
     out = []
-    for r in store.query("reports"):
+    for r in store.query(_reports_pk()):
         age = (now - datetime.fromisoformat(r["created"])).total_seconds()
         if 0 <= age < REPORT_TTL_S:
             out.append({k: v for k, v in r.items() if k not in ("pk", "sk")} | {"age_min": int(age // 60)})
@@ -478,7 +498,7 @@ def _active_reports(now: datetime) -> list[dict]:
 
 
 def _put_report(r: dict) -> None:
-    store.put("reports", f"{r['created']}#{r['id']}", r)
+    store.put(_reports_pk(), f"{r['created']}#{r['id']}", r)
 
 
 def _hold_cards(r: dict) -> list[dict]:
@@ -487,7 +507,8 @@ def _hold_cards(r: dict) -> list[dict]:
     for t in _json("trips.json")["trips"]:
         where = geo.locate(r["lat"], r["lon"], _trip_points(t))
         if where["dist_m"] <= NEAR_ROUTE_M:
-            card = _save_once(f"hold#{t['id']}#{r['cluster']}", decisions.report_hold(t, r, where))
+            mode = "demo#" if ARCHIVE_ONLY.get() else ""
+            card = _save_once(f"hold#{mode}{t['id']}#{r['cluster']}", decisions.report_hold(t, r, where))
             out.append({"trip_id": t["id"], "card_id": card["id"], "km": where["km"], "dist_m": where["dist_m"]})
     return out
 

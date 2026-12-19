@@ -357,7 +357,7 @@ export default function Plan({ tripId, initialPhase }) {
   const at = plan?.mode === 'live' ? null : plan?.at
   const loadReports = useCallback(async () => {
     if (!plan) return
-    const qs = `trip_id=${tripId}${at ? `&at=${encodeURIComponent(at)}` : ''}`
+    const qs = `trip_id=${tripId}${at ? `&at=${encodeURIComponent(at)}&demo=1` : ''}`
     setReports(await api(`/reports?${qs}`).catch(() => []))
   }, [plan, tripId, at])
   useEffect(() => { loadReports() }, [loadReports])
@@ -368,7 +368,7 @@ export default function Plan({ tripId, initialPhase }) {
       // On the phone this is where you are; in the replay, a point on the route.
       const mid = plan.route[Math.floor(plan.route.length / 2)]
       const pt = plan.trip.type === 'maternal_move' ? [plan.brief.stretches[0].lat, plan.brief.stretches[0].lon] : [mid[0] + 0.0003, mid[1] + 0.0003]
-      const r = await api('/reports', { method: 'POST', body: { lat: pt[0], lon: pt[1], kind, trip_id: tripId, ...(at ? { at } : {}) } })
+      const r = await api('/reports', { method: 'POST', body: { lat: pt[0], lon: pt[1], kind, trip_id: tripId, ...(at ? { at, demo: true } : {}) } })
       const mine = r.affected.find((a) => a.trip_id === tripId)
       if (mine) {
         const cards = await api('/cards?limit=40')
@@ -381,7 +381,7 @@ export default function Plan({ tripId, initialPhase }) {
     setBusy(false)
   }
   const confirm = async (id) => {
-    const r = await api(`/reports/${id}/confirm`, { method: 'POST', body: { by: localStorage.getItem('ws.approver') || 'person in charge', ...(at ? { at } : {}) } }).catch(() => null)
+    const r = await api(`/reports/${id}/confirm`, { method: 'POST', body: { by: localStorage.getItem('ws.approver') || 'person in charge', ...(at ? { at, demo: true } : {}) } }).catch(() => null)
     const mine = r?.affected.find((a) => a.trip_id === tripId)
     if (mine) {
       const cards = await api('/cards?limit=40')

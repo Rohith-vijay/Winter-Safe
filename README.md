@@ -114,6 +114,8 @@ AI never decides and never invents numbers. A person approves every message, and
 * Container image Lambda, because scikit-learn and pandas exceed the 250 MB zip limit.
 * DynamoDB TTL (`expires_at`) removes hazard reports after 2 hours.
 * Live forecasts and airport observations are fetched once and shared by every Lambda instance through DynamoDB (forecast: 1 hour, airport: 10 minutes). If Open-Meteo refuses a request, the last copy is served for up to 6 hours, and the plan shows when it was fetched.
+* Cost guards: the HTTP API is throttled to 20 requests a second (bursts of 40); Bedrock is called at most 200 times a day (`BedrockDailyCap`), after which messages use the template; an AWS Budget (`MonthlyBudgetUsd`, default 10 USD) emails `AlertEmail` at 50%, 80% and 100% of actual cost and when the month's forecast goes over.
+* Hazard reports made in the demo and real ones are kept apart, so a demo trip never reacts to a real report, and a real trip never reacts to one made while trying the demo.
 * API responses are gzipped by the function (HTTP APIs do not compress); a trip plan goes from about 18 KB to about 3 KB.
 * No SMS is sent by the server: the phone opens `sms:`, `https://wa.me/` and `tel:` links with the message ready.
 * Template: [`infra/template.yaml`](infra/template.yaml) (AWS SAM).
@@ -123,7 +125,7 @@ AI never decides and never invents numbers. A person approves every message, and
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-python -m pytest -q                     # 37 tests
+python -m pytest -q                     # 39 tests
 AI_DISABLED=1 python local_server.py    # API on http://localhost:8000
 
 cd ../frontend
