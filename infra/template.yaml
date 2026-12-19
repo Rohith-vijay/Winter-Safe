@@ -10,6 +10,14 @@ Parameters:
     Type: String
     Default: apac.amazon.nova-lite-v1:0
     Description: Bedrock model or inference profile used only to word messages
+  BedrockDailyCap:
+    Type: Number
+    Default: 200
+    Description: Most Bedrock calls per day; above it messages use the template
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 10
+    Description: Monthly AWS cost budget; AlertEmail is warned at 50%, 80%, 100% and on a forecast overrun
 
 Globals:
   Function:
@@ -21,6 +29,7 @@ Globals:
         TABLE_NAME: !Ref Table
         TOPIC_ARN: !Ref AlertTopic
         BEDROCK_MODEL_ID: !Ref BedrockModelId
+        BEDROCK_DAILY_CAP: !Ref BedrockDailyCap
         MODEL_DIR: /var/task/models
 
 Resources:
@@ -47,6 +56,9 @@ Resources:
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
+      DefaultRouteSettings:      # protects the Lambda (and the bill) from floods: 20 req/s, bursts of 40
+        ThrottlingRateLimit: 20
+        ThrottlingBurstLimit: 40
       CorsConfiguration:
         AllowOrigins: ["*"]
         AllowMethods: [GET, POST, PATCH, OPTIONS]
@@ -218,6 +230,24 @@ Resources:
             Condition:
               StringEquals:
                 AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteCdn}"
+
+  CostBudget:                    # free (the first two budgets in an account cost nothing)
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref MonthlyBudgetUsd, Unit: USD}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+        - Notification: {NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
 
 Outputs:
   ApiUrl:
