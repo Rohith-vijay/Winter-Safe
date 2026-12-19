@@ -61,3 +61,10 @@ def test_live_forecast_is_shared_and_survives_rate_limits(monkeypatch):
     store.put(pk, "latest", {"doc": json.dumps({"n": 7}), "fetched": 0, "expires_at": 9999999999})
     doc, _ = api._shared_fetch(pk, rate_limited, 3600, 6 * 3600)  # refused: last copy is served
     assert doc == {"n": 7}
+
+
+def test_fog_replay_inside_training_data_is_labelled(no_network):
+    code, plan = call("GET /trips/{id}/plan", {"id": "lko-bus-3"}, {"demo": "1"})
+    assert code == 200 and plan["seen_in_training"] is True
+    code, plan = call("GET /trips/{id}/plan", {"id": "shimla-theog-day"}, {"demo": "1"})
+    assert code == 200 and plan["seen_in_training"] is False   # only the fog model has training data
