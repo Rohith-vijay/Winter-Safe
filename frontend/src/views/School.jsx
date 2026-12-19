@@ -4,6 +4,7 @@ import DecisionCard from '../components/DecisionCard.jsx'
 import BoardPicker from '../components/BoardPicker.jsx'
 import { PageHead, Card, ErrorBox, Working, Empty, Note, Skeleton } from '../components/ui.jsx'
 import * as I from '../components/icons.jsx'
+import { useT } from '../i18n.js'
 
 // A styled <label> wraps a hidden file input: one big tap target on a phone, and
 // capture="environment" opens the rear camera directly.
@@ -126,9 +127,11 @@ export default function School() {
     setReading(c.data.reading); setCard(c); cardsChanged()
   })
   const o = outlook?.data?.outlook
+  const { t } = useT()
 
   return (
     <>
+      <div className="exp-banner"><Note kind="synthetic" icon={<I.Beaker size={17} />}>{t('exp_banner')}</Note></div>
       <PageHead
         eyebrow="Fog · School buses" icon={<I.Fog size={14} />}
         title="Should the buses run at the usual time?"

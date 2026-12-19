@@ -248,7 +248,6 @@ function Brief({ plan, t, setIdx }) {
         {b.move_by && <><dt>{t('move_by')}</dt><dd><Num tip={t('tip_closure')}>{fmtDay(b.move_by)}</Num></dd></>}
         {b.deadline && <><dt>{t('deadline')}</dt><dd className="num">{fmtDay(b.deadline)}</dd></>}
       </dl>
-      {plan.trip.type === 'school_bus' && <a className="link-row" href="#photo"><I.Camera size={16} /> {t('photo_link')}</a>}
     </div>
   )
 }
