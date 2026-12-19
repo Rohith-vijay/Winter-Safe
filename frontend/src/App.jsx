@@ -111,10 +111,14 @@ function Shell() {
 }
 
 export default function App() {
-  const [lang, setLangState] = useState(() => (localStorage.getItem('ws.lang') === 'hi' ? 'hi' : 'en'))
+  const [lang, setLangState] = useState(() => {
+    const l = localStorage.getItem('ws.lang') === 'hi' ? 'hi' : 'en'
+    document.documentElement.lang = l   // before the first render, so dates format in this language
+    return l
+  })
   const value = useMemo(() => ({
     lang,
-    setLang: (l) => { setLangState(l); localStorage.setItem('ws.lang', l) },
+    setLang: (l) => { document.documentElement.lang = l; setLangState(l); localStorage.setItem('ws.lang', l) },
   }), [lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   return (

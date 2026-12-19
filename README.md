@@ -33,7 +33,7 @@ People usually decide by looking out of the window, by a fixed rule, or not at a
 | Experimental: board photo | At the bottom of the home page, outside the trip flow: one photo of marker boards at the school gate measures visibility. Tested only on simulated photos, so it is labelled experimental and is not used by trip plans. |
 | **Proof** | The fog back-test, how often fog lifts, the honesty rules, the AWS architecture and the data sources. |
 
-Every screen is in Hindi and English. Every number has a tooltip saying where it came from. The app is installable and keeps the last plan, the SOS screen and the phone numbers available offline.
+Every screen's own text is in Hindi and English, including the decision log and the experimental photo screen. Text written by the server (card headlines and facts, trip and place names) is still English only. Every number has a tooltip saying where it came from. The app is installable and keeps the last plan, the SOS screen and the phone numbers available offline.
 
 ## How a plan is made
 

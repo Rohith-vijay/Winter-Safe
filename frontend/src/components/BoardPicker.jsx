@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import * as I from './icons.jsx'
+import { useT } from '../i18n.js'
 
 const PRESETS = [10, 20, 35, 50, 75]
 
@@ -7,6 +8,7 @@ const PRESETS = [10, 20, 35, 50, 75]
 // For each board: pick its distance, drag a box over the board, then over plain background beside it.
 // Pointer events (not mouse events) so it works with a finger on a phone as well as a mouse.
 export default function BoardPicker({ image, onDone, onCancel, busy }) {
+  const { t } = useT()
   const [boxes, setBoxes] = useState([])        // done: {distance_m, box, background}
   const [pending, setPending] = useState(null)  // board box waiting for its background
   const [drag, setDrag] = useState(null)        // {start:[x,y], now:[x,y]} in image pixels
@@ -59,37 +61,35 @@ export default function BoardPicker({ image, onDone, onCancel, busy }) {
     <div>
       <div className="picker-guide">
         <span className="n">{allDone ? <I.Check size={14} /> : pending ? 2 : 1}</span>
-        <span>{allDone ? <>All 5 boards marked. Save them, or drag again to redo the <b>{dist} m</b> board.</> : pending
-          ? <>Now drag over <b>plain background right beside</b> the {dist} m board.</>
-          : <>Drag a box tightly over the <b>{dist} m board</b>.</>}</span>
+        <span>{t(allDone ? 'bp_all' : pending ? 'bp_bg' : 'bp_box', { d: dist })}</span>
       </div>
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div className="dist-chips" role="group" aria-label="Board distance">
+        <div className="dist-chips" role="group" aria-label={t('bp_dist')}>
           {PRESETS.map((d) => (
             <button key={d} className={d === dist ? 'on' : used.has(d) ? 'used' : ''} disabled={!!pending}
               onClick={() => setDist(d)}>{used.has(d) && d !== dist ? '✓ ' : ''}{d} m</button>
           ))}
         </div>
-        <div className="legend"><span><i style={{ background: '#ff4d4f' }} />board</span><span><i style={{ background: '#4ea1ff' }} />background</span></div>
+        <div className="legend"><span><i style={{ background: '#ff4d4f' }} />{t('bp_board')}</span><span><i style={{ background: '#4ea1ff' }} />{t('bp_background')}</span></div>
       </div>
 
       <div className="picker" ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)}>
-        <img src={image.dataUrl} alt="Calibration photo of the marker boards" draggable={false} />
+        <img src={image.dataUrl} alt={t('bp_img')} draggable={false} />
         {shown > 0 && boxes.map((b, i) => [rect(b.box, 'bx', 'b' + i, `${b.distance_m} m`), rect(b.background, 'bg', 'g' + i)])}
         {shown > 0 && pending && rect(pending.box, 'bx', 'p', `${dist} m`)}
         {shown > 0 && live && rect(live, 'live', 'live')}
       </div>
 
       <div className="row">
-        <button className="btn" onClick={undo} disabled={!pending && !boxes.length}>Undo</button>
-        <button className="btn ghost" onClick={onCancel}>Cancel</button>
+        <button className="btn" onClick={undo} disabled={!pending && !boxes.length}>{t('bp_undo')}</button>
+        <button className="btn ghost" onClick={onCancel}>{t('bp_cancel')}</button>
         <span className="spacer" />
         <button className="btn primary" disabled={boxes.length < 2 || busy} onClick={() => onDone(boxes)}>
-          {busy ? <span className="spin" /> : <I.Check />} Save {boxes.length} board{boxes.length === 1 ? '' : 's'}
+          {busy ? <span className="spin" /> : <I.Check />} {boxes.length === 1 ? t('bp_save1') : t('bp_save', { n: boxes.length })}
         </button>
       </div>
-      <p className="hint">At least 2 boards; all 5 give the best range. Keep the phone on the same mark every morning.</p>
+      <p className="hint">{t('bp_hint')}</p>
     </div>
   )
 }

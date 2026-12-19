@@ -23,8 +23,10 @@ export function until(target, now = new Date()) {
 }
 
 export const fmtTime = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
-export const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
-export const fmtDay = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
+// Day and month names follow the page language (set on <html lang> by App before it re-renders).
+const loc = () => (typeof document !== 'undefined' && document.documentElement.lang === 'hi' ? 'hi-IN' : 'en-IN')
+export const fmtDate = (d) => new Date(d).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
+export const fmtDay = (d) => new Date(d).toLocaleDateString(loc(), { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
 
 /** Today's date in IST as YYYY-MM-DD. */
 export function todayIST(now = new Date()) {
