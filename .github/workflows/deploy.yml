@@ -1,0 +1,40 @@
+# Every push to main: run the tests, then deploy with the same script used on a laptop.
+# Needs three repository secrets: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY (the winter-safe-deployer IAM user,
+# limited by infra/deployer-policy.json) and ALERT_EMAIL.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy          # never two deploys at once
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HAS_KEYS: ${{ secrets.AWS_ACCESS_KEY_ID != '' }}   # until the secrets exist, only the tests run
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements*.txt}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20", cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - name: Backend tests
+        working-directory: backend
+        run: pip install -r requirements.txt -r requirements-dev.txt && python -m pytest -q
+      - name: Frontend tests
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npm test
+      - if: env.HAS_KEYS == 'true'
+        uses: aws-actions/setup-sam@v2
+        with: {use-installer: true}
+      - if: env.HAS_KEYS == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+      - name: Deploy
+        if: env.HAS_KEYS == 'true'
+        env: {ALERT_EMAIL: "${{ secrets.ALERT_EMAIL }}"}
+        run: bash scripts/deploy.sh
