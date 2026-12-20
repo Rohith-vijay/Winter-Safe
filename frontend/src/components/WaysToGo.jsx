@@ -23,7 +23,7 @@ export function WaysToGo({ plan, hour, q, t }) {
       <ol className="ways-list">
         {d.options.map((o, i) => {
           const Ico = ICON[o.mode] || I.Route
-          const band = o.index >= 60 ? 'avoid' : o.index >= 30 ? 'caution' : 'go'
+          const band = o.index == null ? 'nc' : o.index >= 60 ? 'avoid' : o.index >= 30 ? 'caution' : 'go'
           return (
             <li key={i} className="way">
               <span className="way-ico" aria-hidden="true"><Ico size={18} /></span>
@@ -36,10 +36,12 @@ export function WaysToGo({ plan, hour, q, t }) {
                 <p className="way-why">{o.reason}.</p>
                 {o.note && <p className="hint">{o.note}{o.source ? ` ${t('ways_source')}: ${o.source}.` : ''}</p>}
               </div>
-              <div className={`wri ${band}`} aria-label={t('ways_index_aria', { n: o.index })}>
-                <span className="wri-n num">{o.index}</span>
-                <span className="wri-bar" aria-hidden="true"><i style={{ width: `${o.index}%` }} /></span>
-              </div>
+              {o.index == null
+                ? <div className="wri nc"><span className="wri-nc">{t('level_not_covered')}</span></div>
+                : <div className={`wri ${band}`} aria-label={t('ways_index_aria', { n: o.index })}>
+                  <span className="wri-n num">{o.index}</span>
+                  <span className="wri-bar" aria-hidden="true"><i style={{ width: `${o.index}%` }} /></span>
+                </div>}
             </li>
           )
         })}

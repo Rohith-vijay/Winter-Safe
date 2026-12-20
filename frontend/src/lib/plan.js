@@ -7,7 +7,10 @@ export const LEVEL = {
   go: { key: 'level_go', Icon: I.Dot, cls: 'lv-go' },
   caution: { key: 'level_caution', Icon: I.Alert, cls: 'lv-caution' },
   avoid: { key: 'level_avoid', Icon: I.Ban, cls: 'lv-avoid' },
+  not_covered: { key: 'level_not_covered', Icon: I.EyeOff, cls: 'lv-nc' },
 }
+// An hour an engine cannot see is shown as "not covered" (hatched), never as "no signal".
+export const lvOf = (h) => (h?.coverage === 'not_covered' ? 'not_covered' : h?.level || 'go')
 export const SEG = { H: 'avoid', C: 'caution', N: 'go' }
 export const TRIP_ICON = { school_bus: I.Bus, fog_drive: I.Route, mountain_drive: I.Mountain, maternal_move: I.Mother }
 export const HAZARD_ICON = { fog: I.Fog, ice: I.Ice, closure: I.Snow, dark: I.Moon }

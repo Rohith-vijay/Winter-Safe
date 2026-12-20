@@ -88,7 +88,12 @@ def options(trip: dict, plan: dict, when: datetime) -> dict:
             o |= {"times_verified": False, "note": tt["bus"]["note"]}
         out.append(o)
     out.sort(key=lambda o: o["index"])
-    return {"trip": trip["id"], "at": h["t"], "options": out, "not_shown": tt.get("not_shown"),
+    if h.get("coverage") == "not_covered":           # the index would read 0, which is not "no risk": withhold it
+        for o in out:
+            if o["mode"] != "train":
+                o["index"] = None
+                o["reason"] = "Not covered: the fog outlook does not cover this hour, so no index is given"
+    return {"trip": trip["id"], "at": h["t"], "coverage": h.get("coverage", "covered"), "options": out, "not_shown": tt.get("not_shown"),
             "judgement": {"mode": {k: v["factor"] for k, v in MODE.items()}, "two_wheeler_dark_addon": TWO_WHEELER_DARK_ADDON, "index_k": INDEX_K,
                           "label": "judgement, not measured"},
             "about": "Winter Risk Index: 0-100, higher means more exposure to the winter hazards on this route at that time. "

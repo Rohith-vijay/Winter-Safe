@@ -48,7 +48,9 @@ def test_bus_evening_then_dawn_recheck():
     # option is to change the window (10:00 is the first hour without a strong fog signal).
     assert ev["windows"] == [] and ev["no_low_risk"] is True
     assert ev["options"][0] == {"code": "shift_window", "t": "2025-12-17T10:00:00+05:30",
-                                "arrive": "2025-12-17T10:40:00+05:30", "level": ev["options"][0]["level"]}
+                                "arrive": "2025-12-17T10:40:00+05:30", "level": ev["options"][0]["level"],
+                                "strong_until": "2025-12-17T10:00:00+05:30", "weak_until": "2025-12-17T12:00:00+05:30",
+                                "outlook_ends": True}
     assert [o["code"] for o in ev["options"]][-1] == "dont_travel"
     assert any("No low-risk option in your window" in f for f in ev["card"]["facts"])
     code, dawn = get("lko-bus-3", demo="1", phase="recheck")

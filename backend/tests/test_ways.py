@@ -118,3 +118,13 @@ def test_every_trip_lists_real_places_along_its_route():
             assert min(geo.haversine_m(r["lat"], r["lon"], p[0], p[1]) for p in pts) < 300
     names = [r["name"] for r in along["shimla-theog-day"]]
     assert names[0] == "Dhalli" and "Kufri" in names and names[-1] == "Theog"
+
+
+def test_not_covered_hour_gets_no_index():
+    import json as _j
+    from winter_safe import api as _api
+    r = _api.handler({"routeKey": "GET /trips/{id}/ways", "pathParameters": {"id": "delhi-agra-dawn"},
+                      "queryStringParameters": {"demo": "1", "t": "2025-12-29T14:00:00+05:30"}})
+    d = _j.loads(r["body"])
+    assert d["coverage"] == "not_covered"
+    assert all(o["index"] is None for o in d["options"] if o["mode"] != "train")

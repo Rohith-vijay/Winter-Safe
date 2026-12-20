@@ -108,8 +108,8 @@ def fog_reason(t: datetime, morning: date, outlook: dict | None, clearing: dict 
                 "text": "No fog forecast for this site; the 6 am board photo decides"}
     if t.date() != morning or not 5 <= t.hour < 12:
         if 12 <= t.hour < 20:
-            return {"code": "fog", "level": "go", "score": 0.0, "probability": None,
-                    "text": "Daytime: outside the 5 am to noon hours the fog outlook covers"}
+            return {"code": "fog", "level": "go", "score": 0.0, "probability": None, "covered": False,
+                    "text": "Not covered: the fog outlook covers 5 am to noon only"}
         # Night: radiation fog forms at night, and the outlook does not cover it, so this is not a "go".
         return {"code": "fog", "level": "caution", "score": 0.2, "probability": None,
                 "text": "Night: the fog outlook does not cover this hour"}
@@ -188,6 +188,9 @@ def hour_row(depart: datetime, arrive: datetime, reasons: list[dict], segments: 
     score = round(min(1.0, max([r["score"] for r in reasons if r not in dark] or [0.0])
                       + max([r["score"] for r in dark] or [0.0])), 3)
     row = {"t": depart.isoformat(), "arrive": arrive.isoformat(), "score": score, "level": level, "reasons": reasons}
+    # An hour an engine cannot see is "not covered", not "no signal": it is shown hatched and never recommended.
+    if any(r.get("covered") is False for r in reasons) and level == "go":
+        row["coverage"] = "not_covered"
     if segments is not None:
         row["segments"] = segments
     return row
@@ -200,7 +203,7 @@ def windows(hours: list[dict], step_h: float, fits, near: datetime | None = None
     the one closest to that target and runs are ranked by that distance: the nearest workable alternative."""
     runs, cur = [], []
     for h in hours:
-        if h["level"] == "avoid":
+        if h["level"] == "avoid" or h.get("coverage") == "not_covered":
             if cur:
                 runs.append(cur)
             cur = []
@@ -265,13 +268,13 @@ def risk_options(hours: list[dict], trip: dict, stretches_named: list | None) ->
     """Ways to lower the risk when nothing in the window is low-risk, in the order the person should consider them."""
     opts = []
     inside = [h["t"] for h in hours if h["in_window"]]
-    ok = [h for h in hours if not h["in_window"] and h["level"] != "avoid"]
+    ok = [h for h in hours if not h["in_window"] and h["level"] != "avoid" and h.get("coverage") != "not_covered"]
     # Moving the window later (a later school start, a later return) first; earlier only if nothing comes later.
     after = [h for h in ok if inside and h["t"] > max(inside)]
     before = [h for h in ok if inside and h["t"] < min(inside)]
     h = min(after, key=lambda h: h["t"]) if after else max(before, key=lambda h: h["t"]) if before else None
     if h:
-        opts.append({"code": "shift_window", "t": h["t"], "arrive": h["arrive"], "level": h["level"]})
+        opts.append({"code": "shift_window", "t": h["t"], "arrive": h["arrive"], "level": h["level"]} | signal_until(hours, h["t"]))
     if stretches_named:
         opts.append({"code": "slow_named", "stretches": stretches_named[:4]})
     else:
@@ -287,12 +290,26 @@ def risk_options(hours: list[dict], trip: dict, stretches_named: list | None) ->
     return opts
 
 
+def signal_until(hours: list[dict], strong_end: str) -> dict:
+    """One wording for 'when does it ease', used by the card, the options and the brief:
+    "strong signal until <strong_end>, weaker signal until <weak_end>". When the hour after the weaker signal is
+    one the engine does not cover, weak_end is that hour and outlook_ends is set: the signal is not gone, the
+    outlook just stops."""
+    later = [h for h in hours if h["t"] >= strong_end]
+    for h in later:
+        if h.get("coverage") == "not_covered":
+            return {"strong_until": strong_end, "weak_until": h["t"], "outlook_ends": True}
+        if h["level"] == "go":
+            return {"strong_until": strong_end, "weak_until": h["t"], "outlook_ends": False}
+    return {"strong_until": strong_end, "weak_until": None, "outlook_ends": False}
+
+
 def plan_b(hours: list[dict], best: str | None, fits, min_gap_h: float = 1) -> str | None:
     """Second choice: the best other workable hour at least min_gap_h away from the best one."""
     if not best:
         return None
     b = datetime.fromisoformat(best)
-    pool = [h for h in hours if h["level"] != "avoid"
+    pool = [h for h in hours if h["level"] != "avoid" and h.get("coverage") != "not_covered"
             and abs((datetime.fromisoformat(h["t"]) - b).total_seconds()) >= min_gap_h * 3600]
     if not pool:
         return None

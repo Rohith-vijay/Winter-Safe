@@ -52,12 +52,28 @@ def _hm(h: str, m: str | None, ap: str | None) -> str | None:
     return f"{hh:02d}:{mm:02d}" if 0 <= hh < 24 and 0 <= mm < 60 else None
 
 
+SCHOOL_BUFFER_MIN = 15    # judgement: be at the gate this many minutes before school starts
+_DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def _minus(hm: str, minutes: int) -> str:
+    h, m = map(int, hm.split(":"))
+    t = (h * 60 + m - minutes) % (24 * 60)
+    return f"{t // 60:02d}:{t % 60:02d}"
+
+
 def parse_keywords(text: str) -> dict:
-    low = text.lower()
+    low = text.lower().translate(_DEV_DIGITS)
     mode = next((m for m, rx in _MODE_WORDS if re.search(rx, low)), None)
     with_ = [k for k, rx in _WITH_WORDS.items() if re.search(rx, low)]
-    arrive = leave = None
-    m = re.search(r"(?:by|before|reach(?:\s+\w+)?\s+(?:by|at)|arrive(?:\s+by)?|latest)\s+" + _TIME, low)
+    arrive = leave = school = None
+    # "school starts at 8:00", "school begins 8", "स्कूल 8 बजे": the bus must arrive a little before the bell
+    m = (re.search(r"(?:school|class(?:es)?|college|assembly)\s+(?:starts?|begins?|opens?|is at|at)\s+(?:at\s+)?" + _TIME, low)
+         or re.search(r"(?:स्कूल|विद्यालय)\D{0,12}?" + _TIME + r"(?:\s*बजे)?", low))
+    if m:
+        school = _hm(*m.groups())
+        arrive = _minus(school, SCHOOL_BUFFER_MIN) if school else None
+    m = None if arrive else re.search(r"(?:by|before|reach(?:\s+\w+)?\s+(?:by|at)|arrive(?:\s+by)?|latest)\s+" + _TIME, low)
     if m:
         arrive = _hm(*m.groups())
     m = re.search(r"(?:after|from|earliest|not before|leave at|start at|leave after)\s+" + _TIME, low)
@@ -70,7 +86,10 @@ def parse_keywords(text: str) -> dict:
     m = re.search(_TIME + r"\s*के बाद", low)
     if m and not leave:
         leave = _hm(*m.groups())
-    return {"mode": mode, "with": with_, "arrive_by": arrive, "leave_after": leave, "source": "keywords"}
+    out = {"mode": mode, "with": with_, "arrive_by": arrive, "leave_after": leave, "source": "keywords"}
+    if school:
+        out["school_start"] = school
+    return out
 
 
 def clean(raw: dict) -> dict:
@@ -157,10 +176,13 @@ CARE = {   # judgement, shown as care notes only; they never change a score
 
 
 def advise(trip: dict, plan: dict, s: dict) -> dict:
-    hours = [h for h in plan["hours"] if _fits(h, s, datetime.fromisoformat(plan["hours"][0]["t"]))]
+    # The trip's own constraint always applies (in_window); the person's words can only narrow it.
+    # An hour the engines do not cover is never a candidate: "not covered" is not "no risk".
+    hours = [h for h in plan["hours"] if h.get("in_window") is not False and h.get("coverage") != "not_covered"
+             and _fits(h, s, datetime.fromisoformat(plan["hours"][0]["t"]))]
     if not hours:
         return {"situation": s, "best": None, "options": [], "care": [CARE[w] for w in s.get("with", [])],
-                "facts": ["No scored departure fits that window."], "window_empty": True}
+                "facts": ["No scored departure fits both the trip's own window and yours."], "window_empty": True}
     rows = []
     for h in hours:
         res = ways.options(trip, plan, datetime.fromisoformat(h["t"]))
@@ -170,6 +192,8 @@ def advise(trip: dict, plan: dict, s: dict) -> dict:
                 d = datetime.fromisoformat(o["depart"])
                 if not _fits({"t": o["depart"], "arrive": None}, s, d):
                     continue
+            if o["index"] is None:
+                continue
             rows.append(o | {"level": h["level"], "hour": h["t"]})
     if not rows:
         return {"situation": s, "best": None, "options": [], "care": [CARE[w] for w in s.get("with", [])],
@@ -182,6 +206,18 @@ def advise(trip: dict, plan: dict, s: dict) -> dict:
             seen.add(k)
             uniq.append(r)
     uniq.sort(key=lambda r: (r["index"], r["depart"]))
+    care = [CARE[w] for w in s.get("with", [])]
+    by_mode = {}
+    for r in uniq:
+        by_mode.setdefault(r["mode"], r)
+    # Like the plan itself, never name a "least bad" road departure when every one that fits is 'avoid'.
+    if all(r["level"] == "avoid" and r["mode"] != "train" for r in uniq):
+        return {"situation": s, "best": None, "yours": None, "worst": None, "no_low_risk": True,
+                "options": sorted(by_mode.values(), key=lambda r: r["index"]), "care": care,
+                "facts": ["No low-risk option in your window: every departure that fits is flagged 'avoid'.",
+                          "The plan's Best windows panel lists the ways to lower the risk, in order."],
+                "about": "Winter Risk Index: higher means more exposure to the winter hazards on this route at that time. "
+                         "It is judgement, not measured, and even a low number means some exposure."}
     best = uniq[0]
     yours = None
     if s.get("mode"):
@@ -197,9 +233,6 @@ def advise(trip: dict, plan: dict, s: dict) -> dict:
         facts.append(f"{name} is not among the ways to go listed for this trip.")
     if worst and worst["index"] > best["index"]:
         facts.append(f"Highest for {worst['label']} is leaving {hm(worst['depart'])}, index {worst['index']}.")
-    by_mode = {}
-    for r in uniq:
-        by_mode.setdefault(r["mode"], r)
     return {"situation": s, "best": best, "yours": yours, "worst": worst,
             "options": sorted(by_mode.values(), key=lambda r: r["index"]),
             "care": [CARE[w] for w in s.get("with", [])], "facts": facts,
@@ -214,7 +247,7 @@ def _numbers(text: str) -> set[float]:
 
 def word(advice: dict, lang: str = "en", client=None) -> dict:
     template = " ".join(advice["facts"])
-    if client is None or advice.get("window_empty"):
+    if client is None or advice.get("window_empty") or advice.get("no_low_risk"):
         return {"text": template, "source": "template"}
     try:
         out = _ask(client, WORD, {"language": {"en": "English", "hi": "Hindi"}.get(lang, "English"),
