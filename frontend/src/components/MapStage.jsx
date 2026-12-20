@@ -6,6 +6,7 @@ import { nearestHour } from '../lib/plan.js'
 import * as I from './icons.jsx'
 import './map.css'
 import { hasWebGL } from '../lib/webgl.js'
+import MapWeather from './MapWeather.jsx'
 
 // The map area of the plan screen: the 3D winter map (or the 2D map without WebGL), the zone legend,
 // the journey playback and the side-by-side comparison of two departures.
@@ -44,8 +45,10 @@ function Legend({ t, mountain }) {
   const items = [
     ['danger', <I.Alert size={13} />, <i className="sw" style={{ background: COLOR.avoid, height: 8 }} />],
     ['slow', <I.Clock size={13} />, <i className="sw dash" style={{ '--c': '#b45309' }} />],
-    ...(mountain ? [['skid', <I.Ice size={13} />, <i className="sw dot" style={{ '--c': '#2563eb' }} />],
-      ['deep_corner', null, <i className="sw chev" />]] : []),
+    ...(mountain ? [['skid', <I.Ice size={13} />, <i className="sw dot" style={{ '--c': '#7dd3fc' }} />],
+      ['deep_corner', null, <i className="sw chev" />],
+      ['coldest', null, <i className="sw coldpin">-4°</i>],
+      ['ice_ramp', null, <i className="sw iceramp" />]] : []),
     ['fog', <I.Fog size={13} />, <i className="sw fogband" />],
   ]
   return (
@@ -153,6 +156,7 @@ export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
               <WinterMap plan={plan} hour={hour} playback={data} progress={progress} reports={reports} flat={flat} label={t('wm_label')} />
             </Suspense>
           </Fallback>
+          <MapWeather wind={((hour?.wx?.wind_ms ?? 3) * 3.6) / 30} />
         </div>
         {compare && (
           <div className="map-card">

@@ -10,6 +10,7 @@ import './product.css'
 import './winter.css'
 import './effects.css'
 import './round3.css'
+import './immersive.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(<App />)

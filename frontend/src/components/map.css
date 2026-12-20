@@ -40,3 +40,14 @@
 @keyframes wm-ring { from { transform: scale(.5); } to { transform: scale(1.4); opacity: 0; } }
 .wm-note { padding: 8px 12px; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .wm-car.skid span, .wm-pin .ring { animation: none; } }
+
+/* the coldest stretches: a frosted temperature pin */
+.wm-cold { pointer-events: auto; }
+.wm-cold span { display: block; padding: 2px 7px; border-radius: 999px 999px 999px 2px; font: 700 11px/1.4 var(--font); color: #fff;
+  background: linear-gradient(150deg, #7c3aed, #4c1d95); box-shadow: 0 0 0 1.5px #e9d5ff, 0 4px 14px rgba(76, 29, 149, .6); white-space: nowrap; }
+.wm-corner { box-shadow: 0 0 0 3px rgba(255, 255, 255, .25), 0 0 18px rgba(255, 255, 255, .55) !important; animation: wm-breathe 2.4s ease-in-out infinite; }
+@keyframes wm-breathe { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .wm-corner { animation: none; } }
+
+.sw.coldpin { width: auto; height: auto; padding: 0 5px; border-radius: 999px; font: 700 10px/1.5 var(--font); font-style: normal; color: #fff; background: #5b21b6; }
+.sw.iceramp { width: 34px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #fcd34d, #f59e0b, #e11d48, #be123c, #86198f, #4c1d95); }

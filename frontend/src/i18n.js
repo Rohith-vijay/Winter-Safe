@@ -461,7 +461,7 @@ Object.assign(STR.hi, {
 // Round 3: winter map, zones and journey playback
 Object.assign(STR.en, {
   z_danger: 'Danger: avoid at this time', z_slow: 'Slow zone: bend, grade or shade', z_skid: 'Skid zone: road at or below 0 °C with water',
-  z_deep_corner: 'Deep corner: sharp and shaded most of the day', z_fog: 'Fog zone: visibility under the limit',
+  z_deep_corner: 'Deep corner: sharp and shaded most of the day', z_coldest: 'Coldest stretches of this drive, with road temperature', z_ice_ramp: 'Road colour: yellow near 0 °C, red below, purple far below', z_fog: 'Fog zone: visibility under the limit',
   z_judgement: 'Bend under 50 m radius, grade over 7%, shade over 70% of daylight and the speed hints are judgement, not measured. Danger and skid come from the model.',
   pb_play: 'Play the drive', pb_pause: 'Pause', pb_scrub: 'Journey position', pb_hint: 'Press play to drive this departure stretch by stretch.',
   pb_compare: 'Compare two departures', pb_compare_off: 'Single view', pb_vs: 'against', pb_leave: 'Leave', wm_view: 'Map view',
@@ -470,7 +470,7 @@ Object.assign(STR.en, {
 })
 Object.assign(STR.hi, {
   z_danger: 'खतरा: इस समय न जाएँ', z_slow: 'धीमे चलें: मोड़, चढ़ाई या छाया', z_skid: 'फिसलन: सड़क 0 °C या नीचे और नमी',
-  z_deep_corner: 'गहरा मोड़: तीखा और दिन भर छाया में', z_fog: 'कोहरा: दृश्यता सीमा से कम',
+  z_deep_corner: 'गहरा मोड़: तीखा और दिन भर छाया में', z_coldest: 'इस सफ़र के सबसे ठंडे हिस्से, सड़क के तापमान के साथ', z_ice_ramp: 'सड़क का रंग: 0 °C के पास पीला, नीचे लाल, बहुत नीचे बैंगनी', z_fog: 'कोहरा: दृश्यता सीमा से कम',
   z_judgement: '50 मी से कम त्रिज्या का मोड़, 7% से ज़्यादा ढलान, 70% से ज़्यादा छाया और गति सुझाव हमारा अनुमान हैं, मापे नहीं गए। खतरा और फिसलन मॉडल से आते हैं।',
   pb_play: 'यात्रा चलाएँ', pb_pause: 'रोकें', pb_scrub: 'यात्रा में स्थान', pb_hint: 'इस समय की यात्रा हिस्सा-दर-हिस्सा देखने के लिए चलाएँ दबाएँ।',
   pb_compare: 'दो समय की तुलना', pb_compare_off: 'एक नक्शा', pb_vs: 'बनाम', pb_leave: 'निकलें', wm_view: 'नक्शे का दृश्य',
@@ -535,3 +535,45 @@ Object.assign(STR.hi, { history_label: 'इस सड़क पर पहले'
 
 Object.assign(STR.en, { along_title: 'Along the route', along_src: 'Places the road passes through, from OpenStreetMap. The map shows them too, over Sentinel-2 satellite imagery.' })
 Object.assign(STR.hi, { along_title: 'रास्ते में', along_src: 'सड़क जिन जगहों से गुज़रती है, OpenStreetMap से। नक्शे पर भी दिखाई गई हैं, Sentinel-2 उपग्रह चित्र के ऊपर।' })
+
+// Immersive map weather: the mood chip on the map, from the selected hour's own data
+Object.assign(STR.en, {
+  mood_ice: 'Black ice likely', mood_snow: 'Heavy snow', mood_fog: 'Thick fog', mood_frost: 'Frost: at or below 0 °C', mood_calm: 'Winter, light flakes',
+})
+Object.assign(STR.hi, {
+  mood_ice: 'काली बर्फ़ की संभावना', mood_snow: 'भारी बर्फ़बारी', mood_fog: 'घना कोहरा', mood_frost: 'पाला: 0 °C या नीचे', mood_calm: 'सर्दी, हल्की बर्फ़',
+})
+
+// Ask Winter Safe (components/Advisor.jsx)
+Object.assign(STR.en, {
+  adv_title: 'Ask Winter Safe', adv_lead: 'Tell it how you travel, who is with you and when you must arrive. It picks the departure and way to go with the lowest Winter Risk Index in your window.',
+  adv_go: 'Ask', adv_understood: 'Understood:', adv_nothing: 'nothing specific: showing the whole day',
+  adv_after: 'leave after {t}', adv_by: 'arrive by {t}', adv_index: 'index', adv_best: 'Lowest exposure in your window',
+  adv_show: 'Show on the map', adv_src_ai: 'Worded by AI (Amazon Bedrock), numbers checked', adv_src_tpl: 'Worded by template',
+  mode_car: 'Car', mode_bus: 'Bus', mode_two_wheeler: 'Two-wheeler', mode_train: 'Train',
+  with_child: 'with a child', with_elderly: 'with an elderly person', with_pregnant: 'pregnant traveller', with_patient: 'with a patient',
+  adv_ph_school_bus: 'e.g. My son takes this bus; school starts at 8:00 and we can leave home after 6:45',
+  adv_ph_fog_drive: 'e.g. Driving my parents to Agra, must reach by 10:00, can leave after 5:00',
+  adv_ph_mountain_drive: 'e.g. Family of four in our car, kids with us, want to be back by 17:00',
+  adv_ph_maternal_move: 'e.g. Pregnant mother, due in two weeks, can leave after 8:00',
+  adv_chips_school_bus: 'with a child|must arrive by 8:00|can leave after 6:30',
+  adv_chips_fog_drive: 'by car|by bus|by train|with an elderly parent|arrive by 10:00',
+  adv_chips_mountain_drive: 'by car|on a scooter|by bus|with kids|leave after 9:00',
+  adv_chips_maternal_move: 'pregnant|leave after 8:00|arrive by 14:00',
+})
+Object.assign(STR.hi, {
+  adv_title: 'Winter Safe से पूछें', adv_lead: 'बताइए आप कैसे जाते हैं, साथ में कौन है और कब पहुँचना है। यह आपके समय में सबसे कम विंटर रिस्क इंडेक्स वाला समय और साधन चुनता है।',
+  adv_go: 'पूछें', adv_understood: 'समझा:', adv_nothing: 'कुछ ख़ास नहीं: पूरा दिन दिखा रहे हैं',
+  adv_after: '{t} के बाद निकलें', adv_by: '{t} तक पहुँचें', adv_index: 'इंडेक्स', adv_best: 'आपके समय में सबसे कम जोखिम',
+  adv_show: 'नक्शे पर दिखाएँ', adv_src_ai: 'AI (Amazon Bedrock) ने लिखा, अंक जाँचे गए', adv_src_tpl: 'टेम्पलेट से लिखा',
+  mode_car: 'कार', mode_bus: 'बस', mode_two_wheeler: 'दोपहिया', mode_train: 'ट्रेन',
+  with_child: 'बच्चे के साथ', with_elderly: 'बुज़ुर्ग के साथ', with_pregnant: 'गर्भवती यात्री', with_patient: 'मरीज़ के साथ',
+  adv_ph_school_bus: 'जैसे: मेरा बेटा इस बस से जाता है; स्कूल 8 बजे, हम 6:45 के बाद निकल सकते हैं',
+  adv_ph_fog_drive: 'जैसे: माता-पिता को कार से आगरा ले जाना है, 10 बजे तक पहुँचना है',
+  adv_ph_mountain_drive: 'जैसे: चार लोग अपनी कार में, बच्चे साथ, 17 बजे तक लौटना है',
+  adv_ph_maternal_move: 'जैसे: गर्भवती माँ, 8 बजे के बाद निकल सकते हैं',
+  adv_chips_school_bus: 'बच्चे के साथ|8:00 तक पहुँचना|6:30 के बाद निकलें',
+  adv_chips_fog_drive: 'कार से|बस से|ट्रेन से|बुज़ुर्ग के साथ|10:00 तक पहुँचना',
+  adv_chips_mountain_drive: 'कार से|स्कूटी से|बस से|बच्चों के साथ|9:00 के बाद निकलें',
+  adv_chips_maternal_move: 'गर्भवती|8:00 के बाद निकलें|14:00 तक पहुँचना',
+})

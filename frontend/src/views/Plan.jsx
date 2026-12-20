@@ -14,6 +14,7 @@ import { COLOR, WEIGHT } from '../lib/colors.js'
 // Leaflet (about 150 KB) loads in its own chunk after the strip and windows are on screen.
 import MapStage from '../components/MapStage.jsx'
 import { Fleet, WaysToGo } from '../components/WaysToGo.jsx'
+import Advisor from '../components/Advisor.jsx'
 import { conditionsFor, fx } from '../lib/atmosphere.js'
 const AUDIENCE = { school_bus: 'parents', fog_drive: 'family', mountain_drive: 'family', maternal_move: 'family' }
 
@@ -290,7 +291,7 @@ function Journey({ trip, t }) {
 // ------------------------------------------------------------------ screen
 
 export default function Plan({ tripId, initialPhase }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [phase, setPhase] = useState(initialPhase || 'evening')
   const [live, setLive] = useState(false)
   const [plan, setPlan] = useState(null)
@@ -416,6 +417,8 @@ export default function Plan({ tripId, initialPhase }) {
       )}
       {hold && <div className="wrap"><div className="changed hold" role="status"><I.Flag size={18} /><div><b>{t('hold_from_report')}</b><span>{hold.headline}</span></div></div></div>}
       {err && <div className="wrap"><ErrorBox error={err} /></div>}
+
+      <div className="wrap"><Advisor plan={plan} q={q} t={t} lang={lang} onPick={setIdx} /></div>
 
       <div className="plan-grid wrap">
         <section className="plan-main" aria-label="Map and hours">

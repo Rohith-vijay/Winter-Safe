@@ -16,11 +16,12 @@ export const SNOW_TONE_M = 2500
 // One style per zone. Colour is never the only cue: width, dash and the legend icon differ too.
 export const ZONE_STYLE = {
   danger: { color: COLOR.avoid, width: 9 },
-  skid: { color: '#2563eb', width: 5, dash: [0.6, 1.6] },
+  skid: { color: '#7dd3fc', width: 5, dash: [0.6, 1.6] },
   slow: { color: '#b45309', width: 5, dash: [2, 1.5] },
   fog: { color: '#64748b', width: 30, blur: 8, opacity: 0.45 },
 }
 
+const DASHES = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]]
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 export function webglOK() {
@@ -37,13 +38,53 @@ function routeFeatures(plan, hour, playback) {
     return playback.stretches.map((s, i) => ({
       type: 'Feature', id: i,
       properties: { level: s.level === 'high' ? 'avoid' : s.level === 'none' ? 'go' : s.level === 'caution' ? 'caution' : (s.level || 'go'),
-        zones: s.zones.join(' '), speed: speedOf(s.zones) },
+        zones: s.zones.join(' '), speed: speedOf(s.zones), surface: s.surface_c ?? 99 },
       geometry: { type: 'LineString', coordinates: s.path },
     }))
   }
   const pts = plan.route.map((r) => [r[1], r[0]])
   const lv = hour?.level || 'go'
   return [{ type: 'Feature', properties: { level: lv, zones: '', speed: '' }, geometry: { type: 'LineString', coordinates: pts } }]
+}
+
+// Ice: colour by how far below freezing the road surface is, not on/off, so a fully dangerous hour still shows
+// where it is worst. Above +2.5 C the stretch keeps the plain level colour.
+export const ICE_RAMP = [['<= -8 °C', -8, '#4c1d95'], ['-5 °C', -5, '#86198f'], ['-2 °C', -2, '#be123c'], ['0 °C', 0, '#e11d48'], ['+1.5 °C', 1.5, '#f59e0b'], ['+2.5 °C', 2.5, '#fcd34d']]
+const iceColour = (lvl) => ['case', ['>', ['get', 'surface'], 2.5], lvl,
+  ['interpolate', ['linear'], ['get', 'surface'], ...ICE_RAMP.flatMap(([, v, c]) => [v, c])]]
+
+// A thin polygon around a stretch (about 6 m each side), extruded in 3D as a wall over danger and skid zones.
+function wallOf(path, halfM = 6) {
+  if (path.length < 2) return null
+  const k = 111320, lat0 = path[0][1], kx = k * Math.cos((lat0 * Math.PI) / 180)
+  const left = [], right = []
+  path.forEach((p, i) => {
+    const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)]
+    const dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * k, n = Math.hypot(dx, dy) || 1
+    const ox = (-dy / n) * halfM / kx, oy = (dx / n) * halfM / k
+    left.push([p[0] + ox, p[1] + oy]); right.push([p[0] - ox, p[1] - oy])
+  })
+  return [[...left, ...right.reverse(), left[0]]]
+}
+function wallFeatures(playback) {
+  return (playback?.stretches || []).flatMap((s, i) => {
+    const kind = s.zones.includes('danger') ? 'danger' : s.zones.includes('skid') ? 'skid' : null
+    const ring = kind && wallOf(s.path)
+    return ring ? [{ type: 'Feature', id: i, properties: { kind, h: kind === 'danger' ? 70 : 30 }, geometry: { type: 'Polygon', coordinates: ring } }] : []
+  })
+}
+
+// Neighbouring coldest stretches (less than 1 km apart) become one pin at the coldest point of the patch.
+function coldPatches(st) {
+  const out = []
+  st.filter((s) => s.zones.includes('coldest')).sort((a, b) => a.km - b.km).forEach((s) => {
+    const g = out[out.length - 1]
+    if (g && s.km - g.to < 1) {
+      g.to = s.km
+      if (s.surface_c < g.minC) Object.assign(g, { minC: s.surface_c, at: s.path[Math.floor(s.path.length / 2)] })
+    } else out.push({ from: s.km, to: s.km, minC: s.surface_c, at: s.path[Math.floor(s.path.length / 2)] })
+  })
+  return out.map((g) => ({ ...g, min: Math.round(g.minC) }))
 }
 
 const SLOW_KMH = { skid: 15, sharp_bend: 20, fog: 20, shaded_cold: 25, steep: 30 }
@@ -105,12 +146,19 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
         paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(15,23,42,0.9)', 'text-halo-width': 1.6 } })
       m.addSource('route', { type: 'geojson', data: fc([]) })
       const lvl = ['match', ['get', 'level'], 'avoid', COLOR.avoid, 'caution', COLOR.caution, COLOR.go]
+      m.addSource('walls', { type: 'geojson', data: fc([]) })
+      m.addLayer({ id: 'walls', type: 'fill-extrusion', source: 'walls', minzoom: 10,
+        paint: { 'fill-extrusion-color': ['match', ['get', 'kind'], 'danger', '#f43f5e', '#38bdf8'],
+          'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.55 } })
       m.addLayer({ id: 'r-halo', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0f172a', 'line-opacity': 0.18, 'line-width': 15 } })
       m.addLayer({ id: 'r-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } })
       m.addLayer({ id: 'z-fog', type: 'line', source: 'route', filter: ['in', 'fog', ['get', 'zones']],
         layout: { 'line-cap': 'round' }, paint: { 'line-color': ZONE_STYLE.fog.color, 'line-width': ZONE_STYLE.fog.width, 'line-blur': ZONE_STYLE.fog.blur, 'line-opacity': ZONE_STYLE.fog.opacity } }, 'r-halo')
+      // glow under the road in its own colour: reads at a glance on dark satellite imagery
+      m.addLayer({ id: 'r-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': mountain ? iceColour(lvl) : lvl, 'line-width': 22, 'line-blur': 14, 'line-opacity': 0.55 } }, 'r-halo')
       m.addLayer({ id: 'r-base', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': lvl, 'line-width': ['match', ['get', 'level'], 'avoid', 7, 'caution', 6, 4] } })
+        paint: { 'line-color': mountain ? iceColour(lvl) : lvl, 'line-width': ['match', ['get', 'level'], 'avoid', 7, 'caution', 6, 4] } })
       m.addLayer({ id: 'z-slow', type: 'line', source: 'route', filter: ['in', 'slow', ['get', 'zones']],
         paint: { 'line-color': ZONE_STYLE.slow.color, 'line-width': ZONE_STYLE.slow.width, 'line-dasharray': ZONE_STYLE.slow.dash } })
       m.addLayer({ id: 'z-skid', type: 'line', source: 'route', filter: ['in', 'skid', ['get', 'zones']],
@@ -163,23 +211,45 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
     const m = map.current
     if (!m || !loaded) return
     m.getSource('route')?.setData(fc(routeFeatures(plan, hour, playback)))
+    m.getSource('walls')?.setData(fc(threeD ? wallFeatures(playback) : []))
     corners.current.forEach((c) => c.remove())
-    corners.current = (playback?.stretches || []).filter((s) => s.zones.includes('deep_corner')).map((s) => {
-      const e = document.createElement('div')
-      e.className = 'wm-corner'
-      e.setAttribute('aria-hidden', 'true')
-      e.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      return new maplibregl.Marker({ element: e }).setLngLat(s.path[0]).addTo(m)
-    })
-  }, [plan, hour, playback, loaded])
+    const st = playback?.stretches || []
+    corners.current = [
+      ...st.filter((s) => s.zones.includes('deep_corner')).map((s) => {
+        const e = document.createElement('div')
+        e.className = 'wm-corner'
+        e.setAttribute('aria-hidden', 'true')
+        e.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        return new maplibregl.Marker({ element: e }).setLngLat(s.path[0]).addTo(m)
+      }),
+      // the coldest stretches of this drive, with their surface temperature
+      ...coldPatches(st).map((g) => {
+        const e = document.createElement('div')
+        e.className = 'wm-cold'
+        e.title = `km ${g.from.toFixed(1)}–${g.to.toFixed(1)}: road about ${g.min} °C`
+        e.innerHTML = `<span>${g.min}°</span>`
+        return new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat(g.at).addTo(m)
+      }),
+    ]
+    // markers placed before the 3D terrain tiles arrive sit at sea level: re-place them once the map settles
+    const settle = () => corners.current.forEach((mk) => mk.setLngLat(mk.getLngLat()))
+    m.once('idle', settle)
+    return () => { m.off('idle', settle) }
+  }, [plan, hour, playback, loaded, threeD])
 
   // ---- slow pulse on danger zones (off with reduced motion)
   useEffect(() => {
     const m = map.current
     if (!m || !loaded || reduced()) return
-    let raf = 0
+    let raf = 0, lastDash = -1
     const tick = (t) => {
-      if (!document.hidden && m.getLayer('z-danger')) m.setPaintProperty('z-danger', 'line-opacity', 0.7 + 0.25 * Math.sin(t / 650))
+      if (!document.hidden && m.getLayer('z-danger')) {
+        m.setPaintProperty('z-danger', 'line-opacity', 0.7 + 0.25 * Math.sin(t / 650))
+        m.setPaintProperty('walls', 'fill-extrusion-opacity', 0.42 + 0.18 * Math.sin(t / 650))
+        // skid zones shimmer like light on black ice: step through a cycle of dash patterns
+        const k = Math.floor(t / 90) % DASHES.length
+        if (k !== lastDash) { m.setPaintProperty('z-skid', 'line-dasharray', DASHES[k]); lastDash = k }
+      }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
