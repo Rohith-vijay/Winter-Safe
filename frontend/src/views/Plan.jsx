@@ -3,7 +3,7 @@ import { api, cardsChanged } from '../api.js'
 import { useT } from '../i18n.js'
 import DecisionCard from '../components/DecisionCard.jsx'
 import { ErrorBox, Working } from '../components/ui.jsx'
-import { LEVEL, SEG, TRIP_ICON, nearestHour, reasonView, sameHour, shareLinks } from '../lib/plan.js'
+import { LEVEL, lvOf, SEG, TRIP_ICON, nearestHour, reasonView, sameHour, shareLinks } from '../lib/plan.js'
 import { fmtDay, fmtTime } from '../lib/time.js'
 import { DEMO } from '../lib/demo.js'
 import * as I from '../components/icons.jsx'
@@ -24,6 +24,26 @@ export function Num({ children, tip, text, className = '' }) {
   const said = text ?? (typeof children === 'string' ? children : '')
   // A real button: focusable, announced with its explanation, and the tooltip shows on hover or focus.
   return <button type="button" className={`num has-tip tip-btn ${className}`} data-tip={tip} aria-label={`${said}. ${tip}`}>{children}</button>
+}
+
+// "21 Jan 08:00 – 23 Jan 05:00" when a window crosses days; "08:00–11:00" on one day.
+function winRange(a, b, multi) {
+  const sameDay = fmtDay(a) === fmtDay(b)
+  if (!multi && sameDay) return `${fmtTime(a)}–${fmtTime(b)}`
+  return sameDay ? `${fmtDay(a)} ${fmtTime(a)}–${fmtTime(b)}` : `${fmtDay(a)} ${fmtTime(a)} – ${fmtDay(b)} ${fmtTime(b)}`
+}
+// "23 Jan" when both ends are the same day, otherwise "23 Jan – 25 Jan".
+function dayRange(a, b) {
+  if (!a && !b) return '—'
+  if (!a || !b || fmtDay(a) === fmtDay(b)) return fmtDay(a || b)
+  return `${fmtDay(a)} – ${fmtDay(b)}`
+}
+
+// "Strong signal until 10:00, weaker signal until 12:00": one wording on the card, the options and the brief.
+function signalText(o, t) {
+  let s = t('sig_strong', { time: fmtTime(o.strong_until) })
+  if (o.weak_until) s += t(o.outlook_ends ? 'sig_weak_stop' : 'sig_weak', { time: fmtTime(o.weak_until) })
+  return s
 }
 
 function LevelBadge({ level, t, big }) {
@@ -54,7 +74,7 @@ function Strip({ plan, idx, setIdx, t }) {
       <div className="strip-head">
         <span className="sub-h">{t('strip_label')}</span>
         <span className="strip-legend">
-          {['avoid', 'caution', 'go'].map((l) => <LevelBadge key={l} level={l} t={t} />)}
+          {['avoid', 'caution', 'go', ...(hours.some((h) => lvOf(h) === 'not_covered') ? ['not_covered'] : [])].map((l) => <LevelBadge key={l} level={l} t={t} />)}
         </span>
       </div>
       <div className="strip" style={{ '--n': hours.length }}>
@@ -66,17 +86,17 @@ function Strip({ plan, idx, setIdx, t }) {
         </div>
         <div className="cells" aria-hidden="true">
           {hours.map((h, i) => {
-            const Ico = LEVEL[h.level].Icon
+            const Ico = LEVEL[lvOf(h)].Icon
             return (
-              <button key={h.t} tabIndex={-1} className={`cell ${LEVEL[h.level].cls} ${i === idx ? 'sel' : ''} ${h.in_window === false ? 'out' : ''}`} onClick={() => setIdx(i)}>
-                <span className="bar">{h.level !== 'go' && <Ico size={11} />}</span>
+              <button key={h.t} tabIndex={-1} className={`cell ${LEVEL[lvOf(h)].cls} ${i === idx ? 'sel' : ''} ${h.in_window === false ? 'out' : ''}`} onClick={() => setIdx(i)}>
+                <span className="bar">{lvOf(h) !== 'go' && <Ico size={11} />}</span>
               </button>
             )
           })}
         </div>
         <input className="strip-range" type="range" min={0} max={hours.length - 1} step={1} value={idx}
           onChange={(e) => setIdx(Number(e.target.value))} onPointerUp={snap}
-          aria-label={t('at_hour')} aria-valuetext={`${label(hours[idx])}, ${t(LEVEL[hours[idx].level].key)}${hours[idx].in_window === false ? `, ${t('outside_window')}` : ''}`} />
+          aria-label={t('at_hour')} aria-valuetext={`${label(hours[idx])}, ${t(LEVEL[lvOf(hours[idx])].key)}${hours[idx].in_window === false ? `, ${t('outside_window')}` : ''}`} />
         <div className="ticks" aria-hidden="true">
           {hours.map((h, i) => {
             // Multi-day plans: one tick per day (date only); same-day plans: every 3 hours.
@@ -95,7 +115,7 @@ function HourDetail({ plan, hour, t }) {
   const reasons = hour.reasons.map((r) => reasonView(r, t))
   const main = reasons.find((r) => r.big)
   return (
-    <div className={`hour-detail ${LEVEL[hour.level].cls}`} aria-live="polite">
+    <div className={`hour-detail ${LEVEL[lvOf(hour)].cls}`} aria-live="polite">
       <div className="hd-time">
         <span className="hd-label">{t('at_hour')}</span>
         <span className="hd-big num">{fmtTime(hour.t)}</span>
@@ -103,7 +123,7 @@ function HourDetail({ plan, hour, t }) {
       </div>
       {hour.in_window === false && <div className="hd-out"><I.Clock size={14} /> {t('outside_window')}</div>}
       <div className="hd-main">
-        <LevelBadge level={hour.level} t={t} big />
+        <LevelBadge level={lvOf(hour)} t={t} big />
         {main && (
           <span className="hd-metric">
             <Num tip={main.tip} text={`${main.big} ${main.bigLabel}`}><b>{main.big}</b></Num>
@@ -129,7 +149,7 @@ function NoLowRisk({ plan, setIdx, t }) {
   const m = plan.brief?.must_go
   const opt = (o) => {
     switch (o.code) {
-      case 'shift_window': return <>{t('opt_shift', { time: `${plan.step_hours === 3 ? fmtDay(o.t) + ' ' : ''}${fmtTime(o.t)}`, arrive: fmtTime(o.arrive) })}{' '}
+      case 'shift_window': return <>{t('opt_shift2', { signal: o.strong_until ? signalText(o, t) : '', time: `${plan.step_hours === 3 ? fmtDay(o.t) + ' ' : ''}${fmtTime(o.t)}`, arrive: fmtTime(o.arrive) })}{' '}
         <button className="link" onClick={() => setIdx(nearestHour(plan.hours, o.t))}>{t('opt_see')}</button></>
       case 'slow_named': return t('opt_slow_named', { list: o.stretches.filter((x) => x.from_km != null).map((x) => `km ${x.from_km.toFixed(1)}–${x.to_km.toFixed(1)}`).join(', ') })
       case 'alt_road': return t('opt_alt', { road: o.road })
@@ -168,7 +188,7 @@ function Windows({ plan, idx, setIdx, t }) {
               <span className="win-rank num">{k + 1}</span>
               <span className="win-main">
                 <span className="win-time num">{fmtTime(w.best)}</span>
-                <span className="win-range">{plan.step_hours === 3 ? `${fmtDay(w.start)} ` : ''}{fmtTime(w.start)}–{fmtTime(w.end)}</span>
+                <span className="win-range">{winRange(w.start, w.end, plan.step_hours === 3)}</span>
                 <span className={`win-fit ${w.fits ? 'ok' : ''}`}>{w.fits ? <I.Check size={13} /> : <I.Alert size={13} />}{t(w.fits ? 'fits' : 'not_fits')}</span>
                 <span className="win-why">{r[0]?.text}</span>
               </span>
@@ -195,7 +215,8 @@ function Brief({ plan, t, setIdx }) {
                 <span className={`st-ico ${s.level === 'high' ? 'lv-avoid' : 'lv-caution'}`}>{s.level === 'closure' ? <I.Snow size={14} /> : s.level === 'fog' ? <I.Fog size={14} /> : <I.Ice size={14} />}</span>
                 <span>
                   <b>{s.whole_route ? `${t('whole_route')} · ${s.to_km} km` : s.label || t('km', { a: s.from_km.toFixed(1), b: s.to_km.toFixed(1) })}</b>
-                  <span className="muted"> · {s.closure_day ? `${s.closure_day.early ? fmtDay(s.closure_day.early) : '—'} – ${s.closure_day.expected ? fmtDay(s.closure_day.expected) : '—'}` :
+                  <span className="muted"> · {s.closure_day ? dayRange(s.closure_day.early, s.closure_day.expected) :
+                    s.strong_until ? signalText(s, t) :
                     s.clears_for_departures_from ? t('watch_until', { time: fmtTime(s.clears_for_departures_from) }) : t('watch_all_day')}</span>
                 </span>
               </li>

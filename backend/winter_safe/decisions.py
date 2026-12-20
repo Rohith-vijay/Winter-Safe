@@ -101,8 +101,7 @@ def mountain(road_name: str, plan: dict, journey: dict) -> dict:
     t = datetime.fromisoformat(best["depart"])
     facts = [f"Leaving at {t:%H:%M}: {best['high']} stretches of 200 m with high ice caution, "
              f"{best['caution']} with caution; {best['shaded_share']:.0%} of the road in shade on arrival.",
-             f"Recent wet weather: {journey['water']['precip_48h_mm']} mm rain and "
-             f"{journey['water']['snowfall_48h_cm']} cm snow in 48 h."]
+             wet_words(journey["water"])]
     worst = max(plan["options"], key=lambda o: (o["high"], o["caution"]))
     if worst["high"] > best["high"]:
         w = datetime.fromisoformat(worst["depart"])
@@ -149,14 +148,29 @@ def _dm(iso: str | None, fallback: str = "after the forecast period") -> str:
 NO_LOW_RISK = "No low-risk option in your window"
 
 
+def wet_words(w: dict) -> str:
+    """Open-Meteo precipitation already includes the water in the snow, so the two are not added up."""
+    mm = round(float(w["precip_48h_mm"]))
+    cm = float(w.get("snowfall_48h_cm") or 0)
+    return f"Recent wet weather: {mm} mm of precipitation in 48 h" + (f", including {cm:g} cm of snow." if cm > 0 else ".")
+
+
+def signal_words(o: dict) -> str:
+    """'Strong signal until 10:00, weaker signal until 12:00': the one wording used everywhere."""
+    s = f"strong signal until {_hm(o['strong_until'])}" if o.get("strong_until") else ""
+    if o.get("weak_until"):
+        s += f", weaker signal until {_hm(o['weak_until'])}" + (", when the outlook stops" if o.get("outlook_ends") else "")
+    return s
+
+
 def option_lines(options: list[dict], trip: dict) -> list[str]:
     """The risk-lowering choices, in order, as card facts. No option is called good or low-risk."""
     out = []
     for o in options:
         c = o["code"]
         if c == "shift_window":
-            out.append(f"Change the window: the first departure without a strong signal is {_dm(o['t'])} {_hm(o['t'])}, "
-                       f"arriving {_hm(o['arrive'])}" + (" (school could start later)" if trip.get("purpose") == "school" else "") + ".")
+            out.append("Change the window: " + signal_words(o) + f"; leaving {_dm(o['t'])} {_hm(o['t'])} arrives {_hm(o['arrive'])}"
+                       + (" (school could start later)" if trip.get("purpose") == "school" else "") + ".")
         elif c == "slow_named":
             names = ", ".join(f"km {x['from_km']:.1f}-{x['to_km']:.1f}" for x in o["stretches"] if "from_km" in x)
             out.append(f"Slow down and keep a long gap on the marked stretches{': ' + names if names else ''}.")
@@ -255,7 +269,7 @@ def trip_mountain(trip: dict, plan: dict) -> dict:
                 "on the way down") if ret.get("ice_returns") else ""
         facts.append(f"Start back from {trip.get('destination', 'the far end')} by {_hm(ret['leave_by'])}{tail}.")
     w = bj["water"]
-    facts.append(f"Recent wet weather: {w['precip_48h_mm']} mm rain and {w['snowfall_48h_cm']} cm snow in 48 h.")
+    facts.append(wet_words(w))
     if bj["counts"]["high"]:
         return _card("mountain_drive", "drive_with_care", f"Every departure crosses likely ice; best is {_hm(bj['depart'])}",
                      facts + ["Proposed: carry chains, drive slowly through the marked bends, or postpone."],

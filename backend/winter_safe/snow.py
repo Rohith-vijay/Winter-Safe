@@ -85,7 +85,7 @@ def priority(case: Case, outlook: dict, today: date) -> dict:
     if trapped:
         move_by = close_day - timedelta(days=1 + int(np.ceil(case.travel_hours / 8)))
         urgency = "now" if move_by <= today + timedelta(days=1) else "this_week" if move_by <= today + timedelta(days=7) else "planned"
-        why = f"due window overlaps a possible closure from {early}"
+        why = f"due window overlaps a possible closure from {close_day.day} {close_day:%b}"
     elif case.high_risk and days_to_due <= 30:
         move_by, urgency, why = case.due_from - timedelta(days=14), "this_week", "high risk and due within 30 days"
     else:

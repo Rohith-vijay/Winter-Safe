@@ -474,10 +474,13 @@ def _build_plan(t: dict, at: datetime) -> dict:
         pl = plan.fog_plan(t, s, at, outlook, clearing, observed, evening)
         card = decisions.trip_bus(t, s, pl, outlook, observed)
         fog_hours = [h for h in pl["hours"] if h["reasons"][0]["level"] != "go"]
-        clears = next((h["t"] for h in pl["hours"] if fog_hours and h["t"] > fog_hours[0]["t"]
-                       and h["reasons"][0]["level"] == "go"), None)
+        strong = [h for h in pl["hours"] if h["level"] == "avoid"]
+        sig = {}
+        if strong:   # the same wording as the card: strong signal until X, weaker signal until Y
+            first_after = next((h["t"] for h in pl["hours"] if h["t"] > strong[0]["t"] and h["level"] != "avoid"), None)
+            sig = plan.signal_until(pl["hours"], first_after) if first_after else {}
         brief = {"stretches": [{"from_km": 0, "to_km": plan.route_km(t["route"]), "level": "fog", "whole_route": True,
-                                "clears_for_departures_from": clears}] if fog_hours else [],
+                                **sig}] if fog_hours else [],
                  "outlook": outlook and {k: outlook[k] for k in ("probability", "limit_m", "station", "evening", "track_record")},
                  "clearing": clearing, "observed": observed}
         route = [[a, b, None] for a, b in t["route"]]
@@ -511,6 +514,8 @@ def _build_plan(t: dict, at: datetime) -> dict:
         route = [[a, b, None] for a, b in t["route"]]
     else:
         raise ValueError(f"unknown trip type {t['type']}")
+    if ARCHIVE_ONLY.get():          # a replay: the card is proposed at the replayed time, not the laptop's clock
+        card["created"] = at.isoformat()
     win = pl["windows"]
     brief["best"] = win[0]["best"] if win else None
     brief["plan_b"] = pl.get("plan_b")
