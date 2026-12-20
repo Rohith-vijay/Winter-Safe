@@ -307,3 +307,11 @@ body { color: var(--on-night); }
 /* Legend: "Low signal" (scored, nothing flagged) is solid; "Not covered" (outside the model) is hatched with a dashed edge */
 .lv.lv-go { background: var(--grey-50, #f8fafc); border: 1px solid var(--grey-100, #e2e8f0); }
 .lv.lv-nc { background: repeating-linear-gradient(135deg, #e2e8f0 0 4px, #f8fafc 4px 8px); border: 1px dashed #64748b; }
+
+/* Presenter mode (?present=1, for the video): no demo bar, footer, tab bar, scrollbar or floating SOS (unless &sos=1) */
+html.present { scrollbar-width: none; }
+html.present::-webkit-scrollbar, html.present body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.present .demo-bar, .present .foot, .present .tabbar, .present .skip { display: none !important; }
+.present .app:not(.sos-on) .sos-fab { display: none !important; }
+/* ?focus=map makes the map tall enough to read the road */
+.present .plan.focus-map .plan-map, .plan.focus-map .map-stage .plan-map { height: 62vh; min-height: 62vh; }

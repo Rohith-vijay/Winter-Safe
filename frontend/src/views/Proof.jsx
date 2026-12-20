@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { hashParams } from '../lib/demo.js'
 import { useT } from '../i18n.js'
 import * as I from '../components/icons.jsx'
 
@@ -73,6 +74,11 @@ function Architecture() {
 
 export default function Proof() {
   const { t } = useT()
+  // #proof?focus=aws (or backtest) scrolls that panel into view once it has rendered.
+  useEffect(() => {
+    const sel = { aws: '.panel.arch', backtest: '.panel.backtest' }[hashParams().get('focus')]
+    if (sel) setTimeout(() => document.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'instant' }), 300)
+  }, [])
   return (
     <div className="proof wrap">
       <header className="proof-head">
@@ -80,7 +86,7 @@ export default function Proof() {
         <h1 className="display sm">{t('proof_lead')}</h1>
       </header>
 
-      <section className="panel">
+      <section className="panel backtest">
         <h2 className="panel-h">{t('bt_title')}</h2>
         <p className="muted">{t('bt_lead')}</p>
         <div className="table-wrap">
@@ -136,7 +142,7 @@ export default function Proof() {
         </ul>
       </section>
 
-      <section className="panel">
+      <section className="panel arch">
         <h2 className="panel-h">{t('arch_title')}</h2>
         <Architecture />
         <p className="hint">Region ap-south-1 (Mumbai). Template: infra/template.yaml (AWS SAM). No SMS from the server: India requires DLT registration, so the phone's own SMS and WhatsApp send messages.</p>

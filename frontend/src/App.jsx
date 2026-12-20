@@ -5,7 +5,7 @@ import DemoBar from './components/DemoBar.jsx'
 import WinterSky from './components/WinterSky.jsx'
 import { fx, useFx } from './lib/atmosphere.js'
 import { withTransition } from './lib/motion.js'
-import { DEMO } from './lib/demo.js'
+import { DEMO, PRESENT, hashParams } from './lib/demo.js'
 import { ToastProvider, SkeletonCard } from './components/ui.jsx'
 import { api } from './api.js'
 import { LangCtx, useT } from './i18n.js'
@@ -63,7 +63,7 @@ function Shell() {
   ]
 
   return (
-    <div className={`app screen-${route.screen} ${fxs.tier !== 'off' && fxs.conditions.frost ? 'fx-frost' : ''}`}>
+    <div className={`app screen-${route.screen} ${fxs.tier !== 'off' && fxs.conditions.frost ? 'fx-frost' : ''} ${hashParams().get('sos') === '1' ? 'sos-on' : ''}`}>
       <WinterSky />
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
@@ -86,7 +86,7 @@ function Shell() {
         </button>
       </header>
 
-      {DEMO && <DemoBar />}
+      {DEMO && !PRESENT && <DemoBar />}
       <main id="main" className="page">
         {route.screen === 'trips' && <Landing />}
         {route.screen === 'plan' && (

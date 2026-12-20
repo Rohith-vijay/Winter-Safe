@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl'
 import { satelliteStyle } from '../lib/basemap.js'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { COLOR } from '../lib/colors.js'
+import { PRESENT } from '../lib/demo.js'
 
 // A winter map in 3D: an open light basemap (OpenFreeMap Positron, no key, no cost), terrain from the public
 // Terrain Tiles on AWS Open Data (Terrarium PNG), hillshade, sky and haze, and the trip's zones drawn on the road.
@@ -131,6 +132,8 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
     m.on('load', () => {
       // Satellite imagery with OSM place names, points of interest and peaks (lib/basemap.js).
       const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id
+      // Presenter mode: the base map's place labels step back so the road stands out.
+      if (PRESENT) m.getStyle().layers.filter((l) => l.type === 'symbol').forEach((l) => { try { m.setPaintProperty(l.id, 'text-opacity', 0.4); m.setPaintProperty(l.id, 'icon-opacity', 0.3) } catch { /* layer without text */ } })
       m.addSource('dem', { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 14,
         attribution: 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a>' })
       // Two sources for the same tiles: MapLibre renders 3D terrain and hillshade better when they don't share one.
@@ -193,7 +196,10 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
     const d = reduced() ? 0 : 900
     if (threeD) {
       m.setTerrain({ source: 'dem', exaggeration: 1.5 })
-      m.fitBounds(b, { pitch: 58, bearing: -20, padding: { top: 70, bottom: 30, left: 30, right: 30 }, duration: d })
+      // Presenter mode (video): 60° tilt and the route fitted with 8% padding on every side.
+      const c = m.getContainer(), px = Math.round(c.clientWidth * 0.08), py = Math.round(c.clientHeight * 0.08)
+      m.fitBounds(b, PRESENT ? { pitch: 60, bearing: -20, padding: { top: py, bottom: py, left: px, right: px }, duration: d }
+        : { pitch: 58, bearing: -20, padding: { top: 70, bottom: 30, left: 30, right: 30 }, duration: d })
     } else {
       m.setTerrain(null)
       m.fitBounds(b, { pitch: 0, bearing: 0, padding: 48, duration: d })

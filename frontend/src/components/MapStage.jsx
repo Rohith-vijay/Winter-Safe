@@ -7,6 +7,7 @@ import * as I from './icons.jsx'
 import './map.css'
 import { hasWebGL } from '../lib/webgl.js'
 import MapWeather from './MapWeather.jsx'
+import { hashParams, hourIndex } from '../lib/demo.js'
 
 // The map area of the plan screen: the 3D winter map (or the 2D map without WebGL), the zone legend,
 // the journey playback and the side-by-side comparison of two departures.
@@ -91,7 +92,9 @@ export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
   const [flat, setFlat] = useState(!mountain)
   const [progress, setProgress] = useState(null)
   const [playing, setPlaying] = useState(false)
-  const [compare, setCompare] = useState(false)
+  // Deep links: ?compare=07:00,12:30 opens the side-by-side view, ?play=1 starts the drive (lib/demo.js).
+  const hp = useMemo(() => hashParams(), [])
+  const [compare, setCompare] = useState(() => (hp.get('compare') || '').includes(','))
   // Default comparison: the in-window departure whose score differs most from the selected one.
   const contrast = useMemo(() => {
     const cur = hour?.score ?? 0
@@ -100,7 +103,10 @@ export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
     const pool = inside.length ? inside : others
     return pool.reduce((a, h) => (Math.abs(h.score - cur) > Math.abs(a.score - cur) ? h : a), pool[0])?.t
   }, [plan, hour?.t])
-  const [otherT, setOtherT] = useState(null)
+  const [otherT, setOtherT] = useState(() => {
+    const k = hourIndex(plan.hours, (hp.get('compare') || '').split(',')[1])
+    return k >= 0 ? plan.hours[k].t : null
+  })
   const other = otherT && otherT !== hour?.t ? otherT : contrast
   const data = usePlayback(plan.trip.id, q, gl ? hour?.t : null)
   const data2 = usePlayback(plan.trip.id, q, gl && compare ? other : null)
@@ -122,6 +128,12 @@ export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
     return () => cancelAnimationFrame(raf)
   }, [playing])
   useEffect(() => { setProgress(null); setPlaying(false) }, [hour?.t])
+  const autoPlay = hp.get('play') === '1'
+  useEffect(() => {
+    if (!autoPlay || !data?.stretches?.length || (compare && !data2?.stretches?.length)) return undefined
+    const id = setTimeout(() => { setProgress(0); setPlaying(true) }, Number(hp.get('delay') || 2500))
+    return () => clearTimeout(id)
+  }, [autoPlay, data, data2, compare])
 
   if (!gl) {
     return (

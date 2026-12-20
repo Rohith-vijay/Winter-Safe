@@ -5,7 +5,7 @@ import DecisionCard from '../components/DecisionCard.jsx'
 import { ErrorBox, Working } from '../components/ui.jsx'
 import { LEVEL, lvOf, SEG, TRIP_ICON, nearestHour, reasonView, sameHour, shareLinks } from '../lib/plan.js'
 import { fmtDay, fmtTime } from '../lib/time.js'
-import { DEMO } from '../lib/demo.js'
+import { DEMO, PRESENT, hashParams, hourIndex } from '../lib/demo.js'
 import * as I from '../components/icons.jsx'
 
 // Risk colours, ordered light to dark so the order survives colour blindness and greyscale print
@@ -329,7 +329,10 @@ export default function Plan({ tripId, initialPhase }) {
     try {
       const p = await api(`/trips/${tripId}/plan${q}`)
       setPlan(p)
-      setIdx(nearestHour(p.hours, p.windows[0]?.best || p.brief?.must_go?.t || p.hours.find((h) => h.in_window)?.t))
+      // A deep link can pick the hour: ?hour=07:00, or the first time of ?compare=07:00,12:30.
+      const hp = hashParams()
+      const asked = hourIndex(p.hours, hp.get('hour') || (hp.get('compare') || '').split(',')[0])
+      setIdx(asked >= 0 ? asked : nearestHour(p.hours, p.windows[0]?.best || p.brief?.must_go?.t || p.hours.find((h) => h.in_window)?.t))
       setApproved(p.card.status === 'approved' ? p.card : null)
       cardsChanged()
     } catch (e) { setErr(e.message) }
@@ -378,13 +381,15 @@ export default function Plan({ tripId, initialPhase }) {
   useEffect(() => () => fx.setConditions(null), [])
   // Demo steps point at one part of the plan (#plan/<id>?at=fleet|play|ways): scroll to it once it has rendered.
   useEffect(() => {
-    const at = new URLSearchParams(window.location.hash.split('?')[1] || '').get('at')
-    const sel = { fleet: '.panel.fleet', play: '.player', ways: '.panel.ways' }[at]
+    const hp = hashParams()
+    const at = hp.get('focus') || hp.get('at')
+    const sel = { fleet: '.panel.fleet', play: '.player', ways: '.panel.ways', map: '.map-stage', strip: '.strip-wrap',
+      ask: '.advisor', card: '.panel.decide', report: '.panel.reports', windows: '.panel.windows', brief: '.panel.brief' }[at]
     if (!plan || !sel) return undefined
     let n = 0
     const id = setInterval(() => {
       const el = document.querySelector(sel)
-      if (el || ++n > 20) { clearInterval(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+      if (el || ++n > 20) { clearInterval(id); el?.scrollIntoView({ block: at === 'map' ? 'start' : 'center', behavior: PRESENT ? 'instant' : 'smooth' }) }
     }, 250)
     return () => clearInterval(id)
   }, [plan])
@@ -404,7 +409,7 @@ export default function Plan({ tripId, initialPhase }) {
   if (!plan) return <div className="wrap"><Working title={t('loading_plan')}>{t('loading_plan_sub')}</Working></div>
 
   return (
-    <div className="plan">
+    <div className={`plan ${hashParams().get('focus') ? `focus-${hashParams().get('focus')}` : ''}`}>
       <div className="plan-head wrap">
         <div className="ph-title">
           <span className="ph-ico" style={{ viewTransitionName: `trip-${plan.trip.id}` }}><TripIcon size={22} /></span>
@@ -463,7 +468,7 @@ export default function Plan({ tripId, initialPhase }) {
 
         <aside className="plan-side sheet" aria-label="Plan">
           <div className="sheet-grip" aria-hidden="true" />
-          <section className="panel">
+          <section className="panel windows">
             <h2 className="panel-h">{t('windows')}</h2>
             <Windows plan={plan} idx={idx} setIdx={setIdx} t={t} />
           </section>
@@ -478,17 +483,17 @@ export default function Plan({ tripId, initialPhase }) {
           )}
           <Fleet plan={plan} q={q} t={t} />
           <WaysToGo plan={plan} hour={hour} q={q} t={t} />
-          <section className="panel">
+          <section className="panel brief">
             <h2 className="panel-h">{t('brief')}</h2>
             <Brief plan={plan} t={t} setIdx={setIdx} />
           </section>
-          <section className="panel">
+          <section className="panel decide">
             <h2 className="panel-h">{t('card_title')}</h2>
             <p className="hint"><I.UserCheck size={14} /> {t('contacts')}: {plan.trip.contacts.map((x) => x.label).join(' · ')}</p>
             <DecisionCard key={card.id} card={card} audience={AUDIENCE[plan.trip.type]} onApproved={setApproved} />
             {approved?.sent_message && <Share text={approved.sent_message.message} sent={approved.sent} t={t} />}
           </section>
-          <section className="panel">
+          <section className="panel reports">
             <LiveReports plan={plan} reports={reports} onReport={report} onConfirm={confirm} busy={busy} t={t} />
             <Journey trip={plan.trip} t={t} />
           </section>

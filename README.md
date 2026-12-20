@@ -105,6 +105,16 @@ Open `?demo=1` (live or `http://localhost:5173/?demo=1`). A story bar walks thro
 
 In demo mode the overdue check fires after 1 minute. The demo reads **only bundled archives** (ERA5 weather and airport observations in `backend/data/weather_cache`) and never calls a live API, so a rate limit or an outage cannot break it; a test runs every demo screen with the network blocked.
 
+**Presenter mode and deep links (used to record the video).** Add `&present=1` (`/?demo=1&present=1`) to hide the demo bar, footer, tab bar, scrollbar and floating SOS button. Every shot then opens from a link, with no scrolling:
+
+| Link (after `/?demo=1&present=1`) | Opens |
+|---|---|
+| `#plan/shimla-theog-day?hour=07:00&focus=map` | the 3D road at 07:00, map made tall (60° tilt, route fitted with 8% padding) |
+| `#plan/shimla-theog-day?compare=07:00,12:30&play=1` | both departures side by side, the drive playing |
+| `#plan/lko-bus-3?focus=strip` · `&focus=ways` · `&focus=ask` · `&focus=card` · `&focus=report` · `&focus=fleet` | that panel scrolled into view |
+| `#plan/gurez-move-g9?sos=1` | the plan with the SOS button shown |
+| `#proof?focus=aws` · `#proof?focus=backtest` | the architecture or back-test panel |
+
 ## Where AI is used, and where it is not
 
 | Part | AI? | Why |
