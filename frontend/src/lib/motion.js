@@ -10,7 +10,9 @@ export const reducedMotion = () => typeof window !== 'undefined' && !!window.mat
 // Run a state update inside a view transition when the browser supports it.
 export function withTransition(update) {
   if (typeof document === 'undefined' || !document.startViewTransition || reducedMotion()) { update(); return }
-  document.startViewTransition(() => flushSync(update))
+  // A newer transition skips the older one; that rejection is expected, so it is caught, not logged.
+  const vt = document.startViewTransition(() => flushSync(update))
+  for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p?.catch(() => {})
 }
 
 // Count a number up from 0 when it first scrolls into view. Keeps the text's own formatting
@@ -19,7 +21,8 @@ export function useCountUp(text, ms = 900) {
   const ref = useRef(null)
   const m = /^([\d,]+)(.*)$/.exec(text || '')
   const target = m ? Number(m[1].replace(/,/g, '')) : null
-  const [shown, setShown] = useState(target == null || reducedMotion() ? text : '0')
+  // Starts on the final text, so a screenshot, crawler or slow device never shows a bare 0.
+  const [shown, setShown] = useState(text)
   useEffect(() => {
     if (target == null || reducedMotion()) { setShown(text); return undefined }
     const el = ref.current

@@ -50,8 +50,9 @@ function routeFeatures(plan, hour, playback) {
 // Ice: colour by how far below freezing the road surface is, not on/off, so a fully dangerous hour still shows
 // where it is worst. Above +2.5 C the stretch keeps the plain level colour.
 export const ICE_RAMP = [['<= -8 °C', -8, '#4c1d95'], ['-5 °C', -5, '#86198f'], ['-2 °C', -2, '#be123c'], ['0 °C', 0, '#e11d48'], ['+1.5 °C', 1.5, '#f59e0b'], ['+2.5 °C', 2.5, '#fcd34d']]
-const iceColour = (lvl) => ['case', ['>', ['get', 'surface'], 2.5], lvl,
-  ['interpolate', ['linear'], ['get', 'surface'], ...ICE_RAMP.flatMap(([, v, c]) => [v, c])]]
+const SURF = ['to-number', ['coalesce', ['get', 'surface'], 99]]
+const iceColour = (lvl) => ['case', ['>', SURF, 2.5], lvl,
+  ['interpolate', ['linear'], SURF, ...ICE_RAMP.flatMap(([, v, c]) => [v, c])]]
 
 // A thin polygon around a stretch (about 6 m each side), extruded in 3D as a wall over danger and skid zones.
 function wallOf(path, halfM = 6) {
@@ -132,7 +133,9 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
       const firstSymbol = m.getStyle().layers.find((l) => l.type === 'symbol')?.id
       m.addSource('dem', { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 14,
         attribution: 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a>' })
-      m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem',
+      // Two sources for the same tiles: MapLibre renders 3D terrain and hillshade better when they don't share one.
+      m.addSource('dem-shade', { type: 'raster-dem', tiles: [DEM], tileSize: 256, encoding: 'terrarium', maxzoom: 14 })
+      m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-shade',
         paint: { 'hillshade-shadow-color': '#0b1220', 'hillshade-highlight-color': 'rgba(255,255,255,0)', 'hillshade-accent-color': '#1e293b', 'hillshade-exaggeration': 0.25 } }, firstSymbol)
 
       // Places the route passes through (OpenStreetMap, data/landmarks.json): a dot and a name at each.
@@ -149,7 +152,7 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
       m.addSource('walls', { type: 'geojson', data: fc([]) })
       m.addLayer({ id: 'walls', type: 'fill-extrusion', source: 'walls', minzoom: 10,
         paint: { 'fill-extrusion-color': ['match', ['get', 'kind'], 'danger', '#f43f5e', '#38bdf8'],
-          'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.55 } })
+          'fill-extrusion-height': ['coalesce', ['get', 'h'], 0], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.55 } })
       m.addLayer({ id: 'r-halo', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0f172a', 'line-opacity': 0.18, 'line-width': 15 } })
       m.addLayer({ id: 'r-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } })
       m.addLayer({ id: 'z-fog', type: 'line', source: 'route', filter: ['in', 'fog', ['get', 'zones']],

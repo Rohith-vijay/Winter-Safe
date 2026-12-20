@@ -14,6 +14,8 @@ export default function Advisor({ plan, q, t, lang, onPick }) {
   const demoAsk = new URLSearchParams(window.location.hash.split('?')[1] || '').get('ask') === '1'
   const [text, setText] = useState(demoAsk ? t('adv_demo') : '')
   const [busy, setBusy] = useState(false)
+  // On phones the panel starts as one line, so the strip and map stay on the first screen.
+  const [open, setOpen] = useState(() => demoAsk || !window.matchMedia?.('(max-width: 640px)').matches)
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(null)
   const chips = t(`adv_chips_${plan.trip.type}`).split('|')
@@ -41,6 +43,11 @@ export default function Advisor({ plan, q, t, lang, onPick }) {
   }
 
   return (
+    !open ? (
+      <button type="button" className="adv-collapsed" onClick={() => setOpen(true)} aria-expanded="false">
+        <span className="adv-orb" aria-hidden="true"><I.Sparkle size={16} /></span> {t('adv_open')} <I.Chevron size={16} />
+      </button>
+    ) :
     <section className="advisor" aria-labelledby="adv-h" ref={box}>
       <div className="adv-head">
         <span className="adv-orb" aria-hidden="true"><I.Sparkle size={18} /></span>

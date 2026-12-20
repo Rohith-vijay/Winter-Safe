@@ -615,3 +615,5 @@ Object.assign(STR.en, { adv_demo: 'My son takes this bus; school starts at 8:00 
 Object.assign(STR.hi, { adv_demo: 'मेरा बेटा इस बस से जाता है; स्कूल 8 बजे लगता है और हम 6:45 के बाद निकल सकते हैं' })
 Object.assign(STR.en, { z_closure: 'Snow at the pass: the road may close' })
 Object.assign(STR.hi, { z_closure: 'दर्रे पर बर्फ़: रास्ता बंद हो सकता है' })
+Object.assign(STR.en, { adv_open: 'Ask about your trip' })
+Object.assign(STR.hi, { adv_open: 'अपनी यात्रा के बारे में पूछें' })
