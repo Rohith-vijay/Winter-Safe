@@ -1,0 +1,10 @@
+tools/node_modules/
+raw/
+check/
+vo/
+build/
+*.mp4
+raw3/
+vo3/
+check2/
+check3/

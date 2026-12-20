@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="cards.css">
+<style>
+table { border-collapse: collapse; margin-top: 26px; font-size: 25px; width: 1060px; }
+th { text-align: left; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; color: #8fb3e8; padding: 0 14px 12px; }
+td { padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.1); }
+td.n { font-variant-numeric: tabular-nums; }
+.arrow { color: #7b8aa3; padding: 0 8px; }
+.up { color: #86efac; } .down { color: #ff9b9b; }
+tr.hl td { transition: background .5s; } tr.hl.on td { background: rgba(255, 120, 120, .14); }
+.note { margin-top: 16px; font-size: 22px; color: #ffd0d0; }
+.flag { margin-top: 14px; font-size: 26px; color: #dbe6f6; }
+</style></head><body>
+<div class="scene" data-at="-0.8">
+  <div class="kicker">Fog back-test · 5 winters the model never saw</div>
+  <div class="h2" style="font-size:46px;margin-top:14px">Fog mornings caught and false alarms</div>
+  <table>
+    <tr><th>Airport, visibility below</th><th>Fog mornings caught</th><th>False alarms</th></tr>
+    <tr><td>Lucknow, 100 m</td><td class="n">73 <span class="arrow">→</span> 73</td><td class="n">91 <span class="arrow">→</span> <span class="up">76</span></td></tr>
+    <tr><td>Lucknow, 200 m</td><td class="n">88 <span class="arrow">→</span> <span class="up">91</span></td><td class="n">92 <span class="arrow">→</span> <span class="up">83</span></td></tr>
+    <tr class="hl" data-at="3.6"><td>Delhi, 200 m</td><td class="n">70 <span class="arrow">→</span> <span class="down">66</span></td><td class="n">104 <span class="arrow">→</span> <span class="up">90</span></td></tr>
+    <tr><td>Delhi, 600 m</td><td class="n">223 <span class="arrow">→</span> <span class="down">220</span></td><td class="n">205 <span class="arrow">→</span> <span class="up">162</span></td></tr>
+  </table>
+  <div class="item note" data-at="3.6">Misses included: in Delhi it catches slightly fewer fog mornings than the baseline, in exchange for fewer false alarms.</div>
+  <div class="item flag" data-at="6.7">Every plan says what it cannot see: an hour outside the model is marked “Not covered”.</div>
+  <div class="src" style="bottom:auto;top:28px;left:auto;right:96px">Baseline → Winter Safe. Alert at 30%, fixed before testing. Details: docs/ACCURACY.md</div>
+</div>
+<script src="clock.js"></script></body></html>

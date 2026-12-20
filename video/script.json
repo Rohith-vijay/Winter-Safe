@@ -1,0 +1,81 @@
+{
+ "lines": [
+  {
+   "id": "01",
+   "raw": "n01",
+   "lower": "Replay of 16 Dec 2025 · Lucknow",
+   "text": "Lucknow, half past five on a winter morning. Fog sits on the roads, and the school buses are due out just after seven. The transport head has minutes to decide: send the children, or hold them.",
+   "ssml": "Lucknow, half past five on a winter morning.<break time=\"300ms\"/> Fog sits on the roads, and the school buses are due out just after seven.<break time=\"300ms\"/> The transport head has minutes to decide: send the children, or hold them."
+  },
+  {
+   "id": "02",
+   "raw": "n02",
+   "lower": "Sources: MoRTH, Road Accidents in India 2023 · Greater Kashmir, Oct 2026",
+   "text": "In 2023, fog killed 14,617 people on India's roads. About forty a day. In the hills, black ice hides on shaded bends at dawn. And in October, in Gurez, a mother died on her way to hospital after snow held her ambulance at the pass.",
+   "ssml": "In 2023, fog killed <say-as interpret-as=\"cardinal\">14617</say-as> people on India's roads.<break time=\"300ms\"/> About forty a day.<break time=\"300ms\"/> In the hills, black ice hides on shaded bends at dawn.<break time=\"300ms\"/> And in October, in Gurez, a mother died on her way to hospital after snow held her ambulance at the pass."
+  },
+  {
+   "id": "03",
+   "raw": "n03",
+   "lower": "",
+   "text": "Today, the answer is a blunt rule: one school timing for a whole city, one warning for a whole district. Nobody tells this school which hour is better on its own road.",
+   "ssml": "Today, the answer is a blunt rule: one school timing for a whole city, one warning for a whole district.<break time=\"300ms\"/> Nobody tells this school which hour is better on its own road."
+  },
+  {
+   "id": "04",
+   "raw": "n04",
+   "lower": "",
+   "text": "Winter Safe does. For a school, a family on a mountain road, or a health worker in a snowbound valley, it scores every departure hour, and says why.",
+   "ssml": "Winter Safe does.<break time=\"300ms\"/> For a school, a family on a mountain road, or a health worker in a snowbound valley, it scores every departure hour, and says why."
+  },
+  {
+   "id": "05",
+   "raw": "04",
+   "lower": "Replay of 16 Dec 2025 · seen in training",
+   "text": "The night before, at 8 pm, it scores every hour from airport fog data. Inside the bus window, every hour is risky. So it says so plainly, and shows what lowers the risk: start at ten, or go slower with a gap.",
+   "ssml": "The night before, at 8 pm, it scores every hour from airport fog data.<break time=\"300ms\"/> Inside the bus window, every hour is risky.<break time=\"300ms\"/> So it says so plainly, and shows what lowers the risk: start at ten, or go slower with a gap."
+  },
+  {
+   "id": "06",
+   "raw": "05",
+   "lower": "A person approves every message",
+   "text": "At 5:30, the airport measures 48 metres. The plan turns to hold and says what changed. The transport head reads the message and approves it. Only then do parents get it.",
+   "ssml": "At five thirty, the airport measures 48 metres.<break time=\"300ms\"/> The plan turns to hold and says what changed.<break time=\"300ms\"/> The transport head reads the message and approves it.<break time=\"300ms\"/> Only then do parents get it."
+  },
+  {
+   "id": "07",
+   "raw": "07",
+   "lower": "Replay of 24 Jan 2026",
+   "text": "Near Shimla, a family drives to Theog the day after heavy snow. Leave at seven, and 109 stretches are likely icy. From noon to one, none. Same road. A different hour.",
+   "ssml": "Near Shimla, a family drives to Theog the day after heavy snow.<break time=\"300ms\"/> Leave at seven, and 109 stretches are likely icy.<break time=\"300ms\"/> From noon to one, none.<break time=\"300ms\"/> Same road.<break time=\"200ms\"/> A different hour."
+  },
+  {
+   "id": "08",
+   "raw": "n08",
+   "lower": "Synthetic case",
+   "text": "In Gurez, a health worker must move a pregnant woman before Razdan Pass closes. Winter Safe says: move her by the 21st. If something goes wrong, SOS calls 112 or 108 first.",
+   "ssml": "In Gurez, a health worker must move a pregnant woman before Razdan Pass closes.<break time=\"300ms\"/> Winter Safe says: move her by the 21st.<break time=\"300ms\"/> If something goes wrong, S O S calls <say-as interpret-as=\"digits\">112</say-as> or <say-as interpret-as=\"digits\">108</say-as> first."
+  },
+  {
+   "id": "09",
+   "raw": "12",
+   "lower": "Estimates, with their limits shown",
+   "text": "It is honest about accuracy: five winters of back-testing, misses included. It runs on AWS: Lambda, API Gateway, DynamoDB, EventBridge, SNS, Amplify, and Polly for this voice, with Amazon Bedrock wording messages behind a template fallback.",
+   "ssml": "It is honest about accuracy: five winters of back-testing, misses included.<break time=\"300ms\"/> It runs on A W S: Lambda, API Gateway, Dynamo D B, EventBridge, S N S, Amplify, and Polly for this voice, with Amazon Bedrock wording messages behind a template fallback."
+  },
+  {
+   "id": "10",
+   "raw": "n10",
+   "lower": "Arithmetic on the 2023 total, not a forecast",
+   "text": "Could this save lives? Nobody has measured that yet. But every one percent of fog deaths avoided is about 146 lives a year. Next: pilots with a school and a health office, road sensors at black-ice bends, and voice alerts for feature phones.",
+   "ssml": "Could this save lives?<break time=\"300ms\"/> Nobody has measured that yet.<break time=\"300ms\"/> But every one percent of fog deaths avoided is about 146 lives a year.<break time=\"300ms\"/> Next: pilots with a school and a health office, road sensors at black-ice bends, and voice alerts for feature phones."
+  },
+  {
+   "id": "11",
+   "raw": "n11",
+   "lower": "",
+   "text": "Tomorrow at half past five, the fog will be back. This time, the school can choose the hour.",
+   "ssml": "Tomorrow at half past five, the fog will be back.<break time=\"300ms\"/> This time, the school can choose the hour."
+  }
+ ]
+}

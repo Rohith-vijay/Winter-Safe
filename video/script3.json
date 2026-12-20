@@ -1,0 +1,31 @@
+{
+  "voice": "Polly generative Arjun (en-IN, male), rate 100%, 300 ms between sentences",
+  "lines": [
+    {"id": "s01", "lower": "Replay · 24 Jan 2026 · model estimate", "lower_at": 0.5,
+     "text": ["Same road. Same day.", "Leave at seven, and 109 stretches are likely icy.", "Leave at noon, and none are."]},
+    {"id": "s02", "card": "problem",
+     "text": ["In India, crashes in fog and mist killed 14,617 people in 2023.", "About forty a day.", "In the hills, black ice waits in the shade.", "And in October, in Gurez, a pregnant woman died on the way to hospital.", "Her family says snow and a night closure held her ambulance at Razdan Pass."]},
+    {"id": "s03",
+     "text": ["A school transport head. A family. A health worker.", "Each has a trip to plan for tomorrow, and all they get today is one warning for a whole district.", "Winter Safe gives them an hour-by-hour plan for their own road."]},
+    {"id": "s04", "lower": "Replay · 16 Dec 2025 · seen in training",
+     "text": ["Lucknow, eight p.m.", "From airport fog data, Winter Safe scores every hour of tomorrow's bus trip.", "Every hour inside the school's window is risky, so it says so plainly, and shows what lowers the risk: start at ten, or go slower with a gap."]},
+    {"id": "s05", "lower": "A person approves every message",
+     "text": ["At five thirty, the airport measures 48 metres.", "The plan turns to hold, and says what changed.", "The transport head reads the message to parents, and approves it.", "Only then do parents get it."]},
+    {"id": "s06",
+     "text": ["A driver hits a fog bank.", "One report, confirmed, and that bus's plan turns to hold, with the reason, for a person to approve."]},
+    {"id": "s07", "lower": "Coldest stretches marked · model estimate",
+     "text": ["On the mountain road, press play and drive it at both hours:", "every shaded bend, its road temperature, where to slow down, and when to start back before the ice returns."]},
+    {"id": "s08", "lower": "Mode factors: judgement, not measured",
+     "text": ["It compares the ways to go at that hour, car, bus or two-wheeler, with a Winter Risk Index.", "Higher means more exposure."]},
+    {"id": "s09",
+     "text": ["Or just say it in your own words.", "It keeps the school's deadline, and if every hour inside it is risky, it says so, instead of picking noon."]},
+    {"id": "s10", "lower": "Synthetic case",
+     "text": ["In Gurez, it tells the health worker to move her before the pass may close.", "And if something goes wrong, SOS puts the calls to 112 and 108 first, then the next few steps while help comes."]},
+    {"id": "s11", "card": "backtest",
+     "text": ["It is honest about accuracy: five winters of back-testing on real airport data, misses included.", "And every card says what it cannot see."]},
+    {"id": "s12", "card": "aws",
+     "text": ["It runs on AWS: Lambda, API Gateway, DynamoDB, EventBridge, SNS and Amplify,", "with Polly for this voice, and Bedrock wording messages behind a fixed template."]},
+    {"id": "s13", "card": "end",
+     "text": ["Next, a pilot with a school in Lucknow and a health office in Bandipora, to measure how many trips move to a lower-risk hour.", "Winter Safe. Choose the hour, not the risk."]}
+  ]
+}

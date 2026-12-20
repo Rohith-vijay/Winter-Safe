@@ -1,0 +1,198 @@
+1
+00:00:00,250 --> 00:00:02,166
+Same road. Same day.
+
+2
+00:00:02,166 --> 00:00:06,323
+Leave at seven, and 109 stretches are
+likely icy.
+
+3
+00:00:06,323 --> 00:00:08,288
+Leave at noon, and none are.
+
+4
+00:00:09,088 --> 00:00:16,750
+In India, crashes in fog and mist killed
+14,617 people in 2023.
+
+5
+00:00:16,750 --> 00:00:18,017
+About forty a day.
+
+6
+00:00:18,017 --> 00:00:21,084
+In the hills, black ice waits in the
+shade.
+
+7
+00:00:21,084 --> 00:00:25,773
+And in October, in Gurez, a pregnant woman
+died on the way to hospital.
+
+8
+00:00:25,773 --> 00:00:30,509
+Her family says snow and a night closure
+held her ambulance at Razdan Pass.
+
+9
+00:00:31,309 --> 00:00:35,249
+A school transport head. A family. A
+health worker.
+
+10
+00:00:35,249 --> 00:00:40,096
+Each has a trip to plan for tomorrow, and
+all they get today is one warning for a
+
+11
+00:00:40,096 --> 00:00:41,294
+whole district.
+
+12
+00:00:41,294 --> 00:00:45,048
+Winter Safe gives them an hour-by-hour
+plan for their own road.
+
+13
+00:00:45,848 --> 00:00:47,790
+Lucknow, eight p.m.
+
+14
+00:00:47,790 --> 00:00:52,942
+From airport fog data, Winter Safe scores
+every hour of tomorrow's bus trip.
+
+15
+00:00:52,942 --> 00:00:58,479
+Every hour inside the school's window is
+risky, so it says so plainly, and shows
+
+16
+00:00:58,479 --> 00:01:02,631
+what lowers the risk: start at ten, or go
+slower with a gap.
+
+17
+00:01:03,431 --> 00:01:06,913
+At five thirty, the airport measures 48
+metres.
+
+18
+00:01:06,913 --> 00:01:10,019
+The plan turns to hold, and says what
+changed.
+
+19
+00:01:10,019 --> 00:01:13,388
+The transport head reads the message to
+parents, and approves it.
+
+20
+00:01:13,388 --> 00:01:15,028
+Only then do parents get it.
+
+21
+00:01:16,428 --> 00:01:18,289
+A driver hits a fog bank.
+
+22
+00:01:18,289 --> 00:01:23,585
+One report, confirmed, and that bus's plan
+turns to hold, with the reason, for a
+
+23
+00:01:23,585 --> 00:01:24,776
+person to approve.
+
+24
+00:01:25,576 --> 00:01:29,710
+On the mountain road, press play and drive
+it at both hours:
+
+25
+00:01:29,710 --> 00:01:34,929
+every shaded bend, its road temperature,
+where to slow down, and when to start back
+
+26
+00:01:34,929 --> 00:01:36,375
+before the ice returns.
+
+27
+00:01:37,175 --> 00:01:42,543
+It compares the ways to go at that hour,
+car, bus or two-wheeler, with a Winter
+
+28
+00:01:42,543 --> 00:01:43,590
+Risk Index.
+
+29
+00:01:43,590 --> 00:01:45,323
+Higher means more exposure.
+
+30
+00:01:46,123 --> 00:01:48,321
+Or just say it in your own words.
+
+31
+00:01:48,321 --> 00:01:53,517
+It keeps the school's deadline, and if
+every hour inside it is risky, it says so,
+
+32
+00:01:53,517 --> 00:01:55,056
+instead of picking noon.
+
+33
+00:01:55,856 --> 00:02:00,482
+In Gurez, it tells the health worker to
+move her before the pass may close.
+
+34
+00:02:00,482 --> 00:02:07,144
+And if something goes wrong, SOS puts the
+calls to 112 and 108 first, then the next
+
+35
+00:02:07,144 --> 00:02:09,311
+few steps while help comes.
+
+36
+00:02:10,111 --> 00:02:15,494
+It is honest about accuracy: five winters
+of back-testing on real airport data,
+
+37
+00:02:15,494 --> 00:02:16,884
+misses included.
+
+38
+00:02:16,884 --> 00:02:19,212
+And every card says what it cannot see.
+
+39
+00:02:20,012 --> 00:02:30,916
+It runs on AWS: Lambda, API Gateway,
+DynamoDB, EventBridge, SNS and Amplify,
+
+40
+00:02:30,916 --> 00:02:35,787
+with Polly for this voice, and Bedrock
+wording messages behind a fixed template.
+
+41
+00:02:36,587 --> 00:02:41,878
+Next, a pilot with a school in Lucknow and
+a health office in Bandipora, to measure
+
+42
+00:02:41,878 --> 00:02:44,792
+how many trips move to a lower-risk hour.
+
+43
+00:02:44,792 --> 00:02:47,973
+Winter Safe. Choose the hour, not the
+risk.
+
