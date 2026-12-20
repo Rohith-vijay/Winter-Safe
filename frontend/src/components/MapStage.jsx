@@ -41,16 +41,18 @@ function usePlayback(tripId, q, depart, leg = 'out') {
   return data
 }
 
-function Legend({ t, mountain }) {
-  const items = [
-    ['danger', <I.Alert size={13} />, <i className="sw" style={{ background: COLOR.avoid, height: 8 }} />],
-    ['slow', <I.Clock size={13} />, <i className="sw dash" style={{ '--c': '#b45309' }} />],
-    ...(mountain ? [['skid', <I.Ice size={13} />, <i className="sw dot" style={{ '--c': '#7dd3fc' }} />],
-      ['deep_corner', null, <i className="sw chev" />],
-      ['coldest', null, <i className="sw coldpin">-4°</i>],
-      ['ice_ramp', null, <i className="sw iceramp" />]] : []),
-    ['fog', <I.Fog size={13} />, <i className="sw fogband" />],
-  ]
+function Legend({ t, type }) {
+  // Only the zones this kind of trip can produce: fog band on fog trips, the ice set on mountain roads,
+  // the closure marker on snow trips.
+  const danger = ['danger', <I.Alert size={13} />, <i className="sw" style={{ background: COLOR.avoid, height: 8 }} />]
+  const fog = ['fog', <I.Fog size={13} />, <i className="sw fogband" />]
+  const ice = [['slow', <I.Clock size={13} />, <i className="sw dash" style={{ '--c': '#b45309' }} />],
+    ['skid', <I.Ice size={13} />, <i className="sw dot" style={{ '--c': '#7dd3fc' }} />],
+    ['deep_corner', null, <i className="sw chev" />],
+    ['coldest', null, <i className="sw coldpin">-4°</i>],
+    ['ice_ramp', null, <i className="sw iceramp" />]]
+  const closure = ['closure', <I.Snow size={13} />, <i className="sw" style={{ background: '#e2e8f0', height: 8, boxShadow: 'inset 0 0 0 2px #1d4ed8' }} />]
+  const items = type === 'mountain_drive' ? [danger, ...ice] : type === 'maternal_move' ? [danger, closure] : [danger, fog]
   return (
     <div className="wm-legend">
       <ul>{items.map(([k, ico, sw]) => <li key={k}>{sw}{ico}<span>{t(`z_${k}`)}</span></li>)}</ul>
@@ -169,7 +171,7 @@ export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
           </div>
         )}
       </div>
-      <Legend t={t} mountain={mountain} />
+      <Legend t={t} type={plan.trip.type} />
       <Player data={data} progress={progress} setProgress={setProgress} playing={playing} setPlaying={setPlaying} t={t} />
       {compare && data2 && <Player data={data2} progress={progress} setProgress={setProgress} playing={playing} setPlaying={setPlaying} t={t} mini />}
     </div>

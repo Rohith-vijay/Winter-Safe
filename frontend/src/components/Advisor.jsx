@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import { fmtTime } from '../lib/time.js'
 import * as I from './icons.jsx'
@@ -10,7 +10,9 @@ const ICON = { car: I.Route, bus: I.Bus, two_wheeler: I.Route, train: I.Route }
 const band = (n) => (n >= 60 ? 'avoid' : n >= 30 ? 'caution' : 'go')
 
 export default function Advisor({ plan, q, t, lang, onPick }) {
-  const [text, setText] = useState('')
+  // Demo step 8 (#plan/...?ask=1) opens with the school-bus sentence filled in and asked.
+  const demoAsk = new URLSearchParams(window.location.hash.split('?')[1] || '').get('ask') === '1'
+  const [text, setText] = useState(demoAsk ? t('adv_demo') : '')
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(null)
@@ -24,6 +26,12 @@ export default function Advisor({ plan, q, t, lang, onPick }) {
       setRes(await api(`/trips/${plan.trip.id}/advise${q}`, { method: 'POST', body: { text: w, lang } }))
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
+  const box = useRef(null)
+  useEffect(() => {
+    if (!demoAsk) return
+    box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    ask(t('adv_demo'))
+  }, [demoAsk])  // eslint-disable-line react-hooks/exhaustive-deps
   const add = (c) => { const v = text ? `${text.replace(/[,\s]+$/, '')}, ${c}` : c; setText(v) }
   const s = res?.situation
   const best = res?.best
@@ -33,7 +41,7 @@ export default function Advisor({ plan, q, t, lang, onPick }) {
   }
 
   return (
-    <section className="advisor" aria-labelledby="adv-h">
+    <section className="advisor" aria-labelledby="adv-h" ref={box}>
       <div className="adv-head">
         <span className="adv-orb" aria-hidden="true"><I.Sparkle size={18} /></span>
         <div>

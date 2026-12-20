@@ -90,8 +90,11 @@ export function WinterNow({ t }) {
       m.addSource('fog', { type: 'geojson', data: fc(data.cells.filter((c) => c.fog).map(pt)) })
       m.addSource('snow', { type: 'geojson', data: fc(data.cells.filter((c) => c.snow).map(pt)) })
       const r = ['interpolate', ['exponential', 2], ['zoom'], 3, 22, 6, 80]
-      m.addLayer({ id: 'fog', type: 'circle', source: 'fog', paint: { 'circle-radius': r, 'circle-color': '#64748b', 'circle-opacity': 0.42, 'circle-blur': 0.9 } })
-      m.addLayer({ id: 'snow', type: 'circle', source: 'snow', paint: { 'circle-radius': r, 'circle-color': '#1d4ed8', 'circle-opacity': 0.28, 'circle-blur': 0.85 } })
+      // On satellite imagery the cells need body and an edge to read, on a phone too: a filled disc plus a ring.
+      m.addLayer({ id: 'fog', type: 'circle', source: 'fog', paint: { 'circle-radius': r, 'circle-color': '#e2e8f0', 'circle-opacity': 0.55, 'circle-blur': 0.35,
+        'circle-stroke-color': '#f8fafc', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.9 } })
+      m.addLayer({ id: 'snow', type: 'circle', source: 'snow', paint: { 'circle-radius': r, 'circle-color': '#38bdf8', 'circle-opacity': 0.5, 'circle-blur': 0.3,
+        'circle-stroke-color': '#e0f2fe', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.9 } })
       m.addLayer({ id: 'snow-dot', type: 'circle', source: 'snow', paint: { 'circle-radius': 3, 'circle-color': '#ffffff', 'circle-stroke-color': '#1d4ed8', 'circle-stroke-width': 1.5 } })
       for (const g of data.regions) {
         const a = document.createElement('a')
