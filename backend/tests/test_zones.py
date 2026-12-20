@@ -82,3 +82,14 @@ def test_playback_on_the_24_jan_replay():
 def test_playback_way_back_starts_after_the_stay():
     code, back = _playback("2026-01-24T12:30:00+05:30", leg="return")
     assert code == 200 and back["leg"] == "return" and back["depart"] > "2026-01-24T14:00"
+
+
+def test_coldest_stretches_are_marked_even_when_all_are_danger():
+    r = api.handler({"routeKey": "GET /trips/{id}/playback", "pathParameters": {"id": "shimla-theog-day"},
+                     "queryStringParameters": {"demo": "1", "depart": "2026-01-24T07:00:00+05:30"}})
+    st = json.loads(r["body"])["stretches"]
+    cold = [s for s in st if "coldest" in s["zones"]]
+    assert 10 <= len(cold) <= 20
+    worst = max(s["surface_c"] for s in cold)
+    others = [s["surface_c"] for s in st if "coldest" not in s["zones"] and s["surface_c"] is not None]
+    assert all(o >= worst for o in others)          # the flagged ones really are the coldest

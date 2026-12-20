@@ -118,6 +118,7 @@ Resources:
         TripJourney: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/journey"}}
         TripPlayback: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/playback"}}
         TripWays: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/ways"}}
+        TripAdvise: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/trips/{id}/advise"}}
         Fleet: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /fleet}}
         WinterNow: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /winter-now}}
         Trips: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /trips}}

@@ -135,3 +135,17 @@ def caption(seg: dict, zones: list[str], geo: list[dict]) -> str | None:
     elif "danger" in zones:
         text += ", avoid at this time if you can"
     return text
+
+
+COLDEST_N = 15            # judgement: how many stretches to flag as the coldest of the drive
+COLDEST_MAX_C = 0.5       # only stretches at or below this surface temperature can be flagged
+
+
+def mark_coldest(stretches: list[dict], n: int = COLDEST_N) -> None:
+    """Flag the n coldest stretches (surface at or below 0.5 C) with the 'coldest' zone, in place.
+
+    When every stretch is already 'danger' (a dawn start after snow), this still shows where it is worst."""
+    cold = sorted((s for s in stretches if s.get("surface_c") is not None and s["surface_c"] <= COLDEST_MAX_C),
+                  key=lambda s: s["surface_c"])[:n]
+    for s in cold:
+        s["zones"].append("coldest")

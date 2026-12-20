@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import decisions, explain, geo, ice, plan, snow, store, visibility, ways, winter_now, zones
+from . import advisor, decisions, explain, geo, ice, plan, snow, store, visibility, ways, winter_now, zones
 from .weather import (ARCHIVE_ONLY, ArchiveMissing, Hourly, metar, metar_archive, metar_doc, open_meteo_archive,
                       open_meteo_doc, parse_open_meteo)
 
@@ -343,6 +343,35 @@ def _word(card: dict, audience: str, lang: str) -> dict:
     if store.incr("usage#bedrock", day, int(time.time()) + 3 * 86400) > BEDROCK_DAILY_CAP:
         return explain.template(card) | {"ai_capped": True}
     return explain.explain(card, audience, lang)
+
+
+def _ai_client():
+    """A Bedrock client for one request, or None when AI is off or today's cap is used up."""
+    if os.environ.get("AI_DISABLED") == "1":
+        return None
+    day = datetime.now(IST).date().isoformat()
+    if store.incr("usage#bedrock", day, int(time.time()) + 3 * 86400) > BEDROCK_DAILY_CAP:
+        return None
+    try:
+        import boto3
+        return boto3.client("bedrock-runtime")
+    except Exception:
+        return None
+
+
+def trip_advise(p, q, b):
+    """'Ask Winter Safe': the plan fitted to the traveller's own words. The engine chooses; AI only reads and words."""
+    t = trip(p["id"])
+    pl = trip_plan(p, q, {})
+    text = str(b.get("text", ""))[:500]
+    client = _ai_client() if text.strip() else None
+    s = advisor.understand(text, client) if text.strip() else {"mode": None, "with": [], "arrive_by": None, "leave_after": None, "source": "none"}
+    if isinstance(b.get("situation"), dict):            # the person corrected a field on screen: their edit wins
+        fix = advisor.clean(b["situation"])
+        s = s | {k: v for k, v in fix.items() if v} | {"source": s.get("source", "none")}
+    adv = advisor.advise(pl["trip"] | {"id": t["id"]}, pl, s)
+    adv["message"] = advisor.word(adv, b.get("lang", "en"), client)
+    return adv
 
 
 _PLANS: dict[tuple, tuple[float, dict]] = {}
@@ -829,8 +858,10 @@ def trip_playback(p, q, _b):
                 "km": seg["km"], "arrive": seg["arrive"], "level": seg["level"], "surface_c": seg["surface_c"],
                 "sunlit": seg["sunlit"], "zones": z, "caption": zones.caption(seg, z, g),
                 "path": [[round(float(road.lon[i]), 6), round(float(road.lat[i]), 6)] for i in idx]})
+        zones.mark_coldest(out["stretches"])
         out["arrive"] = j["arrive"]
         out["water"] = j["water"]
+        out["judgement"] = {**zones.JUDGEMENT, "coldest_n": zones.COLDEST_N}
         return out
     # Fog and snow trips: walk the route polyline at the plan's travel time.
     pts = _trip_points(t)
@@ -906,7 +937,7 @@ ROUTES = {
     "POST /cards/{id}/explain": card_explain, "POST /cards/{id}/approve": card_approve,
     "GET /trips": trips, "GET /trips/{id}/plan": trip_plan,
     "GET /reports": report_list, "POST /reports": report_create, "POST /reports/{id}/confirm": report_confirm,
-    "POST /sos": sos, "POST /trips/{id}/start": trip_start, "POST /trips/{id}/arrived": trip_arrived,
+    "POST /sos": sos, "POST /trips/{id}/advise": trip_advise, "POST /trips/{id}/start": trip_start, "POST /trips/{id}/arrived": trip_arrived,
     "POST /trips/{id}/location": trip_location, "GET /trips/{id}/journey": trip_journey,
     "GET /trips/{id}/playback": trip_playback, "GET /winter-now": winter_now_view,
     "GET /trips/{id}/ways": trip_ways, "GET /fleet": fleet,
