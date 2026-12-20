@@ -10,6 +10,18 @@ export const satSource = () => ({ type: 'raster', tiles: [SAT_TILES], tileSize: 
 
 const LIGHT_TEXT = { 'text-color': '#ffffff', 'text-halo-color': 'rgba(15,23,42,0.85)', 'text-halo-width': 1.4 }
 
+// Liberty's filters compare feature numbers ('rank', 'ref_length') that are missing on some features, and
+// MapLibre logs "Expected value to be of type number, but found null" for each. A missing value now simply
+// fails the comparison: -1e9 for > and >=, 1e9 for < and <=.
+const CMP = { '>': -1e9, '>=': -1e9, '<': 1e9, '<=': 1e9 }
+export function nullSafe(e) {
+  if (!Array.isArray(e)) return e
+  if (e[0] in CMP && e.length === 3 && Array.isArray(e[1]) && e[1][0] === 'get' && typeof e[2] === 'number') {
+    return [e[0], ['coalesce', e[1], CMP[e[0]]], e[2]]
+  }
+  return e.map(nullSafe)
+}
+
 // Satellite plus Liberty's labels and road lines. Fills (land use, water, buildings) are dropped: the imagery shows them.
 export function satelliteFrom(liberty) {
   const keep = liberty.layers.filter((l) => {
@@ -18,6 +30,7 @@ export function satelliteFrom(liberty) {
     return false
   }).map((l) => {
     const out = { ...l, paint: { ...(l.paint || {}) } }
+    if (l.filter) out.filter = nullSafe(l.filter)
     if (l.type === 'symbol' && l.layout?.['text-field']) Object.assign(out.paint, LIGHT_TEXT)
     if (l.type === 'line' && l['source-layer'] === 'transportation') out.paint['line-opacity'] = 0.55
     return out
