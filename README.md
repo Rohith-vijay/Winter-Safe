@@ -4,7 +4,13 @@
 
 The lever is **time, not route**. Winter Safe does no routing, traffic or turn-by-turn navigation: your map app finds the road, and Winter Safe tells you when to be on it.
 
-> Live app: *not deployed yet (see [Deploy](#deploy)).* Try the local demo with `?demo=1`.
+| | |
+|---|---|
+| **Live demo** | https://main.d2dgfvrljuexjl.amplifyapp.com/?demo=1 (ten-step story bar, replayed real days) |
+| **Video** | *link added at submission* |
+| **AWS services used** | AWS Amplify Hosting · Amazon API Gateway (HTTP API) · AWS Lambda (container image, Amazon ECR) · Amazon DynamoDB · Amazon SNS · Amazon EventBridge Scheduler · Amazon Bedrock (Nova Lite) · AWS Budgets · Terrain Tiles on AWS Open Data. Deployed with AWS SAM from GitHub Actions (OIDC role, no stored keys). |
+| **AI tools** | Claude and Claude Code to build it (see [AI tools](#ai-tools-used-to-build-this)); Amazon Bedrock inside the product, only to read the traveller's words and word messages |
+| **Limits** | [Limits](#limits-what-it-cannot-do) · [Considered, not finished](#considered-not-finished) |
 
 ## The problem
 
@@ -84,16 +90,18 @@ All from this repository's scripts; details in [docs/ACCURACY.md](docs/ACCURACY.
 
 ## The demo (`?demo=1`)
 
-Open `http://localhost:5173/?demo=1`. A story bar walks through eight steps, always in the same order and on replayed real days:
+Open `?demo=1` (live or `http://localhost:5173/?demo=1`). A story bar walks through ten steps, always in the same order and on replayed real days:
 
-1. The problem, and three people.
-2. Lucknow school bus, 8 pm on 16 Dec 2025: fog outlook 57%, warn, nearest workable start.
-3. 5:30 am re-check: 48 m measured at the airport → hold, with what changed.
-4. Report fog on the route → the next departure is put on hold.
-5. Dhalli–Theog, 24 Jan 2026: drag the strip from 7:00 (109 stretches) to 12:30.
-6. Gurez valley: move synthetic case G-009 before snow closes Razdan Pass.
-7. SOS.
-8. Proof.
+1. Landing: the problem, three people, three hazards.
+2. Lucknow school bus, 8 pm on 16 Dec 2025: the hour strip, "No low-risk option in your window", and the options in order.
+3. 5:30 am re-check: 48 m measured at the airport → hold, with what changed; approve the Hindi message.
+4. A fog report on route 3 → hold card for trips within 300 m; the fleet panel shows route 5.
+5. Dhalli–Theog in 3D, 24 Jan 2026: drag the strip from 07:00 (109 likely icy stretches) to 12:30.
+6. Play the drive and compare 07:00 with 12:30 on one clock.
+7. Ways to go: car, bus and two-wheeler with the Winter Risk Index.
+8. Ask Winter Safe with a parent's school-bus sentence: the 07:45 deadline still applies.
+9. Gurez valley: move synthetic case G-009 by 21 Jan, before Razdan Pass may close; SOS with hospitals.
+10. Proof and AWS.
 
 In demo mode the overdue check fires after 1 minute. The demo reads **only bundled archives** (ERA5 weather and airport observations in `backend/data/weather_cache`) and never calls a live API, so a rate limit or an outage cannot break it; a test runs every demo screen with the network blocked.
 
@@ -104,6 +112,7 @@ In demo mode the overdue check fires after 1 minute. The demo reads **only bundl
 | Fog probability | Machine learning (logistic + gradient boosting) | Learns local fog patterns from 14 winters; back-tested |
 | Ice, snow, windows, decisions | No: physics and rules | No labelled ice data exists; decisions must be explainable |
 | Board-photo visibility | No: physics fit (Koschmieder) | A measured number with a range beats a guess from a picture |
+| Ask Winter Safe | Keyword parser first; Amazon Bedrock may fill gaps | AI may only fill a fixed schema (who, mode, time limits); the trip's own window always applies, the engine picks the options, and the reply is checked like a message |
 | Messages | Amazon Bedrock (Nova Lite) | Words the approved card in Hindi, English and other languages. Code rejects any output with a number not in the card or words like "safe", and falls back to a template, which always works |
 
 AI never decides and never invents numbers. A person approves every message, and what is sent is exactly the draft they read.
@@ -192,7 +201,18 @@ python scripts/build_facilities.py                    # hospitals near each trip
 * **Performance:** accessibility, best practices and SEO score 100 in Lighthouse (mobile; best practices is 96 on the plan page, because of a map-tile sizing note). Performance on this development laptop varies between runs (about 70–99 for the same page). It still needs measuring on the deployed site.
 * **Base map:** the maps show Sentinel-2 cloudless satellite imagery (a cloud-free mosaic of 2023, about 10 m per pixel, not today's view; non-commercial licence), with labels from OpenFreeMap (open, no key); the 2D fallback uses the OpenStreetMap tile server, which has a fair-use policy. A production deployment would need its own tile provider.
 * **Zone thresholds** (sharp bend under 50 m radius, grade over 7%, deep shade, the speed hints) are judgement, not measured, and are not validated against crashes on these roads.
+* **Hindi:** the interface, the approved messages and the Ask Winter Safe template are in Hindi. Text the server composes for the plan (trip names, card reasons, the brief, place names) is still English.
+* **Bedrock on the live deployment:** the AWS account currently refuses Bedrock calls ("Operation not allowed") until model access is granted, so the live site uses the template fallback for messages and the keyword parser for Ask Winter Safe. Both are the paths the tests cover.
+* **Not covered hours:** the fog outlook covers 5 am to noon; other hours on fog trips are shown hatched as "Not covered", get no index and are never recommended.
 * It never says conditions are safe. A person decides.
+
+## Considered, not finished
+
+* **CloudFront in front of the API and the web app.** The template has it (`UseCdn`), but new AWS accounts need a support verification before CloudFront can be created; Amplify Hosting serves the app over its own CDN meanwhile.
+* **Server text in Hindi.** Card reasons and the brief are composed in English on the server; translating them needs the same number checks as messages.
+* **Light theme toggle.** The dark theme was checked for WCAG AA contrast instead.
+* **An independent check of terrain shade.** Shade is computed from GLO-30 horizons; it has not been compared with a second calculation.
+* **Live bus timetables.** HRTC and UPSRTC times could not be verified, so bus options use the departure you pick and say so.
 
 ## Data and credits
 
