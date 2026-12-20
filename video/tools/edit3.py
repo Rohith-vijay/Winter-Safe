@@ -25,7 +25,7 @@ Z = {
     's10': [(0, 1.0, .6, .5), (0.7, 1.9, .79, .5), (6.0, 1.9, .79, .5), (6.8, 1.5, .5, .36)],
 }
 # Scene-time ranges where the captions go to the top band (the content being shown is at the bottom).
-TOP = {'s05': [(10.8, 99)], 's06': [(0.5, 5.6)]}
+TOP = {'s05': [(9.8, 99)], 's06': [(0.5, 5.6)]}
 
 ids = [l['id'] for l in S]
 pre = {i: PRE.get(i, 0.5) for i in ids}
