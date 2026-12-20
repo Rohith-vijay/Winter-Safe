@@ -7,8 +7,8 @@ The lever is **time, not route**. Winter Safe does no routing, traffic or turn-b
 | | |
 |---|---|
 | **Live demo** | https://main.d2dgfvrljuexjl.amplifyapp.com/?demo=1 (ten-step story bar, replayed real days) |
-| **Video** | *link added at submission* |
-| **AWS services used** | AWS Amplify Hosting · Amazon API Gateway (HTTP API) · AWS Lambda (container image, Amazon ECR) · Amazon DynamoDB · Amazon SNS · Amazon EventBridge Scheduler · Amazon Bedrock (Nova Lite) · AWS Budgets · Terrain Tiles on AWS Open Data. Deployed with AWS SAM from GitHub Actions (OIDC role, no stored keys). |
+| **Video** | https://youtu.be/ykfwTtX3XDg (2:54, English captions) |
+| **AWS services used** | AWS Amplify Hosting · Amazon API Gateway (HTTP API) · AWS Lambda (container image, Amazon ECR) · Amazon DynamoDB · Amazon SNS · Amazon EventBridge Scheduler · Amazon Bedrock (Nova Lite) · Amazon Polly (demo video voice) · AWS Budgets · Terrain Tiles on AWS Open Data. Deployed with AWS SAM from GitHub Actions (OIDC role, no stored keys). |
 | **AI tools** | Claude and Claude Code to build it (see [AI tools](#ai-tools-used-to-build-this)); Amazon Bedrock inside the product, only to read the traveller's words and word messages |
 | **Limits** | [Limits](#limits-what-it-cannot-do) · [Considered, not finished](#considered-not-finished) |
 
@@ -226,7 +226,7 @@ python scripts/build_facilities.py                    # hospitals near each trip
 
 ## Data and credits
 
-OpenStreetMap contributors (ODbL), places along routes via Nominatim · Sentinel-2 cloudless 2023 by EOX (s2maps.eu, CC BY-NC-SA 4.0; contains modified Copernicus Sentinel data 2023) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2022* · MapLibre GL JS · OpenFreeMap · Terrain Tiles on AWS Open Data (Mapzen/Tilezen) · Leaflet · Fraunces and Inter fonts (SIL OFL).
+OpenStreetMap contributors (ODbL), places along routes via Nominatim · Sentinel-2 cloudless 2023 by EOX (s2maps.eu, CC BY-NC-SA 4.0; contains modified Copernicus Sentinel data 2023) · Copernicus GLO-30 DEM (ESA) · Open-Meteo forecast and ERA5 archive · Iowa Environmental Mesonet METAR archive · aviationweather.gov · MoRTH *Road Accidents in India 2023* · MapLibre GL JS · OpenFreeMap · Terrain Tiles on AWS Open Data (Mapzen/Tilezen) · Leaflet · Fraunces and Inter fonts (SIL OFL).
 
 ## AI tools used to build this
 
