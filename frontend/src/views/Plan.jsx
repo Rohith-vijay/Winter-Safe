@@ -376,6 +376,18 @@ export default function Plan({ tripId, initialPhase }) {
   // The backdrop effects follow the selected hour's own forecast (snowfall, fog, frost).
   useEffect(() => { fx.setConditions(hour ? conditionsFor(hour, plan.trip.type) : null) }, [hour, plan])
   useEffect(() => () => fx.setConditions(null), [])
+  // Demo steps point at one part of the plan (#plan/<id>?at=fleet|play|ways): scroll to it once it has rendered.
+  useEffect(() => {
+    const at = new URLSearchParams(window.location.hash.split('?')[1] || '').get('at')
+    const sel = { fleet: '.panel.fleet', play: '.player', ways: '.panel.ways' }[at]
+    if (!plan || !sel) return undefined
+    let n = 0
+    const id = setInterval(() => {
+      const el = document.querySelector(sel)
+      if (el || ++n > 20) { clearInterval(id); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+    }, 250)
+    return () => clearInterval(id)
+  }, [plan])
   // Tell the SOS sheet where and when we are, so in a replay it uses a point on this road at the selected hour.
   useEffect(() => {
     if (!plan) return
@@ -405,6 +417,7 @@ export default function Plan({ tripId, initialPhase }) {
                 ? <span className="tag replay" title={t('replay_hint', { when: `${fmtDay(plan.at)} ${fmtTime(plan.at)}` })}><I.Play size={12} /> {t('replay_badge')} · {fmtDay(plan.at)} {fmtTime(plan.at)}</span>
                 : <span className="tag live"><span className="pulse" /> {t('live_badge')}{plan.wx_fetched_at ? ` · ${t('wx_from', { t: fmtTime(plan.wx_fetched_at * 1000) })}` : ''}</span>}
               {plan.seen_in_training && <span className="tag training"><I.Info size={12} /> {t('in_training')}</span>}
+              {plan.trip.illustrative && <span className="tag illus" title={plan.trip.route_note}><I.Route size={12} /> {t('illustrative_tag')}</span>}
             </div>
             {plan.seen_in_training && <p className="hint training-note">{t('in_training_hint')}</p>}
             {plan.trip.history && (

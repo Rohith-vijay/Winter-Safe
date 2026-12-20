@@ -449,7 +449,7 @@ def _with_road_facts(t: dict, s: dict) -> dict:
 
 def _build_plan(t: dict, at: datetime) -> dict:
     pub = {k: t[k] for k in ("id", "type", "name", "person", "contacts", "route_note", "destination", "history",
-                             "purpose", "group", "vehicle", "site") if k in t}
+                             "purpose", "group", "vehicle", "site", "illustrative") if k in t}
     along = _json("landmarks.json")["trips"].get(t["id"], []) if os.path.exists(os.path.join(DATA, "landmarks.json")) else []
     pub["along"] = along
     if t["type"] in ("school_bus", "fog_drive"):

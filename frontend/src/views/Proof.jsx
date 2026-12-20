@@ -44,19 +44,20 @@ function Architecture() {
   return (
     <svg viewBox="0 0 760 360" className="arch" role="img" aria-labelledby="arch-t arch-d">
       <title id="arch-t">Winter Safe on AWS</title>
-      <desc id="arch-d">Phone and browser load the app from CloudFront and S3 and call an HTTP API on API Gateway. One Lambda container runs the fog, ice and snow engines and stores cards, trips and reports in DynamoDB with a 2-hour TTL on reports. Bedrock only words messages. SNS emails approved messages and overdue alerts. EventBridge Scheduler runs the 8:15 pm plan, the 5:30 am re-check and one-shot overdue checks.</desc>
+      <desc id="arch-d">Phone and browser load the app from AWS Amplify Hosting and call an HTTP API on API Gateway. One Lambda container runs the fog, ice and snow engines and stores cards, trips and reports in DynamoDB with a 2-hour TTL on reports. Bedrock only words messages. SNS emails approved messages and overdue alerts. EventBridge Scheduler runs the 8:15 pm plan, the 5:30 am re-check, one-shot overdue checks and a 5-minute warm-up. Map imagery comes from Terrain Tiles on AWS Open Data and Sentinel-2 cloudless by EOX.</desc>
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" /></marker></defs>
       <B x={16} y={30} w={150} t="Phone / browser" s="PWA, works offline" k="ext" />
-      <B x={16} y={150} w={150} t="CloudFront + S3" s="web app, OAC" />
+      <B x={16} y={150} w={150} t="AWS Amplify Hosting" s="web app, HTTPS + CDN" />
       <B x={226} y={30} t="API Gateway" s="HTTP API" />
       <B x={226} y={150} h={84} t="Lambda (container)" s="fog · ice · snow engines" />
       <text x={240} y={222} className="ab-s">trip plans, SOS, reports</text>
-      <B x={470} y={30} t="Amazon Bedrock" s="words messages only" k="ai" />
+      <B x={470} y={30} t="Amazon Bedrock" s="reads words, words replies" k="ai" />
       <B x={470} y={120} t="DynamoDB" s="cards, trips, TTL pins" />
       <B x={470} y={210} t="Amazon SNS" s="email to contacts" />
-      <B x={226} y={282} w={410} h={58} t="EventBridge Scheduler" s="20:15 plan · 05:30 re-check · one-shot overdue checks" />
+      <B x={226} y={282} w={410} h={58} t="EventBridge Scheduler" s="20:15 plan · 05:30 re-check · overdue checks · 5-min warm-up" />
       <B x={648} y={120} w={100} h={74} t="Open data" s="Open-Meteo" k="ext" />
       <text x={662} y={182} className="ab-s">METAR, OSM</text>
+      <text x={662} y={198} className="ab-s">Terrain Tiles</text>
       <A d="M91 88v58" />
       <A d="M166 59h56" />
       <A d="M310 88v58" />
@@ -119,6 +120,13 @@ export default function Proof() {
         <h2 className="panel-h">{t('ice_title')}</h2>
         <p>{t('ice_body')}</p>
         <p className="hint">Replay of 24 Jan 2026 (29 cm of snow in the previous 48 h): leaving at 7:00 gives 109 likely icy stretches of 200 m; leaving between 12:00 and 13:00 gives none; the plan picks 12:30.</p>
+      </section>
+
+      <section className="panel">
+        <h2 className="panel-h">{t('more_title')}</h2>
+        <ul className="sources">
+          {t('more_items').map(([k, v]) => <li key={k}><b>{k}:</b> {v}</li>)}
+        </ul>
       </section>
 
       <section className="panel">

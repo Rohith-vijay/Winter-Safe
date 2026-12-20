@@ -142,17 +142,23 @@ export const STR = {
       ['Terrain', 'Copernicus GLO-30 elevation model (ESA).'],
       ['Roads and hospitals', 'OpenStreetMap contributors (ODbL).'],
       ['Synthetic', 'pregnancy case G-009 and the Gurez case list; bus route line and contacts are demo data.'],
+      ['Map imagery', 'Sentinel-2 cloudless 2023 by EOX (CC BY-NC-SA 4.0, contains modified Copernicus Sentinel data); Terrain Tiles on AWS Open Data for relief; OpenFreeMap labels from OpenStreetMap.'],
+      ['Places along each route', 'OpenStreetMap via Nominatim reverse geocoding, one request a second, cached.'],
+      ['Black ice at Dhundi', 'The Tribune, February 2022: vehicles skidded on black ice near Dhundi on the Atal Tunnel approach.'],
+      ['Timetables', 'Gatimaan Express 12050 times from the Indian Railways schedule as listed on erail.in and confirmtkt.com, checked 19 Dec 2026. HRTC and UPSRTC bus times could not be verified and are labelled so.'],
     ],
     demo_label: 'Demo', demo_next: 'Next', demo_back: 'Back', demo_restart: 'Start again', demo_of: '{i} of {n}',
     demo_steps: [
-      'Every winter night, someone decides whether others travel tomorrow. Three real roads, three hazards. Open the school bus.',
-      '8 pm, 16 Dec 2025, Lucknow airport data. Fog outlook 57% before the 07:45 arrival: the plan warns and finds the nearest workable start.',
-      '5:30 am re-check: the airport measured 48 m. The plan changes to hold and says what changed since 8 pm.',
-      'A driver reports fog on the route. Press "Report fog here": a second report or your confirmation turns it into a hold card for every trip within 300 m.',
-      'Dhalli to Theog, 24 Jan 2026. Drag the strip: leaving at 7:00 crosses 109 high-caution stretches, 12:00 to 13:00 none. Best start 12:30; start back by 16:00.',
-      'Gurez valley, 21 Jan 2026. Snow forecast against the closure line at Razdan Pass: move case G-009 before the pass closes. (Synthetic case.)',
-      'SOS is on every screen: 112 and 108 first, what to do now, a ready message, and hospitals reachable on the road. Press SOS.',
-      'Proof: how the fog outlook was back-tested, how often fog lifts, and what Winter Safe cannot see.',
+      'Every winter night, someone decides whether others travel tomorrow: 34,262 crashes in fog or mist in India in 2022. Three real roads, three hazards. Open the school bus.',
+      '8 pm, 16 Dec 2025, Lucknow airport data. Fog outlook 57% before the 07:45 arrival. The strip shows every hour; nothing that arrives in time is low-risk, so the plan says so and lists the options in order.',
+      '5:30 am re-check: the airport measured 48 m. The plan changes to hold and says what changed since 8 pm. Approve the Hindi message for parents.',
+      'A driver reports fog on route 3. Press "Report fog here": a second report or your confirmation turns it into a hold card for every trip within 300 m. The fleet panel shows route 5 from the same school.',
+      'Dhalli to Theog in 3D, 24 Jan 2026. Drag the strip from 07:00 to 12:30 and watch the road recolour: 109 likely icy stretches at 07:00, none from 12:00 to 13:00.',
+      'Press Play the drive, then Compare two departures: 07:00 against 12:30 on one clock, with a caption at each cold bend and the coldest stretches pinned.',
+      'Ways to go: car, HRTC bus and two-wheeler at the chosen time, each with its Winter Risk Index and reason. Bus times are marked as not verified.',
+      'Ask Winter Safe: a parent writes their situation. The trip\'s own 07:45 deadline still applies, and every departure that fits is in fog, so it says there is no low-risk option instead of naming one.',
+      'Gurez valley, 21 Jan 2026 (synthetic case): move case G-009 by 21 Jan, before Razdan Pass may close. Then press SOS: 112 and 108 first, and hospitals reachable on the road.',
+      'Proof and AWS: the fog back-test, how often fog lifts, what Winter Safe cannot see, and how it runs on AWS.',
     ],
     bt_note: 'Test mornings: Delhi 587, Lucknow 592 (winters 2020–2026). Weak spots are shown as they are: at Delhi it catches slightly fewer fog mornings than the baseline at every limit, in exchange for fewer false alarms; at Lucknow under 400 m and 600 m it raises more false alarms. The fog model has not been tested away from these two airports.',
     lift_note: 'Within 60 minutes after 7 am, fog under 100 m lifted on 14% (Delhi) and 15% (Lucknow) of mornings. A short hold rarely helps; the plan proposes a realistic late start instead.',
@@ -169,7 +175,7 @@ export const STR = {
     arch_title: 'Built on AWS',
     data_title: 'Data sources',
     ice_title: 'Ice and snow: what is and is not validated',
-    ice_body: 'No public pavement sensors exist for these roads, so the ice estimate is not validated against measured ice. Terrain shade matches an independent ray-traced calculation (Dhalli–Theog, 17 Dec: 19% in shade at 9 am, 6% at noon, 30% at 3 pm, 46% at 4 pm). Snow closure lines are placeholders.',
+    ice_body: 'No public pavement sensors exist for these roads, so the ice estimate is not validated against measured ice. Terrain shade comes from 36-direction horizons on the GLO-30 elevation model (Dhalli–Theog, 17 Dec: 19% in shade at 9 am, 6% at noon, 30% at 3 pm, 46% at 4 pm); it has not been checked against an independent calculation. Snow closure lines are placeholders.',
   },
 
   hi: {
@@ -305,17 +311,23 @@ export const STR = {
       ['भू-भाग', 'Copernicus GLO-30 ऊँचाई मॉडल (ESA)।'],
       ['सड़कें और अस्पताल', 'OpenStreetMap योगदानकर्ता (ODbL)।'],
       ['कृत्रिम डेटा', 'गर्भावस्था केस G-009 और गुरेज़ की केस सूची; बस का रास्ता और संपर्क डेमो डेटा हैं।'],
+      ['नक्शे की तस्वीरें', 'EOX का Sentinel-2 cloudless 2023 (CC BY-NC-SA 4.0); राहत के लिए AWS Open Data पर Terrain Tiles; OpenStreetMap से OpenFreeMap नाम।'],
+      ['रास्ते की जगहें', 'Nominatim से OpenStreetMap, एक अनुरोध प्रति सेकंड, कैश किया गया।'],
+      ['ढुंडी पर काली बर्फ़', 'The Tribune, फ़रवरी 2022: अटल सुरंग के रास्ते पर ढुंडी के पास गाड़ियाँ काली बर्फ़ पर फिसलीं।'],
+      ['समय-सारणी', 'गतिमान एक्सप्रेस 12050 का समय erail.in और confirmtkt.com पर भारतीय रेल की सूची से, 19 दिसंबर 2026 को जाँचा। HRTC और UPSRTC बस का समय जाँचा नहीं जा सका और ऐसा लिखा है।'],
     ],
     demo_label: 'डेमो', demo_next: 'आगे', demo_back: 'पीछे', demo_restart: 'फिर से शुरू', demo_of: '{n} में से {i}',
     demo_steps: [
-      'हर सर्दियों की रात कोई तय करता है कि कल दूसरे सफ़र करें या नहीं। तीन असली सड़कें, तीन ख़तरे। स्कूल बस खोलें।',
-      'रात 8 बजे, 16 दिसंबर 2025, लखनऊ हवाई अड्डे का डेटा। 07:45 पहुँचने से पहले कोहरे की संभावना 57%: योजना चेतावनी देती है और सबसे नज़दीकी संभव समय ढूँढती है।',
-      'सुबह 5:30 की दोबारा जाँच: हवाई अड्डे पर दृश्यता 48 मीटर मापी गई। योजना रोकने में बदलती है और बताती है कि रात 8 बजे से क्या बदला।',
-      'एक ड्राइवर रास्ते पर कोहरे की सूचना देता है। "यहाँ कोहरे की रिपोर्ट करें" दबाएँ: दूसरी सूचना या आपकी पुष्टि से 300 मीटर के भीतर हर यात्रा के लिए रोकने का कार्ड बनता है।',
-      'ढल्ली से ठियोग, 24 जनवरी 2026। पट्टी खींचें: 7:00 बजे निकलने पर 109 अधिक-सावधानी वाले हिस्से, 12:00 से 13:00 कोई नहीं। सबसे अच्छा 12:30; वापसी 16:00 तक शुरू करें।',
-      'गुरेज़ घाटी, 21 जनवरी 2026। राज़दान दर्रे पर बंद होने की सीमा के मुक़ाबले बर्फ़ का पूर्वानुमान: दर्रा बंद होने से पहले केस G-009 को ले जाएँ। (कृत्रिम केस।)',
-      'SOS हर स्क्रीन पर है: पहले 112 और 108, अभी क्या करें, तैयार संदेश, और सड़क से पहुँचने लायक अस्पताल। SOS दबाएँ।',
-      'प्रमाण: कोहरे के अनुमान की परख कैसे हुई, कोहरा कितनी बार छँटता है, और Winter Safe क्या नहीं देख सकता।',
+      'हर सर्दियों की रात कोई तय करता है कि कल दूसरे सफ़र करें या नहीं: 2022 में भारत में कोहरे में 34,262 दुर्घटनाएँ। तीन असली सड़कें, तीन ख़तरे। स्कूल बस खोलें।',
+      'रात 8 बजे, 16 दिसंबर 2025, लखनऊ हवाई अड्डे का डेटा। 07:45 पहुँचने से पहले कोहरे की संभावना 57%। समय पर पहुँचने वाला कोई समय कम जोखिम का नहीं, इसलिए योजना यह कहती है और विकल्प क्रम से देती है।',
+      'सुबह 5:30 की दोबारा जाँच: हवाई अड्डे पर 48 मीटर मापा गया। योजना रोकने में बदलती है और बताती है कि क्या बदला। अभिभावकों का हिन्दी संदेश मंज़ूर करें।',
+      'एक ड्राइवर रूट 3 पर कोहरे की सूचना देता है। "यहाँ कोहरे की रिपोर्ट करें" दबाएँ: दूसरी सूचना या आपकी पुष्टि से 300 मीटर के भीतर हर यात्रा पर रोकने का कार्ड। फ़्लीट पैनल उसी स्कूल का रूट 5 दिखाता है।',
+      'ढल्ली से ठियोग 3D में, 24 जनवरी 2026। पट्टी 07:00 से 12:30 तक खींचें और सड़क का रंग बदलते देखें: 07:00 पर 109 बर्फ़ीले हिस्से, 12:00 से 13:00 कोई नहीं।',
+      '"सफ़र चलाएँ" दबाएँ, फिर "दो समय की तुलना": 07:00 और 12:30 एक घड़ी पर, हर ठंडे मोड़ पर विवरण और सबसे ठंडे हिस्से चिह्नित।',
+      'जाने के तरीके: चुने समय पर कार, HRTC बस और दोपहिया, हर एक का विंटर रिस्क इंडेक्स और कारण। बस का समय जाँचा नहीं गया, ऐसा लिखा है।',
+      'Winter Safe से पूछें: एक अभिभावक अपनी स्थिति लिखते हैं। यात्रा की 07:45 की सीमा फिर भी लागू है, और हर फ़िट समय कोहरे में है, इसलिए यह कोई समय चुनने के बजाय कहता है कि कम जोखिम का विकल्प नहीं।',
+      'गुरेज़ घाटी, 21 जनवरी 2026 (कृत्रिम केस): राज़दान दर्रा बंद होने से पहले केस G-009 को 21 जनवरी तक ले जाएँ। फिर SOS दबाएँ: पहले 112 और 108, और सड़क से पहुँचने वाले अस्पताल।',
+      'प्रमाण और AWS: कोहरे की जाँच, कोहरा कितनी बार छँटता है, Winter Safe क्या नहीं देख सकता, और यह AWS पर कैसे चलता है।',
     ],
     bt_note: 'परख की सुबहें: दिल्ली 587, लखनऊ 592 (सर्दियाँ 2020–2026)। कमज़ोरियाँ जैसी हैं वैसी दिखाई गई हैं: दिल्ली में हर सीमा पर पुराने तरीके से थोड़ी कम कोहरे वाली सुबहें पकड़ी जाती हैं, बदले में झूठी चेतावनियाँ कम हैं; लखनऊ में 400 और 600 मीटर पर झूठी चेतावनियाँ ज़्यादा हैं। इन दो हवाई अड्डों के बाहर कोहरे का मॉडल परखा नहीं गया है।',
     lift_note: 'सुबह 7 बजे के बाद 60 मिनट में 100 मीटर से घना कोहरा केवल 14% (दिल्ली) और 15% (लखनऊ) सुबहों में छँटा। थोड़ी देर रुकने से कम ही फ़ायदा होता है; इसलिए योजना देर से निकलने का सही समय सुझाती है।',
@@ -332,7 +344,7 @@ export const STR = {
     arch_title: 'AWS पर बना',
     data_title: 'डेटा के स्रोत',
     ice_title: 'बर्फ़ और हिमपात: क्या परखा गया, क्या नहीं',
-    ice_body: 'इन सड़कों के लिए सार्वजनिक सड़क-सेंसर नहीं हैं, इसलिए बर्फ़ का अनुमान मापी गई बर्फ़ से परखा नहीं गया है। पहाड़ की छाया एक स्वतंत्र गणना से मेल खाती है (ढल्ली–ठियोग, 17 दिसंबर: सुबह 9 बजे 19% छाया में, दोपहर 6%, 3 बजे 30%, 4 बजे 46%)। रास्ता बंद होने की सीमाएँ अस्थायी हैं।',
+    ice_body: 'इन सड़कों के लिए सार्वजनिक सड़क-सेंसर नहीं हैं, इसलिए बर्फ़ का अनुमान मापी गई बर्फ़ से परखा नहीं गया है। पहाड़ की छाया GLO-30 ऊँचाई मॉडल की 36 दिशाओं के क्षितिज से निकाली गई है (ढल्ली–ठियोग, 17 दिसंबर: सुबह 9 बजे 19% छाया में, दोपहर 6%, 3 बजे 30%, 4 बजे 46%); इसे किसी स्वतंत्र गणना से नहीं जाँचा गया। रास्ता बंद होने की सीमाएँ अस्थायी हैं।',
   },
 }
 
@@ -577,3 +589,29 @@ Object.assign(STR.hi, {
   adv_chips_mountain_drive: 'कार से|स्कूटी से|बस से|बच्चों के साथ|9:00 के बाद निकलें',
   adv_chips_maternal_move: 'गर्भवती|8:00 के बाद निकलें|14:00 तक पहुँचना',
 })
+
+// Proof: the newer parts and what limits them
+Object.assign(STR.en, {
+  more_title: 'Newer parts, and what limits them',
+  more_items: [
+    ['Winter Risk Index', 'index = 100 × (1 − e^(−1.5 × (hour score × mode factor + addon))). Mode factors: train 0.15, bus 0.8, car 1.0, two-wheeler 1.5, plus 0.15 for a two-wheeler in the dark or fog. It never reaches 100, so a two-wheeler always scores above a car in the same hour. Judgement, not measured; not a crash probability. Hours the fog outlook does not cover get no index.'],
+    ['Road type and lighting', 'From OpenStreetMap tags only: the Yamuna Expressway is divided on all of its length and lighting is untagged on 99%, so lighting is shown as unknown. Judgement, not measured.'],
+    ['Ice colour scale', 'On mountain roads the road colour follows the predicted surface temperature: yellow near 0 °C, red below, purple far below (−8 °C). The 15 coldest stretches of a drive are pinned with their temperature. Model estimate, not measured.'],
+    ['Ask Winter Safe', 'The trip\'s own window always applies; the traveller\'s words can only narrow it. The fields read from the words are shown for checking. Hours the engine does not cover are never recommended, and when every departure that fits is "avoid" it says so instead of naming one. AI may read the words and word the reply, but only answers that fit a fixed schema are kept, banned words are rejected, and any number not already in the result sends the reply back to the template.'],
+  ],
+})
+Object.assign(STR.hi, {
+  more_title: 'नए हिस्से, और उनकी सीमाएँ',
+  more_items: [
+    ['विंटर रिस्क इंडेक्स', 'इंडेक्स = 100 × (1 − e^(−1.5 × (घंटे का स्कोर × साधन गुणक + जोड़)))। गुणक: ट्रेन 0.15, बस 0.8, कार 1.0, दोपहिया 1.5, अँधेरे या कोहरे में दोपहिया पर 0.15 और। यह कभी 100 नहीं होता, इसलिए दोपहिया हमेशा कार से ऊपर। अनुमान, मापा नहीं गया; दुर्घटना की संभावना नहीं। जिन घंटों का कोहरा-अनुमान नहीं, उन्हें इंडेक्स नहीं मिलता।'],
+    ['सड़क का प्रकार और रोशनी', 'सिर्फ़ OpenStreetMap टैग से: यमुना एक्सप्रेसवे पूरा विभाजित है और 99% पर रोशनी का टैग नहीं, इसलिए रोशनी अज्ञात दिखाई जाती है। अनुमान, मापा नहीं गया।'],
+    ['बर्फ़ का रंग', 'पहाड़ी सड़कों पर रंग सड़क के अनुमानित तापमान से: 0 °C के पास पीला, नीचे लाल, बहुत नीचे (−8 °C) बैंगनी। सफ़र के 15 सबसे ठंडे हिस्से तापमान के साथ दिखते हैं। मॉडल का अनुमान।'],
+    ['Winter Safe से पूछें', 'यात्रा की अपनी समय-सीमा हमेशा लागू होती है; यात्री के शब्द उसे सिर्फ़ छोटा कर सकते हैं। शब्दों से पढ़ी बातें जाँच के लिए दिखाई जाती हैं। जिन घंटों को इंजन नहीं देखता, वे कभी सुझाए नहीं जाते, और जब हर फ़िट होने वाला समय "टालें" हो तो यह साफ़ कहता है। AI शब्द पढ़ और जवाब लिख सकता है, पर सिर्फ़ तय ढाँचे में फ़िट जवाब रखे जाते हैं, वर्जित शब्द और नतीजे में न होने वाले अंक जवाब को टेम्पलेट पर लौटा देते हैं।'],
+  ],
+})
+Object.assign(STR.en, { illustrative_tag: 'Illustrative route line' })
+Object.assign(STR.hi, { illustrative_tag: 'रास्ते की रेखा सांकेतिक' })
+Object.assign(STR.en, { adv_demo: 'My son takes this bus; school starts at 8:00 and we can leave home after 6:45' })
+Object.assign(STR.hi, { adv_demo: 'मेरा बेटा इस बस से जाता है; स्कूल 8 बजे लगता है और हम 6:45 के बाद निकल सकते हैं' })
+Object.assign(STR.en, { z_closure: 'Snow at the pass: the road may close' })
+Object.assign(STR.hi, { z_closure: 'दर्रे पर बर्फ़: रास्ता बंद हो सकता है' })

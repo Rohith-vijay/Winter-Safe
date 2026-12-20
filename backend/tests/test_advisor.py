@@ -150,3 +150,10 @@ def test_replay_cards_carry_the_replay_time():
 def test_warm_up_builds_demo_plans():
     out = api.handler({"warm": True})
     assert "winter-now" in out["warm"] and out["seconds"] < 60
+
+
+
+def test_illustrative_routes_are_flagged_on_the_plan():
+    for tid, flag in (("lko-bus-3", True), ("gurez-move-g9", True), ("shimla-theog-day", False)):
+        p = api.trip_plan({"id": tid}, {"demo": "1"}, {})
+        assert bool(p["trip"].get("illustrative")) is flag

@@ -58,8 +58,8 @@ The decision uses the lower end of the range, so errors lean towards holding. Re
 
 No public pavement temperature data exists for these roads, so the ice model is not yet validated. Checks so far:
 
-* Terrain shade matches an independent ray-traced calculation. Share of Dhalli-Theog in shade on 17 December: 19% at 9 am, 6% at noon, 30% at 3 pm, 46% at 4 pm.
-* Landsat land-surface temperatures near Shimla: shaded road points were about 6 C colder than sunlit ones in the afternoon (correlation with modelled sun about 0.75).
+* Terrain shade is computed from 36-direction horizons on the Copernicus GLO-30 elevation model (tested in `test_engine.py`: shade rises through the afternoon). Share of Dhalli-Theog in shade on 17 December: 19% at 9 am, 6% at noon, 30% at 3 pm, 46% at 4 pm. It has not been checked against an independent calculation; an earlier draft of this file said it had, and that was removed.
+* Landsat land-surface temperatures near Shimla: shaded road points were about 6 C colder than sunlit ones in the afternoon (correlation with modelled sun about 0.75). This was a one-off check during development; its script is not in the repository, so treat it as indicative.
 * Replay of 24 January 2026 (29 cm of snow in the previous 48 h): leaving at 7:00 gives 109 high-caution stretches of 200 m, against 0 between 12:00 and 13:00.
 
 Every estimate carries plus or minus 2 C, and the app never reports a road as clear.

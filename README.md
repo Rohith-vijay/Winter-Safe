@@ -111,15 +111,17 @@ AI never decides and never invents numbers. A person approves every message, and
 ## AWS architecture
 
 ```
- phone / browser ──► CloudFront ──► S3 (web app, PWA)
+ phone / browser ──► AWS Amplify Hosting (web app, PWA; HTTPS + CDN)
         │
         └──────────► API Gateway (HTTP API) ──► Lambda (container: Python, scikit-learn)
                                                   │    ├─► DynamoDB (trips, cards, reports with TTL, journeys)
-                                                  │    ├─► Amazon Bedrock (message wording, validated)
+                                                  │    ├─► Amazon Bedrock (reads the traveller's words, words messages; validated)
                                                   │    └─► SNS (approved messages, overdue alerts)
  EventBridge Scheduler ── 20:15 IST fog outlook + trip plans ──► Lambda
                       ── 05:30 IST re-check ──────────────────► Lambda
                       ── one-shot "overdue" check per trip ───► Lambda (deleted after it runs)
+                      ── every 5 min warm-up ─────────────────► Lambda (keeps demo plans built)
+ map imagery: Terrain Tiles on AWS (Open Data) · Sentinel-2 cloudless by EOX · OpenFreeMap labels
 ```
 
 * Container image Lambda, because scikit-learn and pandas exceed the 250 MB zip limit.
