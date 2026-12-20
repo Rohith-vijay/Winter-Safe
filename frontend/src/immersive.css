@@ -315,3 +315,10 @@ html.present::-webkit-scrollbar, html.present body::-webkit-scrollbar { width: 0
 .present .app:not(.sos-on) .sos-fab { display: none !important; }
 /* ?focus=map makes the map tall enough to read the road */
 .present .plan.focus-map .plan-map, .plan.focus-map .map-stage .plan-map { height: 62vh; min-height: 62vh; }
+/* ?present=1&focus=map: the map takes the whole width and almost the whole height */
+.present .plan.focus-map .plan-grid { grid-template-columns: 1fr; }
+.present .plan.focus-map .plan-side, .present .plan.focus-map .advisor { display: none; }
+.present .plan.focus-map .plan-map { height: calc(100vh - 170px); min-height: 0; }
+.present .pane-tag { left: 50%; transform: translateX(-50%); top: 12px; font-size: 18px; padding: 6px 14px; }
+/* Presenter mode: the map column scrolls with the page, so ?focus=strip can bring the hour strip into view */
+.present .plan-main { position: static !important; }

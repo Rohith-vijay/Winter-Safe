@@ -196,10 +196,15 @@ export default function WinterMap({ plan, hour, playback, progress = null, repor
     const d = reduced() ? 0 : 900
     if (threeD) {
       m.setTerrain({ source: 'dem', exaggeration: 1.5 })
-      // Presenter mode (video): 60° tilt and the route fitted with 8% padding on every side.
-      const c = m.getContainer(), px = Math.round(c.clientWidth * 0.08), py = Math.round(c.clientHeight * 0.08)
-      m.fitBounds(b, PRESENT ? { pitch: 60, bearing: -20, padding: { top: py, bottom: py, left: px, right: px }, duration: d }
-        : { pitch: 58, bearing: -20, padding: { top: 70, bottom: 30, left: 30, right: 30 }, duration: d })
+      // Presenter mode (video): 60° tilt and the route fitted with 8% padding on every side,
+      // fitted again once the map has grown to its presenter height.
+      const fit = (dur) => {
+        const c = m.getContainer(), px = Math.round(c.clientWidth * 0.08), py = Math.round(c.clientHeight * 0.08)
+        m.fitBounds(b, PRESENT ? { pitch: 60, bearing: -20, padding: { top: py, bottom: py, left: px, right: px }, duration: dur }
+          : { pitch: 58, bearing: -20, padding: { top: 70, bottom: 30, left: 30, right: 30 }, duration: dur })
+      }
+      fit(d)
+      if (PRESENT) { const id = setTimeout(() => { m.resize(); fit(0) }, 1200); return () => clearTimeout(id) }
     } else {
       m.setTerrain(null)
       m.fitBounds(b, { pitch: 0, bearing: 0, padding: 48, duration: d })

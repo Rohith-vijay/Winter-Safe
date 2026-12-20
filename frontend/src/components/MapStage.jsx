@@ -7,7 +7,7 @@ import * as I from './icons.jsx'
 import './map.css'
 import { hasWebGL } from '../lib/webgl.js'
 import MapWeather from './MapWeather.jsx'
-import { hashParams, hourIndex } from '../lib/demo.js'
+import { PRESENT, hashParams, hourIndex } from '../lib/demo.js'
 
 // The map area of the plan screen: the 3D winter map (or the 2D map without WebGL), the zone legend,
 // the journey playback and the side-by-side comparison of two departures.
@@ -164,7 +164,7 @@ export default function MapStage({ plan, hour, reports, q, setIdx, t }) {
       </div>
       <div className="wm-panes">
         <div className="map-card">
-          {compare && <span className="pane-tag">{label(hour?.t)}</span>}
+          {(compare || PRESENT) && <span className="pane-tag">{label(hour?.t)}</span>}
           <Fallback fallback={<Suspense fallback={null}><RouteMap plan={plan} hour={hour} reports={reports} /></Suspense>}>
             <Suspense fallback={<div className="plan-map map-wait" aria-hidden="true" />}>
               <WinterMap plan={plan} hour={hour} playback={data} progress={progress} reports={reports} flat={flat} label={t('wm_label')} />

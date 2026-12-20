@@ -233,5 +233,6 @@ OpenStreetMap contributors (ODbL), places along routes via Nominatim · Sentinel
 * **Claude** (Anthropic): research and design review.
 * **Claude Code**: code, tests and documentation, reviewed and committed by the team.
 * **Amazon Bedrock**: in the product, to word approved messages (validated, with a template fallback).
+* **Amazon Polly** (generative voice Arjun, en-IN): the demo video's voiceover. The video is recorded from the app in presenter mode with `video/tools/record3.mjs` and cut with `video/tools/edit3.py`.
 
 All numbers in this README come from scripts and tests in this repository.
