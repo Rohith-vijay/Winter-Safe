@@ -966,7 +966,36 @@ def _gzip(event: dict, r: dict) -> dict:
 
 
 def handler(event, _ctx=None):
+    if event.get("warm"):           # the 5-minute warm-up schedule, not an HTTP request
+        return warm()
     return _gzip(event, _handle(event))
+
+
+WARM_BUDGET_S = 20
+
+
+def warm():
+    """Keep the demo fast: a 5-minute schedule calls this so a warm container already holds every demo plan.
+    It builds plans in a fixed order until the time budget is spent; the next ping carries on from the cache."""
+    t0, done = time.time(), []
+    token = ARCHIVE_ONLY.set(True)
+    try:
+        jobs = [("winter-now", lambda: winter_now_view({}, {"demo": "1"}, {}))]
+        for t in _json("trips.json")["trips"]:
+            jobs.append((t["id"], lambda t=t: trip_plan({"id": t["id"]}, {"demo": "1"}, {})))
+            if t["type"] in ("school_bus", "fog_drive"):
+                jobs.append((t["id"] + "#recheck", lambda t=t: trip_plan({"id": t["id"]}, {"demo": "1", "phase": "recheck"}, {})))
+        for name, job in jobs:
+            if time.time() - t0 > WARM_BUDGET_S:
+                break
+            try:
+                job()
+                done.append(name)
+            except Exception as e:  # a warm-up must never fail loudly
+                done.append(f"{name}: {type(e).__name__}")
+    finally:
+        ARCHIVE_ONLY.reset(token)
+    return {"warm": done, "seconds": round(time.time() - t0, 1)}
 
 
 def _handle(event):

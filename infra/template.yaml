@@ -119,6 +119,11 @@ Resources:
         TripPlayback: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/playback"}}
         TripWays: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: "/trips/{id}/ways"}}
         TripAdvise: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: POST, Path: "/trips/{id}/advise"}}
+        WarmUp:   # every 5 minutes: keeps one container warm with every demo plan built (about 8,600 runs a month, free tier)
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: "rate(5 minutes)"
+            Input: '{"warm": true}'
         Fleet: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /fleet}}
         WinterNow: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /winter-now}}
         Trips: {Type: HttpApi, Properties: {ApiId: !Ref Api, Method: GET, Path: /trips}}

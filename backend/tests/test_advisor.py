@@ -144,3 +144,9 @@ def test_replay_cards_carry_the_replay_time():
                      "queryStringParameters": {"demo": "1"}})
     d = json.loads(r["body"])
     assert d["card"]["created"].startswith("2025-12-16T20:00")
+
+
+
+def test_warm_up_builds_demo_plans():
+    out = api.handler({"warm": True})
+    assert "winter-now" in out["warm"] and out["seconds"] < 60
