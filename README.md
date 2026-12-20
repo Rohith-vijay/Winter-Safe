@@ -14,7 +14,7 @@ The lever is **time, not route**. Winter Safe does no routing, traffic or turn-b
 
 ## The problem
 
-* **34,262 road crashes in fog or mist in India in 2022, and 14,583 deaths** (Ministry of Road Transport and Highways, *Road Accidents in India 2022*).
+* **14,617 people killed in fog or mist crashes in India in 2023, about 40 a day, from 34,266 crashes** (Ministry of Road Transport and Highways, *Road Accidents in India 2023*, Table 3.8). Uttar Pradesh alone had 4,408 of those deaths.
 * Etah, Uttar Pradesh, January 2017: a school bus crashed in dense fog and children died.
 * Every winter night, someone decides whether other people travel tomorrow:
 

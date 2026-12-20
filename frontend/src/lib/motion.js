@@ -16,7 +16,7 @@ export function withTransition(update) {
 }
 
 // Count a number up from 0 when it first scrolls into view. Keeps the text's own formatting
-// ("34,262", "109 → 0"): only the leading number animates; the rest appears when it lands.
+// ("14,617", "109 → 0"): only the leading number animates; the rest appears when it lands.
 export function useCountUp(text, ms = 900) {
   const ref = useRef(null)
   const m = /^([\d,]+)(.*)$/.exec(text || '')

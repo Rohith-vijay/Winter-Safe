@@ -85,6 +85,17 @@ export default function Landing() {
         <p className="stat-src">{t('stat_src')} {t('stat3_src')}</p>
       </section>
 
+      <section className="wrap why" aria-labelledby="why-h">
+        <p className="etah">{t('etah')}</p>
+        <h2 id="why-h" className="section-h">{t('why_title')}</h2>
+        <ul className="why-list">
+          <li><I.Fog size={18} /><span>{t('why1')}</span></li>
+          <li><I.Ice size={18} /><span>{t('why2')}</span></li>
+          <li><I.Snow size={18} /><span>{t('why3')}</span></li>
+        </ul>
+        <p className="why-end"><I.Clock size={17} /> {t('why_end')}</p>
+      </section>
+
       <section className="wrap people" aria-labelledby="people-h">
         <h2 id="people-h" className="section-h">{t('people_title')}</h2>
         <div className="people-grid">
@@ -107,7 +118,6 @@ export default function Landing() {
             <li key={m.id}><a href={`#plan/${m.id}`}><m.Icon size={16} /><span><b>{t(m.name)}</b><span className="muted">{t(m.note)}</span></span><I.Arrow size={14} /></a></li>
           ))}
         </ul>
-        <p className="etah">{t('etah')}</p>
       </section>
 
       <section className="wrap winter-now" aria-labelledby="wn-h" ref={nowRef}>
@@ -122,6 +132,19 @@ export default function Landing() {
         <ol className="how-steps">
           {['how1', 'how2', 'how3', 'how4'].map((k, i) => <li key={k}><span className="how-n num">{i + 1}</span>{t(k)}</li>)}
         </ol>
+      </section>
+
+      <section className="wrap next" aria-labelledby="next-h">
+        <h2 id="next-h" className="section-h">{t('next_title')}</h2>
+        <div className="next-grid">
+          <figure className="stat next-impact">
+            <div className="stat-v num">{t('next_impact_v')}</div>
+            <figcaption>{t('next_impact_l')}<span className="next-note">{t('next_impact_note')}</span></figcaption>
+          </figure>
+          <ol className="how-steps next-steps">
+            {['next1', 'next2', 'next3', 'next4'].map((k, i) => <li key={k}><span className="how-n num">{i + 1}</span>{t(k)}</li>)}
+          </ol>
+        </div>
       </section>
 
       <section className="wrap experimental" aria-labelledby="exp-h">
