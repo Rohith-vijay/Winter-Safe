@@ -1,13 +1,16 @@
 """'Ways to go': transport options for a trip at a chosen time, each with a Winter Risk Index.
 
 Winter Risk Index (0-100, higher = more exposure to the winter hazards on this route at that time):
-    index = 100 * min(1, exposure * mode_factor + addon)
+    index = 100 * (1 - exp(-K * (exposure * mode_factor + addon)))      K = 1.5
+The curve rises steeply at first and flattens near the top but never reaches 100, so a two-wheeler is always
+scored above a car in the same hour (a plain cap at 100 used to make them tie in the worst hours).
 where `exposure` is the engine's own score for that departure hour (0..1, the same score the hour strip
 shows) and the mode factor and addons are JUDGEMENT, NOT MEASURED. A low index is never called safe.
 """
 from __future__ import annotations
 
 import json
+import math
 import os
 from datetime import datetime
 
@@ -19,6 +22,7 @@ MODE = {
     "train": {"factor": 0.15, "why": "almost no road exposure; only the trip to and from the stations"},
 }
 TWO_WHEELER_DARK_ADDON = 0.15     # judgement: riding in the dark or fog adds exposure beyond the hour score
+INDEX_K = 1.5                     # judgement: how fast the index rises; car at the worst hour (exposure 1) is 78
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 
@@ -44,7 +48,8 @@ def _hazard_words(h: dict) -> str:
 
 
 def index(exposure: float, mode: str, addon: float = 0.0) -> int:
-    return int(round(100 * min(1.0, max(0.0, exposure) * MODE[mode]["factor"] + addon)))
+    raw = max(0.0, exposure) * MODE[mode]["factor"] + addon
+    return int(round(100 * (1 - math.exp(-INDEX_K * raw))))
 
 
 def options(trip: dict, plan: dict, when: datetime) -> dict:
@@ -84,7 +89,7 @@ def options(trip: dict, plan: dict, when: datetime) -> dict:
         out.append(o)
     out.sort(key=lambda o: o["index"])
     return {"trip": trip["id"], "at": h["t"], "options": out, "not_shown": tt.get("not_shown"),
-            "judgement": {"mode": {k: v["factor"] for k, v in MODE.items()}, "two_wheeler_dark_addon": TWO_WHEELER_DARK_ADDON,
+            "judgement": {"mode": {k: v["factor"] for k, v in MODE.items()}, "two_wheeler_dark_addon": TWO_WHEELER_DARK_ADDON, "index_k": INDEX_K,
                           "label": "judgement, not measured"},
             "about": "Winter Risk Index: 0-100, higher means more exposure to the winter hazards on this route at that time. "
                      "It is not a probability of a crash; even a low number means some exposure, so keep the usual winter care."}

@@ -95,7 +95,7 @@ The white tone above 2,500 m on mountain maps is illustrative. It is not observe
 
 ## Ways to go: the Winter Risk Index (judgement, not measured)
 
-`index = 100 × min(1, exposure × mode factor + addon)`, where `exposure` is the engine's own score for that departure hour (the same 0–1 score behind the hour strip). Higher means more exposure to the winter hazards on that route at that time. It is not a crash probability, and it is not validated against crashes.
+`index = 100 × (1 − e^(−1.5 × (exposure × mode factor + addon)))`, where `exposure` is the engine's own score for that departure hour (the same 0–1 score behind the hour strip). Higher means more exposure to the winter hazards on that route at that time. It is not a crash probability, and it is not validated against crashes. The curve never reaches 100, so a two-wheeler always scores above a car in the same hour; an earlier version capped at 100, which made them tie in the worst hours. The constant 1.5 is judgement: a car at the worst hour (exposure 1) scores 78.
 
 | Mode | Factor | Why (judgement) |
 |---|---|---|

@@ -14,7 +14,10 @@ def call(route, path=None, q=None):
 
 def test_index_is_bounded_and_ordered_by_mode():
     assert ways.index(0.0, "car") == 0
-    assert ways.index(1.0, "two_wheeler") == 100            # capped
+    assert ways.index(1.0, "two_wheeler") < 100              # never reaches the top: no ties at the cap
+    for e in (0.2, 0.5, 0.8, 1.0):                           # a two-wheeler is never scored at or below a car
+        assert ways.index(e, "two_wheeler") > ways.index(e, "car")
+        assert ways.index(e, "two_wheeler", ways.TWO_WHEELER_DARK_ADDON) > ways.index(e, "two_wheeler")
     e = 0.5
     assert ways.index(e, "train") < ways.index(e, "bus") < ways.index(e, "car") < ways.index(e, "two_wheeler")
     assert ways.index(0.5, "car", ways.TWO_WHEELER_DARK_ADDON) > ways.index(0.5, "car")
