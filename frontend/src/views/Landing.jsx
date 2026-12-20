@@ -89,9 +89,9 @@ export default function Landing() {
         <p className="etah">{t('etah')}</p>
         <h2 id="why-h" className="section-h">{t('why_title')}</h2>
         <ul className="why-list">
-          <li><I.Fog size={18} /><span>{t('why1')}</span></li>
-          <li><I.Ice size={18} /><span>{t('why2')}</span></li>
-          <li><I.Snow size={18} /><span>{t('why3')}</span></li>
+          <li><I.Fog size={18} /><span>{t('why1')} <a className="why-src" href="https://www.indiatvnews.com/education/news/lucknow-school-timings-changed-amid-rising-cold-and-dense-fog-check-new-schedule-here-2025-12-17-1022176" target="_blank" rel="noreferrer">India TV, 17 Dec 2025</a></span></li>
+          <li><I.Ice size={18} /><span>{t('why2')} <a className="why-src" href="https://theprint.in/india/snow-forecast-lahaul-spiti-administration-issues-advisory-for-commuters/3122408/" target="_blank" rel="noreferrer">ThePrint</a></span></li>
+          <li><I.Snow size={18} /><span>{t('why3')} <a className="why-src" href="https://www.dailyexcelsior.com/razdan-pass-thrown-open-for-traffic/" target="_blank" rel="noreferrer">Daily Excelsior</a> · <a className="why-src" href="https://en.wikipedia.org/wiki/Razdan_Pass" target="_blank" rel="noreferrer">Razdan Pass</a></span></li>
         </ul>
         <p className="why-end"><I.Clock size={17} /> {t('why_end')}</p>
       </section>

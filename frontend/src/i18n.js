@@ -14,10 +14,10 @@ export const STR = {
 
     // landing
     hero_kicker: 'Fog · black ice · snow · India',
-    hero_title: 'Fog took 14,617 lives on India’s roads in 2023.',
+    hero_title: 'Crashes in fog and mist killed 14,617 people on India’s roads in 2023.',
     hero_lead: 'That is about 40 people a day. In the hills, black ice forms on shaded bends at dawn, and snow can shut a valley’s only road for months. The road is the same at 7 am and at noon. The risk is not.',
     hero_lever: 'Winter Safe tells the person who decides for others, like a school, a family or a health worker, when to travel, hour by hour. A person approves every message before it is sent.',
-    stat1_v: '14,617', stat1_l: 'people killed in fog or mist crashes in India in 2023: about 40 a day',
+    stat1_v: '14,617', stat1_l: 'people killed in crashes in fog or mist in India in 2023: about 40 a day',
     stat2_v: '4,408', stat2_l: 'of them in Uttar Pradesh alone: 3 in every 10',
     stat_src: 'Source: Ministry of Road Transport and Highways, Road Accidents in India 2023 (Table 3.8 and the state table).',
     stat3_v: '109 → 0', stat3_l: 'stretches likely icy on Dhalli–Theog: leaving at 7:00 vs 12:30, 24 Jan 2026',
@@ -55,7 +55,7 @@ export const STR = {
     changed_body: 'Before: {before}. Now: {now}.',
     at_hour: 'If you leave at',
     arrive: 'arrive {time}',
-    level_go: 'No signal', level_caution: 'Caution', level_avoid: 'Avoid', level_not_covered: 'Not covered',
+    level_go: 'Low signal', level_caution: 'Caution', level_avoid: 'Avoid', level_not_covered: 'Not covered',
     level_go_long: 'No hazard signal from the engines',
     strip_label: 'Risk for each departure hour',
     strip_hint: 'Drag, or use the arrow keys. Releasing near a window snaps to its best hour.',
@@ -162,7 +162,7 @@ export const STR = {
     ],
     demo_label: 'Demo', demo_next: 'Next', demo_back: 'Back', demo_restart: 'Start again', demo_of: '{i} of {n}',
     demo_steps: [
-      'Fog killed 14,617 people on India\'s roads in 2023, about 40 a day. Three real roads, three hazards. Open the school bus.',
+      'Crashes in fog and mist killed 14,617 people on India\'s roads in 2023, about 40 a day. Three real roads, three hazards. Open the school bus.',
       '8 pm, 16 Dec 2025, Lucknow airport data. Fog outlook 57% before the 07:45 arrival. The strip shows every hour; nothing that arrives in time is low-risk, so the plan says so and lists the options in order.',
       '5:30 am re-check: the airport measured 48 m. The plan changes to hold and says what changed since 8 pm. Approve the message for parents.',
       'A driver reports fog on route 3. Press "Report fog here": a second report or your confirmation turns it into a hold card for every trip within 300 m. The fleet panel shows route 5 from the same school.',
@@ -200,7 +200,7 @@ export const STR = {
     sos: 'SOS',
 
     hero_kicker: 'कोहरा · काली बर्फ़ · हिमपात · भारत',
-    hero_title: '2023 में भारत की सड़कों पर कोहरे ने 14,617 जानें लीं।',
+    hero_title: '2023 में भारत की सड़कों पर कोहरे और धुंध में हुई दुर्घटनाओं में 14,617 लोगों की जान गई।',
     hero_lead: 'यानी हर दिन लगभग 40 लोग। पहाड़ों में सुबह छायादार मोड़ों पर काली बर्फ़ जमती है, और बर्फ़बारी किसी घाटी की इकलौती सड़क महीनों के लिए बंद कर सकती है। सुबह 7 बजे और दोपहर में सड़क वही है। जोखिम वही नहीं।',
     hero_lever: 'Winter Safe दूसरों के लिए फ़ैसला करने वाले व्यक्ति, जैसे स्कूल, परिवार या स्वास्थ्य कर्मी, को घंटे-दर-घंटे बताता है कि कब सफ़र करें। हर संदेश भेजने से पहले एक व्यक्ति उसे मंज़ूर करता है।',
     stat1_v: '14,617', stat1_l: '2023 में भारत में कोहरे या धुंध की दुर्घटनाओं में मौतें: रोज़ लगभग 40',
@@ -240,7 +240,7 @@ export const STR = {
     changed_body: 'पहले: {before}। अब: {now}।',
     at_hour: 'अगर आप निकलें',
     arrive: 'पहुँच {time}',
-    level_go: 'कोई संकेत नहीं', level_caution: 'सावधानी', level_avoid: 'टालें', level_not_covered: 'अनुमान में नहीं',
+    level_go: 'कम संकेत', level_caution: 'सावधानी', level_avoid: 'टालें', level_not_covered: 'अनुमान में नहीं',
     level_go_long: 'इंजनों से कोई ख़तरे का संकेत नहीं',
     strip_label: 'हर प्रस्थान-घंटे का जोखिम',
     strip_hint: 'खींचें, या तीर वाली कुंजियाँ दबाएँ। किसी खिड़की के पास छोड़ने पर वह उसके सबसे अच्छे घंटे पर रुकता है।',
