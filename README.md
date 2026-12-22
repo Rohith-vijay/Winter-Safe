@@ -2,7 +2,7 @@
 
 **A travel plan for your own road in fog, ice and snow.** Every hour of the trip is scored with its reason. The plan shows the best windows, the stretches to watch and the latest time to start back. It drafts a message that a person approves before it is sent, re-checks at 5:30 am and has an SOS mode.
 
-The lever is **time, not route**. Winter Safe does no routing, traffic or turn-by-turn navigation: your map app finds the road, and Winter Safe tells you when to be on it.
+The lever is **time, not route**. Winter Safe does no routing, traffic or turn-by-turn navigation: your map app finds the road, and Winter Safe tells you when to be on it .
 
 | | |
 |---|---|
